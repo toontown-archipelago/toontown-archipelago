@@ -41,8 +41,9 @@ class CogHQLoader(StateData.StateData):
         self.townBattle.load()
         Suit.loadSuits(3)
         self.loadPlaceGeom(zoneId)
-        self.music = MusicManagerGlobals.GLOBALS[zoneId]['music']
-        self.battleMusic = MusicManagerGlobals.GLOBALS[zoneId]['battleMusic']
+        canonicalBranchZone = ZoneUtil.getCanonicalBranchZone(zoneId)
+        self.music = MusicManagerGlobals.GLOBALS[canonicalBranchZone]['music']
+        self.battleMusic = MusicManagerGlobals.GLOBALS[canonicalBranchZone]['battleMusic']
 
     def loadPlaceGeom(self, zoneId):
         pass
