@@ -1131,14 +1131,21 @@ class DistributedCashbotBossAI(DistributedBossCogAI.DistributedBossCogAI, FSM.FS
         for toonId in self.involvedToons:
             toon = self.air.doId2do.get(toonId)
             if toon:
-                toon.addCheckedLocations([ap_location_name_to_id(location) for location in [
+                toon.clearInstanceInfo(self.doId)
+                if not self.isEligibleForVictoryCredit(toon):
+                    continue
+                victoryChecks = [ap_location_name_to_id(location) for location in [
                     locations.ToontownLocationName.CASHBOT_PROOF_1.value,
                     locations.ToontownLocationName.CASHBOT_PROOF_2.value,
                     locations.ToontownLocationName.CASHBOT_PROOF_3.value,
                     locations.ToontownLocationName.CASHBOT_PROOF_4.value,
                     locations.ToontownLocationName.CASHBOT_PROOF_5.value,
                     locations.ToontownLocationName.FIGHT_CFO.value
-                ]])
+                ]]
+                if getattr(toon, 'isDisconnected', 0):
+                    toon.queueReconnectChecks(victoryChecks)
+                else:
+                    toon.addCheckedLocations(victoryChecks)
                 toon.b_promote(self.deptIndex)
 
                 for rewardId in rewards:

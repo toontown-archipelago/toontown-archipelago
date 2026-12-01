@@ -97,7 +97,10 @@ class FactoryExterior(BattlePlace.BattlePlace):
         BattlePlace.BattlePlace.enterTunnelOut(self, requestStatus)
 
     def enterTeleportIn(self, requestStatus):
-        base.localAvatar.setPosHpr(-34, -350, 0, -28, 0, 0)
+        if 'resumePosHpr' in requestStatus and requestStatus['resumePosHpr']:
+            base.localAvatar.setPosHpr(*requestStatus['resumePosHpr'])
+        else:
+            base.localAvatar.setPosHpr(-34, -350, 0, -28, 0, 0)
         BattlePlace.BattlePlace.enterTeleportIn(self, requestStatus)
 
     def enterTeleportOut(self, requestStatus):

@@ -851,6 +851,7 @@ class DistributedSellbotBoss(DistributedBossCog.DistributedBossCog, FSM.FSM):
 
     def enterBattleThree(self):
         DistributedBossCog.DistributedBossCog.enterBattleThree(self)
+        localAvatar.setPieType(4)
         self.clearChat()
         self.cagedToon.clearChat()
         self.reparentTo(render)

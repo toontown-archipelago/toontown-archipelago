@@ -58,11 +58,27 @@ class DistributedFactoryAI(DistributedLevelAI.DistributedLevelAI, FactoryBase.Fa
          self.avIdList)
         for avId in self.avIdList:
             self.air.writeServerEvent('factoryEntered', avId, description)
+            toon = self.air.doId2do.get(avId)
+            if toon:
+                whereName = 'factoryInteriorSide' if self.factoryId == ToontownGlobals.SellbotFactoryIntS else 'factoryInterior'
+                toon.setInstanceInfo({
+                    'type': 'factory',
+                    'doId': self.doId,
+                    'hoodId': ToontownGlobals.SellbotHQ,
+                    'zoneId': self.zoneId,
+                    'loader': 'cogHQLoader',
+                    'where': whereName,
+                    'extra': {'factoryId': self.factoryId},
+                })
 
         self.notify.info('finish factory %s %s creation' % (self.factoryId, self.doId))
 
     def delete(self):
         self.notify.info('delete: %s' % self.doId)
+        for avId in self.avIdList:
+            toon = self.air.doId2do.get(avId)
+            if toon:
+                toon.clearInstanceInfo(self.doId)
         if __dev__:
             if hasattr(simbase, 'factory') and simbase.factory is self:
                 del simbase.factory
@@ -111,7 +127,10 @@ class DistributedFactoryAI(DistributedLevelAI.DistributedLevelAI, FactoryBase.Fa
         for toon in activeVictors:
             ap_check_id = get_facility_id(self.factoryId)
             if ap_check_id >= 0:
-                toon.addCheckedLocation(ap_check_id)
+                if getattr(toon, 'isDisconnected', 0):
+                    toon.queueReconnectChecks([ap_check_id])
+                else:
+                    toon.addCheckedLocation(ap_check_id)
             simbase.air.questManager.toonDefeatedFactory(toon, self.factoryId, activeVictors)
 
         return

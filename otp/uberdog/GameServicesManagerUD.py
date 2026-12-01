@@ -498,12 +498,29 @@ class LoadAvatarOperation(AvatarOperation):
     def enterSetAvatar(self):
         # Get the client channel.
         channel = self.gameServicesManager.GetAccountConnectionChannel(self.target)
+        self.gameServicesManager.cleanDisconnectAccounts.discard(self.target)
+
+        ghostedAvId = self.gameServicesManager.account2ghostedAv.get(self.target)
+        if ghostedAvId and ghostedAvId != self.avId:
+            self.gameServicesManager.finalizeGhostedAvatar(ghostedAvId, graceTimedOut=False)
+
+        isReconnecting = self.avId in self.gameServicesManager.disconnectedAvatars
+        if isReconnecting:
+            self.gameServicesManager.cancelGhostedAvatar(self.avId)
+
+        alreadyActive = isReconnecting or (self.avId in self.gameServicesManager.avatarSessionTokens)
 
         # We will first assign a POST_REMOVE that will unload the
         # avatar in the event of them disconnecting while we are working.
-        cleanupDatagram = PyDatagram()
-        cleanupDatagram.addServerHeader(self.avId, channel, STATESERVER_OBJECT_DELETE_RAM)
-        cleanupDatagram.addUint32(self.avId)
+        sessionToken = self.gameServicesManager.allocateAvatarSession(self.avId)
+        gsmDclass = self.gameServicesManager.dclass
+        cleanupDatagram = gsmDclass.aiFormatUpdate(
+            'handleAvatarConnectionLost',
+            self.gameServicesManager.doId,
+            self.gameServicesManager.doId,
+            self.gameServicesManager.air.ourChannel,
+            [self.target, self.avId, sessionToken],
+        )
         datagram = PyDatagram()
         datagram.addServerHeader(channel, self.gameServicesManager.air.ourChannel, CLIENTAGENT_ADD_POST_REMOVE)
         datagram.addUint16(cleanupDatagram.getLength())
@@ -527,17 +544,15 @@ class LoadAvatarOperation(AvatarOperation):
         accessLevel = OTPGlobals.accessLevelValues.get(accessLevel, 0)
 
         # We will now activate the avatar on the DBSS.
-        self.gameServicesManager.air.sendActivate(self.avId, 0, 0, self.gameServicesManager.air.dclassesByName[
-            self.gameServicesManager.avatarDclass], {'setAccessLevel': [accessLevel]})
+        if not alreadyActive:
+            self.gameServicesManager.air.sendActivate(self.avId, 0, 0, self.gameServicesManager.air.dclassesByName[
+                self.gameServicesManager.avatarDclass], {'setAccessLevel': [accessLevel]})
 
         # Next, we will add them to the avatar channel.
         datagram = PyDatagram()
         datagram.addServerHeader(channel, self.gameServicesManager.air.ourChannel, CLIENTAGENT_OPEN_CHANNEL)
         datagram.addChannel(self.gameServicesManager.GetPuppetConnectionChannel(self.avId))
         self.gameServicesManager.air.send(datagram)
-
-        # We will now set the avatar as the client's session object.
-        self.gameServicesManager.air.clientAddSessionObject(channel, self.avId)
 
         # Now we need to set their sender channel to represent their account affiliation.
         datagram = PyDatagram()
@@ -546,35 +561,22 @@ class LoadAvatarOperation(AvatarOperation):
         self.gameServicesManager.air.send(datagram)
 
         # We will now grant ownership.
-        self.gameServicesManager.air.setOwner(self.avId, channel)
+        if alreadyActive:
+            self.gameServicesManager.air.setOwner(self.avId, channel)
+        else:
+            def _grantOwner(task, gsm=self.gameServicesManager, avId=self.avId, ch=channel, token=sessionToken):
+                if gsm.avatarSessionTokens.get(avId) == token and avId not in gsm.disconnectedAvatars:
+                    gsm.air.setOwner(avId, ch)
+                return task.done
+            taskMgr.doMethodLater(0.05, _grantOwner, 'grant-owner-%d' % self.avId)
 
         # Tell the friends manager that an avatar is coming online.
-        name = self.avatar['setName'][0]
-        dna = self.avatar['setDNAString'][0]
-        self.gameServicesManager.air.onlinePlayerManager.comingOnline(self.avId, name, dna)
-
-        # Now we'll assign a POST_REMOVE that will tell the friends manager
-        # that an avatar has gone offline, in the event that they disconnect
-        # unexpectedly.
-        if self.gameServicesManager.air.onlinePlayerManager:
-            friendsManagerDclass = self.gameServicesManager.air.onlinePlayerManager.dclass
-            cleanupDatagram = friendsManagerDclass.aiFormatUpdate('goingOffline',
-                                                                  self.gameServicesManager.air.onlinePlayerManager.doId,
-                                                                  self.gameServicesManager.air.onlinePlayerManager.doId,
-                                                                  self.gameServicesManager.air.ourChannel, [self.avId, self.target])
+        if alreadyActive:
+            self.gameServicesManager.sendAvatarDisconnectedState(self.avId, 0)
         else:
-            friendsManagerDoId = OtpDoGlobals.OTP_DO_ID_ONLINE_PLAYER_MANAGER
-            friendsManagerDclass = self.gameServicesManager.air.dclassesByName['OnlinePlayerManagerUD']
-            cleanupDatagram = friendsManagerDclass.aiFormatUpdate('goingOffline', friendsManagerDoId,
-                                                                  friendsManagerDoId,
-                                                                  self.gameServicesManager.air.ourChannel, [self.avId, self.target])
-
-        datagram = PyDatagram()
-        datagram.addServerHeader(channel, self.gameServicesManager.air.ourChannel, CLIENTAGENT_ADD_POST_REMOVE)
-
-        datagram.addUint16(cleanupDatagram.getLength())
-        datagram.appendData(cleanupDatagram.getMessage())
-        self.gameServicesManager.air.send(datagram)
+            name = self.avatar['setName'][0]
+            dna = self.avatar['setDNAString'][0]
+            self.gameServicesManager.air.onlinePlayerManager.comingOnline(self.avId, name, dna)
 
         # We can now finally shut down this operation.
         self.gameServicesManager.air.writeServerEvent('avatar-chosen', avId=self.avId, accId=self.target)
@@ -609,6 +611,9 @@ class UnloadAvatarOperation(GameOperation):
     def enterUnloadAvatar(self):
         # Get the client channel.
         channel = self.gameServicesManager.GetAccountConnectionChannel(self.target)
+        self.gameServicesManager.cleanDisconnectAccounts.discard(self.target)
+        self.gameServicesManager.cancelGhostedAvatar(self.avId)
+        self.gameServicesManager.avatarSessionTokens.pop(self.avId, None)
 
         # Tell the friends manager that we're logging off.
         self.gameServicesManager.air.onlinePlayerManager.goingOffline(self.avId, self.target)
@@ -628,12 +633,6 @@ class UnloadAvatarOperation(GameOperation):
         datagram = PyDatagram()
         datagram.addServerHeader(channel, self.gameServicesManager.air.ourChannel, CLIENTAGENT_SET_CLIENT_ID)
         datagram.addChannel(self.target << 32)  # accountId in high 32 bits, no avatar in low.
-        self.gameServicesManager.air.send(datagram)
-
-        # Reset the session object.
-        datagram = PyDatagram()
-        datagram.addServerHeader(channel, self.gameServicesManager.air.ourChannel, CLIENTAGENT_REMOVE_SESSION_OBJECT)
-        datagram.addUint32(self.avId)
         self.gameServicesManager.air.send(datagram)
 
         # Unload the avatar object.
@@ -656,6 +655,12 @@ class GameServicesManagerUD(DistributedObjectGlobalUD):
         self.connection2fsm = {}
         self.account2fsm = {}
         self.accountDb = None
+        self.disconnectedAvatars = {}
+        self.account2ghostedAv = {}
+        self.cleanDisconnectAccounts = set()
+        self.avatarSessionTokens = {}
+        self._nextSessionToken = 0
+        self.gracePeriod = simbase.config.GetFloat('disconnect-grace-period', 900.0)
 
     def announceGenerate(self):
         DistributedObjectGlobalUD.announceGenerate(self)
@@ -770,3 +775,86 @@ class GameServicesManagerUD(DistributedObjectGlobalUD):
         else:
             # Otherwise, the client wants to unload the avatar; run an UnloadAvatarOperation.
             self.runOperation(UnloadAvatarOperation, currentAvId)
+
+    def requestCleanDisconnect(self):
+        accountId = self.air.getAccountIdFromSender()
+        if accountId:
+            self.cleanDisconnectAccounts.add(accountId)
+
+    def sendAvatarDisconnectedState(self, avId, disconnected):
+        avDclass = self.air.dclassesByName[self.avatarDclass]
+        datagram = avDclass.aiFormatUpdate('setDisconnectedState', avId, avId, self.air.ourChannel, [disconnected])
+        self.air.send(datagram)
+
+    def sendAvatarGraceTimedOut(self, avId):
+        avDclass = self.air.dclassesByName[self.avatarDclass]
+        datagram = avDclass.aiFormatUpdate('setGraceTimedOut', avId, avId, self.air.ourChannel, [1])
+        self.air.send(datagram)
+
+    def cancelGhostedAvatar(self, avId):
+        info = self.disconnectedAvatars.pop(avId, None)
+        if not info:
+            return
+        taskMgr.remove(info['taskName'])
+        accountId = info['accountId']
+        if self.account2ghostedAv.get(accountId) == avId:
+            del self.account2ghostedAv[accountId]
+
+    def allocateAvatarSession(self, avId):
+        self._nextSessionToken = (self._nextSessionToken + 1) & 0xffffffff
+        if self._nextSessionToken == 0:
+            self._nextSessionToken = 1
+        self.avatarSessionTokens[avId] = self._nextSessionToken
+        return self._nextSessionToken
+
+    def unloadAvatarFromServer(self, accountId, avId, graceTimedOut=False):
+        self.avatarSessionTokens.pop(avId, None)
+        if graceTimedOut:
+            self.sendAvatarGraceTimedOut(avId)
+        if self.air.onlinePlayerManager:
+            self.air.onlinePlayerManager.goingOffline(avId, accountId)
+        else:
+            friendsManagerDoId = OtpDoGlobals.OTP_DO_ID_ONLINE_PLAYER_MANAGER
+            friendsManagerDclass = self.air.dclassesByName['OnlinePlayerManagerUD']
+            datagram = friendsManagerDclass.aiFormatUpdate('goingOffline', friendsManagerDoId, friendsManagerDoId,
+                                                           self.air.ourChannel, [avId, accountId])
+            self.air.send(datagram)
+        channel = self.GetAccountConnectionChannel(accountId)
+        cleanupDatagram = PyDatagram()
+        cleanupDatagram.addServerHeader(avId, channel, STATESERVER_OBJECT_DELETE_RAM)
+        cleanupDatagram.addUint32(avId)
+        self.air.send(cleanupDatagram)
+
+    def finalizeGhostedAvatar(self, avId, graceTimedOut=False):
+        info = self.disconnectedAvatars.pop(avId, None)
+        if not info:
+            return
+        taskMgr.remove(info['taskName'])
+        accountId = info['accountId']
+        if self.account2ghostedAv.get(accountId) == avId:
+            del self.account2ghostedAv[accountId]
+        self.unloadAvatarFromServer(accountId, avId, graceTimedOut=graceTimedOut)
+
+    def _handleGraceTimeout(self, avId, task):
+        self.finalizeGhostedAvatar(avId, graceTimedOut=True)
+        return task.done
+
+    def handleAvatarConnectionLost(self, accountId, avId, sessionToken):
+        if self.avatarSessionTokens.get(avId) != sessionToken:
+            return
+        if accountId in self.cleanDisconnectAccounts:
+            self.cleanDisconnectAccounts.discard(accountId)
+            self.unloadAvatarFromServer(accountId, avId, graceTimedOut=False)
+            return
+        if avId in self.disconnectedAvatars:
+            return
+        taskName = 'avatar-grace-timeout-%d' % avId
+        self.disconnectedAvatars[avId] = {
+            'accountId': accountId,
+            'taskName': taskName,
+            'timestamp': time.time(),
+        }
+        self.account2ghostedAv[accountId] = avId
+        self.air.setOwner(avId, 0)
+        self.sendAvatarDisconnectedState(avId, 1)
+        taskMgr.doMethodLater(self.gracePeriod, self._handleGraceTimeout, taskName, extraArgs=[avId], appendTask=True)

@@ -54,6 +54,7 @@ class DistributedLawbotCannonAI(DistributedObjectAI.DistributedObjectAI):
             cannonBallsLeft = self.boss.getCannonBallsLeft(avId)
             self.setMovie(CannonGlobals.CANNON_MOVIE_LOAD, self.avId, cannonBallsLeft)
             self.acceptOnce(self.air.getAvatarExitEvent(avId), self.__handleUnexpectedExit, extraArgs=[avId])
+            self.acceptOnce('avatarDisconnected-%d' % avId, self.__handleUnexpectedExit)
         else:
             self.air.writeServerEvent('suspicious', avId, 'DistributedCannonAI.requestEnter cannon already occupied')
             self.notify.warning('requestEnter() - cannon already occupied')
@@ -64,9 +65,13 @@ class DistributedLawbotCannonAI(DistributedObjectAI.DistributedObjectAI):
 
     def __handleUnexpectedExit(self, avId):
         self.notify.warning('avatar:' + str(avId) + ' has exited unexpectedly')
+        self.ignore(self.air.getAvatarExitEvent(avId))
+        self.ignore('avatarDisconnected-%d' % avId)
         self.__doExit()
 
     def __doExit(self):
+        self.ignore(self.air.getAvatarExitEvent(self.avId))
+        self.ignore('avatarDisconnected-%d' % self.avId)
         self.setMovie(CannonGlobals.CANNON_MOVIE_FORCE_EXIT, self.avId, 0)
         self.avId = 0
 
@@ -85,6 +90,7 @@ class DistributedLawbotCannonAI(DistributedObjectAI.DistributedObjectAI):
 
     def setLanded(self):
         self.ignore(self.air.getAvatarExitEvent(self.avId))
+        self.ignore('avatarDisconnected-%d' % self.avId)
         if self.canEnterCannon():
             self.requestEnter()
         else:

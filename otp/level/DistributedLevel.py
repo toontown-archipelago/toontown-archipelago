@@ -121,7 +121,35 @@ class DistributedLevel(DistributedObject.DistributedObject, Level.Level):
         if not sameElements(modelZoneNums, specZoneNums):
             self.reportModelSpecSyncError('model zone nums (%s) do not match spec zone nums (%s)' % (modelZoneNums, specZoneNums))
         self.initVisibility()
-        self.placeLocalToon()
+        if self._isResuming():
+            zoneNums = list(self.zoneNums)
+            if LevelConstants.UberZoneEntId in zoneNums:
+                zoneNums.remove(LevelConstants.UberZoneEntId)
+            self.forceSetZoneThisFrame()
+            self.setVisibility(zoneNums)
+        else:
+            self.placeLocalToon()
+
+    def _isResuming(self):
+        playGame = getattr(base.cr, 'playGame', None)
+        if playGame is None:
+            return False
+        qz = getattr(playGame, 'quietZoneStateData', None)
+        if qz is not None and hasattr(qz, 'getRequestStatus'):
+            status = qz.getRequestStatus()
+            if status and (status.get('resumePosHpr') or status.get('battleId')):
+                return True
+        return False
+
+    def resumeAtCurrentPos(self):
+        for zn in self.zoneNums:
+            if zn != LevelConstants.UberZoneEntId:
+                self.showZone(zn)
+        self.curZoneNum = None
+        self.lastToonZone = None
+        self.curVisibleZoneNums = list2dict(self.zoneNums)
+        if LevelConstants.UberZoneEntId in self.curVisibleZoneNums:
+            del self.curVisibleZoneNums[LevelConstants.UberZoneEntId]
 
     def announceLeaving(self):
         DistributedLevel.notify.debug('announceLeaving')

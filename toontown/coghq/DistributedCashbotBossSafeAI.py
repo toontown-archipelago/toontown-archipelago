@@ -56,6 +56,7 @@ class DistributedCashbotBossSafeAI(DistributedCashbotBossObjectAI.DistributedCas
         
         if avId not in self.boss.involvedToons:
             return
+        self.boss.markToonParticipated(avId)
             
         if self.state != 'Dropped' and self.state != 'Grabbed':
             return

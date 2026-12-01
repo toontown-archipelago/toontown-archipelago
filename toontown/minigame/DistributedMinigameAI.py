@@ -211,6 +211,7 @@ class DistributedMinigameAI(DistributedObjectAI.DistributedObjectAI):
             self.stateDict[avId] = EXPECTED
             self.scoreDict[avId] = DEFAULT_POINTS
             self.acceptOnce(self.air.getAvatarExitEvent(avId), self.handleExitedAvatar, extraArgs=[avId])
+            self.acceptOnce('avatarDisconnected-%d' % avId, self.handleExitedAvatar)
 
         def allAvatarsJoined(self = self):
             self.notify.debug('BASE: all avatars joined')

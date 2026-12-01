@@ -266,7 +266,11 @@ class ToonAvatarPanel(AvatarPanelBase.AvatarPanelBase):
                 self.reportButton['state'] = DGG.DISABLED
 
 
-        if not base.localAvatar.isTeleportAllowed():
+        sameInstance = (
+            base.localAvatar.zoneId >= ToontownGlobals.DynamicZonesBegin
+            and self.avId in base.cr.doId2do
+        )
+        if not base.localAvatar.isTeleportAllowed() and not sameInstance:
             self.goToButton['state'] = DGG.DISABLED
 
         self.detailButton = DirectButton(
@@ -378,7 +382,11 @@ class ToonAvatarPanel(AvatarPanelBase.AvatarPanelBase):
         return
 
     def __handleGoto(self):
-        if base.localAvatar.isTeleportAllowed():
+        sameInstance = (
+            base.localAvatar.zoneId >= ToontownGlobals.DynamicZonesBegin
+            and self.avId in base.cr.doId2do
+        )
+        if base.localAvatar.isTeleportAllowed() or sameInstance:
             base.localAvatar.chatMgr.noWhisper()
             messenger.send('gotoAvatar', [self.avId, self.avName, self.avDisableName])
 

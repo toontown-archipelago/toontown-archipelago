@@ -212,6 +212,11 @@ class DistributedGolfCourseAI(DistributedObjectAI.DistributedObjectAI, FSM):
 
     def handleExitedAvatar(self, avId):
         self.notify.warning('GOLF COURSE: handleExitedAvatar: avatar id exited: ' + str(avId))
+        self.ignore('avatarDisconnected-%d' % avId)
+        self.ignore('avatarReconnected-%d' % avId)
+        toon = self.air.doId2do.get(avId)
+        if toon:
+            toon.clearInstanceInfo(self.doId)
         self.avStateDict[avId] = EXITED
         self.sendUpdate('avExited', [avId])
         if self.currentHole and not self.haveAllGolfersExited():
@@ -264,6 +269,19 @@ class DistributedGolfCourseAI(DistributedObjectAI.DistributedObjectAI, FSM):
         for avId in self.avIdList:
             self.avStateDict[avId] = EXPECTED
             self.acceptOnce(self.air.getAvatarExitEvent(avId), self.handleExitedAvatar, extraArgs=[avId])
+            self.accept('avatarDisconnected-%d' % avId, self.__handleGolferDisconnected)
+            self.accept('avatarReconnected-%d' % avId, self.__handleGolferReconnected)
+            toon = self.air.doId2do.get(avId)
+            if toon:
+                toon.setInstanceInfo({
+                    'type': 'golf',
+                    'doId': self.doId,
+                    'hoodId': ToontownGlobals.GolfZone,
+                    'zoneId': self.zoneId,
+                    'loader': 'safeZoneLoader',
+                    'where': 'golfcourse',
+                    'extra': {'courseId': self.courseId},
+                })
 
         def allAvatarsJoined(self = self):
             self.notify.debug('GOLF COURSE: all avatars joined')
@@ -514,6 +532,12 @@ class DistributedGolfCourseAI(DistributedObjectAI.DistributedObjectAI, FSM):
 
     def enterCleanup(self):
         self.notify.debug('GOLF COURSE: enterCleanup')
+        for avId in self.avIdList:
+            self.ignore('avatarDisconnected-%d' % avId)
+            self.ignore('avatarReconnected-%d' % avId)
+            toon = self.air.doId2do.get(avId)
+            if toon:
+                toon.clearInstanceInfo(self.doId)
         self.requestDelete()
 
     def exitCleanup(self):
@@ -1014,3 +1038,20 @@ class DistributedGolfCourseAI(DistributedObjectAI.DistributedObjectAI, FSM):
     def addAimTime(self, avId, aimTime):
         if avId in self.aimTimes:
             self.aimTimes[avId] += aimTime
+
+    def __handleGolferDisconnected(self, avId):
+        if avId not in self.avIdList:
+            return
+        if len(self.getStillPlayingAvIds()) > 1:
+            barrier = getattr(self, '_DistributedGolfCourseAI__barrier', None)
+            if barrier is not None:
+                barrier.clear(avId)
+            rewardBarrier = getattr(self, 'rewardBarrier', None)
+            if rewardBarrier is not None:
+                rewardBarrier.clear(avId)
+
+    def __handleGolferReconnected(self, avId):
+        if avId not in self.avIdList:
+            return
+        if self.currentHole and hasattr(self.currentHole, 'd_setActiveGolfer'):
+            self.currentHole.d_setActiveGolfer(self.currentHole.activeGolferId)

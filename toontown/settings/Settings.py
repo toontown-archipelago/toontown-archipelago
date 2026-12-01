@@ -73,6 +73,7 @@ class Settings:
         "archipelago-textsize": 0.5,
         "archipelago-log-bg": False,
         'boss-alerts': True,
+        'confirm-exit': True,
         # Options below this comment will not be exposed by OptionsPage
         # They can still be configurable by the end user
         "want-legacy-models": False,

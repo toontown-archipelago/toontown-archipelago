@@ -82,10 +82,15 @@ class DistributedGolfSpotAI(DistributedObjectAI.DistributedObjectAI, FSM.FSM):
 
     def enterControlled(self, avId):
         self.avId = avId
+        self.acceptOnce('avatarDisconnected-%d' % avId, self.__handleToonDisconnected)
         self.d_setState('C', avId)
 
+    def __handleToonDisconnected(self, avId):
+        if avId == self.avId:
+            self.request('Free', 0)
+
     def exitControlled(self):
-        pass
+        self.ignore('avatarDisconnected-%d' % self.avId)
 
     def enterFree(self, gotHitByBoss):
         self.avId = 0

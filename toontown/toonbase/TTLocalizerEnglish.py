@@ -9984,6 +9984,7 @@ OptionNames = {
     'discord-rich-presence': 'Discord Rich Presence',
     "archipelago-textsize": "Archipelago Log Text Size",
     'boss-alerts': "Cog Boss Attack Alerts",
+    'confirm-exit': "Confirm Before Closing",
     "archipelago-log-bg": "Archipelago Log Background",
     "color-blind-mode": "Colorblind Mode",
     "want-legacy-models": "Toggle TTO Species Models*",
@@ -10075,3 +10076,4 @@ OptionDisabled = "Disabled"
 OptionRefresh = "Refresh"
 WinConditionMet = 'Congratulations, you have completed your goal! You may now talk to Flippy to redeem your reward!'
 RefreshDialogMsg = "Refreshing audio devices..."
+ConfirmExitPrompt = 'Are you sure you want to exit Toontown: Archipelago?'

@@ -626,7 +626,12 @@ class DistributedLawbotCannon(DistributedObject.DistributedObject):
     def removeAvFromCannon(self):
         if self.av != None:
             self.__stopCollisionHandler(self.av)
-            self.av.resetLOD()
+            if self.av.isEmpty() or self.av.isDeleted():
+                self.ignore(self.av.uniqueName('disable'))
+                self.__destroyToonModels()
+                return
+            if self.av.getLODNode() is not None:
+                self.av.resetLOD()
             place = base.cr.playGame.getPlace()
             if self.av == base.localAvatar:
                 if place:
