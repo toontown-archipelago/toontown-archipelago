@@ -72,7 +72,7 @@ class CogHQBossBattle(BattlePlace.BattlePlace):
          State.State('WaitForBattle', self.enterWaitForBattle, self.exitWaitForBattle, ['battle', 'walk', 'movie']),
          State.State('DFA', self.enterDFA, self.exitDFA, ['DFAReject', 'teleportOut', 'tunnelOut']),
          State.State('DFAReject', self.enterDFAReject, self.exitDFAReject, ['walk']),
-         State.State('teleportIn', self.enterTeleportIn, self.exitTeleportIn, ['walk']),
+         State.State('teleportIn', self.enterTeleportIn, self.exitTeleportIn, ['walk', 'battle', 'finalBattle']),
          State.State('teleportOut', self.enterTeleportOut, self.exitTeleportOut, ['teleportIn', 'final', 'WaitForBattle']),
          State.State('died', self.enterDied, self.exitDied, ['final']),
          State.State('tunnelIn', self.enterTunnelIn, self.exitTunnelIn, ['walk']),
@@ -139,7 +139,7 @@ class CogHQBossBattle(BattlePlace.BattlePlace):
     def exitBattle(self):
         self.townBattle.exit()
 
-    def enterFinalBattle(self):
+    def enterFinalBattle(self, teleportIn = 0):
         self.walkStateData.enter()
         self.walkStateData.fsm.request('walking')
         base.localAvatar.setTeleportAvailable(0)
@@ -203,7 +203,15 @@ class CogHQBossBattle(BattlePlace.BattlePlace):
 
     def enterTeleportIn(self, requestStatus):
         base.localAvatar.detachNode()
-        base.localAvatar.setPosHpr(*self.teleportInPosHpr)
+        if 'resumePosHpr' in requestStatus and requestStatus['resumePosHpr']:
+            base.localAvatar.setPosHpr(*requestStatus['resumePosHpr'])
+        else:
+            base.localAvatar.setPosHpr(*self.teleportInPosHpr)
+        boss = self.bossCog
+        if boss and requestStatus.get('bossDoId') == boss.doId and base.localAvatar.doId in boss.involvedToons:
+            finalPhase = 'BattleFour' if boss.style.dept == 'c' else 'BattleThree'
+            if boss.state == finalPhase:
+                requestStatus = dict(requestStatus, nextState='finalBattle')
         BattlePlace.BattlePlace.enterTeleportIn(self, requestStatus)
 
     def enterTeleportOut(self, requestStatus):

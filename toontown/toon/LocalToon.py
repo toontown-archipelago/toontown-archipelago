@@ -301,7 +301,13 @@ class LocalToon(DistributedToon.DistributedToon, LocalAvatar.LocalAvatar):
         self.archipelagoRewardDisplay.destroy()
         del self.archipelagoRewardDisplay
         self.ignoreAll()
+        self.stopPosHprBroadcast()
         DistributedToon.DistributedToon.disable(self)
+
+    def _posHprBroadcast(self, task=None):
+        if self.d_broadcastPosHpr is None:
+            return Task.done
+        return DistributedToon.DistributedToon._posHprBroadcast(self, task)
 
     def disableBodyCollisions(self):
         pass

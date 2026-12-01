@@ -54,6 +54,18 @@ class DistributedCountryClubAI(DistributedObjectAI.DistributedObjectAI):
         description = '%s|%s|%s' % (self.countryClubId, self.floorNum, self.avIds)
         for avId in self.avIds:
             self.air.writeServerEvent('countryClubEntered', avId, description)
+            toon = self.air.doId2do.get(avId)
+            if toon:
+                toon.setInstanceInfo({
+                    'type': 'countryClub',
+                    'doId': self.doId,
+                    'hoodId': ToontownGlobals.BossbotHQ,
+                    'zoneId': self.zoneId,
+                    'loader': 'cogHQLoader',
+                    'where': 'countryClubInterior',
+                    'extra': {'countryClubId': self.countryClubId},
+                    'resetPos': bool(getattr(toon, 'isDisconnected', 0) and self.floorNum > 0),
+                })
 
         return
 
@@ -70,6 +82,10 @@ class DistributedCountryClubAI(DistributedObjectAI.DistributedObjectAI):
 
     def delete(self):
         self.notify.info('delete: %s' % self.doId)
+        for avId in self.avIds:
+            toon = self.air.doId2do.get(avId)
+            if toon:
+                toon.clearInstanceInfo(self.doId)
         if __dev__:
             if hasattr(simbase, 'countryClub') and simbase.countryClub is self:
                 del simbase.countryClub

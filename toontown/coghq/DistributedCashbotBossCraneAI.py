@@ -99,9 +99,21 @@ class DistributedCashbotBossCraneAI(DistributedObjectAI.DistributedObjectAI, FSM
 
     def enterControlled(self, avId):
         self.avId = avId
+        self.accept('avatarDisconnected-%d' % avId, self.__handleToonDisconnected)
         self.d_setState('C', avId)
 
+    def __handleToonDisconnected(self, avId):
+        if avId != self.avId:
+            return
+        if self.objectId:
+            obj = self.air.doId2do.get(self.objectId)
+            self.objectId = 0
+            if obj is not None:
+                obj.demand('Free')
+        self.request('Free')
+
     def exitControlled(self):
+        self.ignore('avatarDisconnected-%d' % self.avId)
         if self.objectId:
             # This will be filled in if an object has requested a
             # grab.  In this case, drop the object.

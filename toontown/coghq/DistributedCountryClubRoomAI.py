@@ -134,7 +134,10 @@ class DistributedCountryClubRoomAI(DistributedLevelAI.DistributedLevelAI, Countr
         for toon in activeVictors:
             ap_check_id = get_facility_id(self.countryClubId)
             if ap_check_id >= 0:
-                toon.addCheckedLocation(ap_check_id)
+                if getattr(toon, 'isDisconnected', 0):
+                    toon.queueReconnectChecks([ap_check_id])
+                else:
+                    toon.addCheckedLocation(ap_check_id)
             simbase.air.questManager.toonDefeatedCountryClub(toon, self.countryClubId, activeVictors)
 
         return

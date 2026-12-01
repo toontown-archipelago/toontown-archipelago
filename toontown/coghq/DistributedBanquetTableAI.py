@@ -263,9 +263,16 @@ class DistributedBanquetTableAI(DistributedObjectAI.DistributedObjectAI, FSM.FSM
     def enterControlled(self, avId):
         self.notify.debug('enterControlled tableIndex=%d' % self.index)
         self.avId = avId
+        self.acceptOnce('avatarDisconnected-%d' % avId, self.__handleToonDisconnected)
+
+    def __handleToonDisconnected(self, avId):
+        if avId == self.avId and self.state == 'Controlled':
+            self.b_setState('Free', extraInfo=0)
+            if self.boss:
+                self.boss.toonLeftTable(self.index)
 
     def exitControlled(self):
-        pass
+        self.ignore('avatarDisconnected-%d' % self.avId)
 
     def enterFlat(self, avId):
         self.notify.debug('enterFlat tableIndex=%d' % self.index)

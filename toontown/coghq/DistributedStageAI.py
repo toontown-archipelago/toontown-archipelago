@@ -44,6 +44,18 @@ class DistributedStageAI(DistributedObjectAI.DistributedObjectAI):
         description = '%s|%s|%s' % (self.stageId, self.floorNum, self.avIds)
         for avId in self.avIds:
             self.air.writeServerEvent('stageEntered', avId, description)
+            toon = self.air.doId2do.get(avId)
+            if toon:
+                toon.setInstanceInfo({
+                    'type': 'stage',
+                    'doId': self.doId,
+                    'hoodId': ToontownGlobals.LawbotHQ,
+                    'zoneId': self.zoneId,
+                    'loader': 'cogHQLoader',
+                    'where': 'stageInterior',
+                    'extra': {'stageId': self.stageId},
+                    'resetPos': bool(getattr(toon, 'isDisconnected', 0) and self.floorNum > 0),
+                })
 
         return
 
@@ -61,6 +73,10 @@ class DistributedStageAI(DistributedObjectAI.DistributedObjectAI):
 
     def delete(self):
         self.notify.info('delete: %s' % self.doId)
+        for avId in self.avIds:
+            toon = self.air.doId2do.get(avId)
+            if toon:
+                toon.clearInstanceInfo(self.doId)
         if __dev__:
             if hasattr(simbase, 'stage') and simbase.stage is self:
                 del simbase.stage

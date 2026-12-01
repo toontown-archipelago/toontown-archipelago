@@ -54,3 +54,6 @@ class GameServicesManager(DistributedObjectGlobal):
 
     def receiveAccountDays(self, accountDays):
         base.cr.accountDays = accountDays
+
+    def sendCleanDisconnect(self):
+        self.sendUpdate('requestCleanDisconnect')

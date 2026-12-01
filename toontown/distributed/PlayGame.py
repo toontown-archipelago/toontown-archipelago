@@ -105,10 +105,32 @@ class PlayGame(StateData.StateData):
         self.hood = None
         self.quietZoneDoneEvent = uniqueName('quietZoneDone')
         self.quietZoneStateData = None
+        self.resumingBuilding = False
         return
 
     def enter(self, hoodId, zoneId, avId):
         base.discord.setZone(zoneId)
+        resumeCtx = getattr(base.cr, 'pendingResumeStatus', None)
+        base.cr.pendingResumeStatus = None
+        if resumeCtx:
+            requestStatus = {
+                'loader': resumeCtx['loader'],
+                'where': resumeCtx['where'],
+                'how': 'teleportIn',
+                'hoodId': resumeCtx['hoodId'],
+                'zoneId': resumeCtx['zoneId'],
+                'shardId': None,
+                'avId': avId,
+            }
+            if 'posHpr' in resumeCtx and resumeCtx['posHpr']:
+                requestStatus['resumePosHpr'] = resumeCtx['posHpr']
+            if 'battleId' in resumeCtx and resumeCtx['battleId']:
+                requestStatus['battleId'] = resumeCtx['battleId']
+            extra = resumeCtx.get('extra')
+            if extra:
+                requestStatus.update(extra)
+            self.fsm.request('quietZone', [requestStatus])
+            return
         if hoodId == ToontownGlobals.Tutorial:
             loaderName = 'townLoader'
             whereName = 'toonInterior'
@@ -131,7 +153,7 @@ class PlayGame(StateData.StateData):
         return
 
     def exit(self):
-        if base.placeBeforeObjects and self.quietZoneStateData:
+        if self.quietZoneStateData and self.quietZoneStateData.placeBeforeObjects:
             self.quietZoneStateData.exit()
             self.quietZoneStateData.unload()
             self.quietZoneStateData = None
@@ -210,9 +232,10 @@ class PlayGame(StateData.StateData):
 
     def enterQuietZone(self, requestStatus):
         self.acceptOnce(self.quietZoneDoneEvent, self.handleQuietZoneDone)
-        self.quietZoneStateData = QuietZoneState.QuietZoneState(self.quietZoneDoneEvent)
+        self.resumingBuilding = requestStatus.get('where') in ('suitInterior', 'cogdoInterior') and requestStatus.get('how') == 'teleportIn'
+        self.quietZoneStateData = QuietZoneState.QuietZoneState(self.quietZoneDoneEvent, self.resumingBuilding)
         self._quietZoneLeftEvent = self.quietZoneStateData.getQuietZoneLeftEvent()
-        if base.placeBeforeObjects:
+        if self.quietZoneStateData.placeBeforeObjects:
             self.acceptOnce(self._quietZoneLeftEvent, self.handleLeftQuietZone)
         self._enterWaitForSetZoneResponseMsg = self.quietZoneStateData.getEnterWaitForSetZoneResponseMsg()
         self.acceptOnce(self._enterWaitForSetZoneResponseMsg, self.handleWaitForSetZoneResponse)
@@ -222,7 +245,7 @@ class PlayGame(StateData.StateData):
     def exitQuietZone(self):
         self.ignore(self._quietZoneLeftEvent)
         self.ignore(self._enterWaitForSetZoneResponseMsg)
-        if not base.placeBeforeObjects:
+        if not self.quietZoneStateData.placeBeforeObjects:
             self.ignore(self.quietZoneDoneEvent)
             self.quietZoneStateData.exit()
             self.quietZoneStateData.unload()
@@ -283,25 +306,79 @@ class PlayGame(StateData.StateData):
         self.hood = hoodClass(self.fsm, self.hoodDoneEvent, self.dnaStore, hoodId)
         self.hood.load()
         self.hood.loadLoader(requestStatus)
-        if not base.placeBeforeObjects:
+        if not self.quietZoneStateData.placeBeforeObjects:
             loader.endBulkLoad('hood')
         return
 
+    def _instanceExistsForStatus(self, status):
+        zoneId = status.get('zoneId', 0)
+        where = status.get('where')
+        if zoneId < ToontownGlobals.DynamicZonesBegin:
+            return True
+        classMap = {
+            'suitInterior': ('DistributedSuitInterior',),
+            'cogdoInterior': ('DistributedCogdoInterior',),
+            'factoryInterior': ('DistributedFactory',),
+            'factoryInteriorSide': ('DistributedFactory',),
+            'mintInterior': ('DistributedMint', 'DistributedMintRoom'),
+            'stageInterior': ('DistributedStage', 'DistributedStageRoom'),
+            'countryClubInterior': ('DistributedCountryClub', 'DistributedCountryClubRoom'),
+            'cogHQBossBattle': ('DistributedSellbotBoss', 'DistributedCashbotBoss', 'DistributedLawbotBoss', 'DistributedBossbotBoss'),
+            'golfcourse': ('DistributedGolfCourse',),
+        }
+        expected = classMap.get(where)
+        if not expected:
+            return True
+        if where == 'cogHQBossBattle' and status.get('bossDoId'):
+            return status['bossDoId'] in base.cr.doId2do
+        for obj in base.cr.doId2do.values():
+            if getattr(obj, 'zoneId', None) == zoneId and obj.__class__.__name__ in expected:
+                return True
+        return False
+
     def handleLeftQuietZone(self):
         status = self.quietZoneStateData.getRequestStatus()
+        if not self.quietZoneStateData.placeBeforeObjects and not self._instanceExistsForStatus(status):
+            self._fallbackFromMissingInstance(status)
+            return
         hoodId = ZoneUtil.getCanonicalZoneId(status['hoodId'])
         hoodState = self.getHoodStateByNumber(hoodId)
         self.fsm.request(hoodState, [status])
 
     def handleQuietZoneDone(self):
-        if base.placeBeforeObjects:
+        if self.quietZoneStateData.placeBeforeObjects:
+            status = self.quietZoneStateData.getRequestStatus()
             self.quietZoneStateData.exit()
             self.quietZoneStateData.unload()
             self.quietZoneStateData = None
             loader.endBulkLoad('hood')
+            if not self._instanceExistsForStatus(status):
+                self._fallbackFromMissingInstance(status)
         else:
             self.handleLeftQuietZone()
         return
+
+    def _fallbackFromMissingInstance(self, status):
+        hoodId = ZoneUtil.getCanonicalHoodId(status['hoodId'])
+        fallbackZone = hoodId if ZoneUtil.isCogHQZone(hoodId) else ZoneUtil.getSafeZoneId(hoodId)
+        fallbackStatus = {
+            'loader': ZoneUtil.getLoaderName(fallbackZone),
+            'where': ZoneUtil.getToonWhereName(fallbackZone),
+            'how': 'teleportIn',
+            'hoodId': hoodId,
+            'zoneId': fallbackZone,
+            'shardId': None,
+            'avId': -1,
+        }
+        if self.fsm.getCurrentState().getName() == 'quietZone':
+            if self.quietZoneStateData:
+                self.quietZoneStateData.exit()
+                self.quietZoneStateData.unload()
+                self.quietZoneStateData = None
+            self._destroyHood()
+            self.enterQuietZone(fallbackStatus)
+        else:
+            self.fsm.request('quietZone', [fallbackStatus])
 
     def enterTTHood(self, requestStatus):
         self.accept(self.hoodDoneEvent, self.handleHoodDone)

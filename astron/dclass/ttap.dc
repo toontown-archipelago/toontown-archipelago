@@ -815,6 +815,8 @@ dclass GameServicesManager : DistributedObject {
   requestRemoveAvatar(uint32) clsend;
   requestPlayAvatar(uint32) clsend;
   receiveAccountDays(uint32);
+  requestCleanDisconnect() clsend;
+  handleAvatarConnectionLost(uint32, uint32, uint32);
 }
 
 dclass CentralLogger : DistributedObject {
@@ -1201,6 +1203,11 @@ dclass DistributedToon : DistributedPlayer {
   setDeathReason(string) airecv clsend;
   addCheckedLocation(int64) airecv clsend;
   clientDied() airecv clsend;
+  setDisconnectedState(uint8 = 0) required broadcast ownrecv ram airecv;
+  setGraceTimedOut(uint8 = 0) airecv;
+  setResumeContext(string = "") required ownrecv ram;
+  requestSameInstanceTeleport(uint32) ownsend airecv;
+  sameInstanceTeleportResponse(uint32, uint8, string) ownrecv;
 };
 
 dclass DistributedCCharBase : DistributedObject {
@@ -2300,6 +2307,7 @@ dclass DistributedSuitInterior : DistributedObject {
   setExtZoneId(uint32) required broadcast ram;
   setDistBldgDoId(uint32) required broadcast ram;
   setNumFloors(int8) required broadcast ram;
+  setCurrentFloor(int8 = 0) required broadcast ram;
   setToons(uint32[], uint16) broadcast ram;
   setSuits(uint32[], uint32[], uint16[]) broadcast ram;
   setState(string, int16) required broadcast ram;
@@ -2321,6 +2329,7 @@ dclass DistributedCogdoInterior : DistributedObject {
   setExtZoneId(uint32) required broadcast ram;
   setDistBldgDoId(uint32) required broadcast ram;
   setNumFloors(int8) required broadcast ram;
+  setCurrentFloor(int8 = 0) required broadcast ram;
   setShopOwnerNpcId(uint32) required broadcast ram;
   setSOSNpcId(uint32) broadcast ram;
   setFOType(int8) broadcast ram;

@@ -755,6 +755,24 @@ class Place(StateData.StateData, FriendsListManager.FriendsListManager):
         base.localAvatar.setTeleporting(True)
         self._tiToken = self.addSetZoneCompleteCallback(Functor(self._placeTeleportInPostZoneComplete, requestStatus), 100)
 
+    def _applyResumeFacilityVisibility(self):
+        for key in ('factory', 'mint', 'stage', 'countryClub'):
+            facility = bboard.get(key)
+            if facility is not None:
+                if hasattr(facility, 'resumeAtCurrentPos'):
+                    facility.resumeAtCurrentPos()
+                elif hasattr(facility, 'unstashAllRooms'):
+                    facility.unstashAllRooms()
+
+    def _onResumeTeleportIn(self):
+        self._applyResumeFacilityVisibility()
+        taskMgr.remove('resumeFacilityVisibility')
+        taskMgr.doMethodLater(0.1, self._applyResumeFacilityVisibilityTask, 'resumeFacilityVisibility')
+
+    def _applyResumeFacilityVisibilityTask(self, task):
+        self._applyResumeFacilityVisibility()
+        return Task.done
+
     def _placeTeleportInPostZoneComplete(self, requestStatus):
         teleportDebug(requestStatus, '_placeTeleportInPostZoneComplete(%s)' % (requestStatus,))
         NametagGlobals.setMasterArrowsOn(0)
@@ -764,11 +782,27 @@ class Place(StateData.StateData, FriendsListManager.FriendsListManager):
         base.localAvatar.obscureMoveFurnitureButton(1)
         avId = requestStatus.get('avId', -1)
 
+        battleId = requestStatus.get('battleId')
+        if battleId:
+            battle = base.cr.doId2do.get(battleId)
+            if battle and battle.hasLocalToon():
+                base.transitions.irisIn()
+                base.localAvatar.b_setParent(ToontownGlobals.SPRender)
+                self.fsm.request('battle', [battle.localToonBattleEvent])
+                camera.wrtReparentTo(battle)
+                battle.resumeLocalToonInBattle()
+                self._onResumeTeleportIn()
+                if battle.fsm.getCurrentState().getName() != 'WaitForInput' or not battle.localToonActive():
+                    base.camLens.setMinFov(battle.camFov / (4. / 3.))
+                return
+
         # Handle the case where we are teleporting to a friend
         if avId != -1:
             teleportDebug(requestStatus, 'teleport to avatar')
             # Attempt to teleport to them and greet them! Allow one retry if we fail a second later.
             self.attemptTeleportGreetFriend(avId, retry=True)
+        elif 'resumePosHpr' in requestStatus and requestStatus['resumePosHpr']:
+            base.localAvatar.setPosHpr(*requestStatus['resumePosHpr'])
 
         base.transitions.irisIn()
         self.nextState = requestStatus.get('nextState', 'walk')
@@ -776,6 +810,8 @@ class Place(StateData.StateData, FriendsListManager.FriendsListManager):
         base.localAvatar.startUpdateSmartCamera()
 
         base.localAvatar.orbitalCamera.setPresetPos(base.localAvatar.orbitalCamera.presetPos, transition=False)
+        if 'resumePosHpr' in requestStatus and requestStatus['resumePosHpr']:
+            self._onResumeTeleportIn()
 
         base.localAvatar.startPosHprBroadcast()
         globalClock.tick()
@@ -820,7 +856,7 @@ class Place(StateData.StateData, FriendsListManager.FriendsListManager):
             friend.d_teleportGiveup(base.localAvatar.doId)
 
     def teleportInDone(self):
-        if hasattr(self, 'fsm'):
+        if hasattr(self, 'fsm') and self.fsm.getCurrentState().getName() == 'teleportIn':
             teleportNotify.debug('teleportInDone: %s' % self.nextState)
             self.fsm.request(self.nextState, [1])
 

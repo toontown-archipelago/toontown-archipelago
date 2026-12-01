@@ -56,11 +56,24 @@ class DistributedBossCogAI(DistributedAvatarAI.DistributedAvatarAI):
         AllBossCogs.append(self)
         self.canSkip = True
         self.toonsSkipped = []
+        self.participatedToons = set()
         return
 
     def generateWithRequired(self, zoneId):
         self.numRentalDiguises, self.numNormalDiguises = self.countDisguises()
         DistributedAvatarAI.DistributedAvatarAI.generateWithRequired(self, zoneId)
+        for avId in self.looseToons + self.involvedToons:
+            toon = self.air.doId2do.get(avId)
+            if toon:
+                toon.setInstanceInfo({
+                    'type': 'boss',
+                    'doId': self.doId,
+                    'hoodId': ToontownGlobals.dept2cogHQ(self.dept),
+                    'zoneId': zoneId,
+                    'loader': 'cogHQLoader',
+                    'where': 'cogHQBossBattle',
+                    'extra': {'bossDoId': self.doId},
+                })
 
     def delete(self):
         self.cleanupComboTrackers()
@@ -106,11 +119,29 @@ class DistributedBossCogAI(DistributedAvatarAI.DistributedAvatarAI):
             self.looseToons.append(avId)
             event = self.air.getAvatarExitEvent(avId)
             self.acceptOnce(event, self.__handleUnexpectedExit, extraArgs=[avId])
+            self.accept('avatarDisconnected-%d' % avId, self.__handleToonDisconnected)
+            self.accept('avatarReconnected-%d' % avId, self.__handleToonReconnected)
+            toon = self.air.doId2do.get(avId)
+            if toon and hasattr(self, 'zoneId'):
+                toon.setInstanceInfo({
+                    'type': 'boss',
+                    'doId': self.doId if hasattr(self, 'doId') else 0,
+                    'hoodId': ToontownGlobals.dept2cogHQ(self.dept),
+                    'zoneId': self.zoneId,
+                    'loader': 'cogHQLoader',
+                    'where': 'cogHQBossBattle',
+                    'extra': {'bossDoId': self.doId if hasattr(self, 'doId') else 0},
+                })
 
     def removeToon(self, avId, died=False):
         event = self.air.getAvatarExitEvent(avId)
         self.__ignoreToonDeath(avId)
         self.ignore(event)
+        self.ignore('avatarDisconnected-%d' % avId)
+        self.ignore('avatarReconnected-%d' % avId)
+        toon = self.air.doId2do.get(avId)
+        if toon:
+            toon.clearInstanceInfo(self.doId if hasattr(self, 'doId') else None)
         if avId in self.involvedToons:
             self.involvedToons.remove(avId)
         if avId in self.looseToons:
@@ -119,6 +150,49 @@ class DistributedBossCogAI(DistributedAvatarAI.DistributedAvatarAI):
             taskMgr.doMethodLater(10, self.__bossDone, self.uniqueName('BossDone'))
         else:
             self.considerDefeat()
+
+    def _clearBarrierForAv(self, context, avId):
+        if context is None:
+            return
+        barriers = getattr(self, '_DistributedObjectAI__barriers', None)
+        if barriers and context in barriers:
+            barriers[context].clear(avId)
+
+    def _clearDisconnectedBarrierToons(self, context, avIds):
+        for avId in avIds:
+            self._clearBarrierForAv(context, avId)
+
+    def __handleToonDisconnected(self, avId):
+        self._clearBarrierForAv(self.barrier, avId)
+
+    def __handleToonReconnected(self, avId):
+        if self.getState() == 'BattleThree' and hasattr(self, 'setPieType'):
+            self.setPieType()
+
+    def beginBarrier(self, name, avIds, timeout, callback):
+        context = DistributedAvatarAI.DistributedAvatarAI.beginBarrier(self, name, avIds, timeout, callback)
+        disconnectedAvs = [
+            avId for avId in avIds
+            if getattr(self.air.doId2do.get(avId), 'isDisconnected', 0)
+        ]
+        if disconnectedAvs:
+            taskMgr.doMethodLater(
+                0,
+                self._clearDisconnectedBarrierToons,
+                self.uniqueName('clear-barrier-%s' % context),
+                extraArgs=[context, disconnectedAvs],
+            )
+        return context
+
+    def markToonParticipated(self, avId):
+        self.participatedToons.add(avId)
+
+    def isEligibleForVictoryCredit(self, toon):
+        if not getattr(toon, 'isDisconnected', 0):
+            return True
+        if toon.getHp() <= 0:
+            return False
+        return toon.doId in self.helpfulToons or toon.doId in self.participatedToons
 
     def considerDefeat(self):
         if self.getState() == 'Defeat':

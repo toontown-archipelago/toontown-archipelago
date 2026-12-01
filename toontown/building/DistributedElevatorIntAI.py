@@ -18,6 +18,11 @@ class DistributedElevatorIntAI(DistributedElevatorAI.DistributedElevatorAI):
         self.avIds = copy.copy(avIds)
         for avId in avIds:
             self.acceptOnce(self.air.getAvatarExitEvent(avId), self.__handleAllAvsUnexpectedExit, extraArgs=[avId])
+            self.accept('avatarDisconnected-%d' % avId, self.__handleToonDisconnected)
+
+    def __handleToonDisconnected(self, avId):
+        if self.fsm and self.fsm.getCurrentState().getName() in ('waitEmpty', 'waitCountdown'):
+            self.__closeIfNecessary()
 
     def checkBoard(self, av):
         result = 0
@@ -31,11 +36,20 @@ class DistributedElevatorIntAI(DistributedElevatorAI.DistributedElevatorAI):
         DistributedElevatorAI.DistributedElevatorAI.acceptBoarder(self, avId, seatIndex, wantBoardingShow)
         self.__closeIfNecessary()
 
+    def _countConnectedAvIds(self):
+        count = 0
+        for avId in self.avIds:
+            av = self.air.doId2do.get(avId)
+            if av and not getattr(av, 'isDisconnected', 0):
+                count += 1
+        return count
+
     def __closeIfNecessary(self):
         numFullSeats = self.countFullSeats()
+        connectedCount = self._countConnectedAvIds()
         if not numFullSeats <= len(self.avIds):
             self.notify.warning('we are about to crash. self.seats=%s self.avIds=%s' % (self.seats, self.avIds))
-        if numFullSeats == len(self.avIds):
+        if (connectedCount == 0 and numFullSeats == len(self.avIds)) or (connectedCount > 0 and numFullSeats >= connectedCount):
             self.fsm.request('allAboard')
 
     def __handleAllAvsUnexpectedExit(self, avId):

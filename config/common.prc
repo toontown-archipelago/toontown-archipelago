@@ -20,7 +20,7 @@ notify-timestamp false
 default-directnotify-level info
 
 # Window settings
-plugin-path .
+plugin-path <auto>
 load-display pandagl
 window-title Toontown: Archipelago
 win-origin -2 -2

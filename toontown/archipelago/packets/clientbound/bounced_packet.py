@@ -50,6 +50,8 @@ class BouncedPacket(ClientBoundPacketBase):
         # If our source is the same as the UUID eval, stop
         if self.caused_by_toon(source, toonId):
             return
+        if getattr(toon, 'isDisconnected', 0):
+            return
 
         # All checks passed, kill the toon
         self.debug("Killing toon via deathlink.")
@@ -100,7 +102,7 @@ class BouncedPacket(ClientBoundPacketBase):
         toon.d_sendArchipelagoMessage(msg)
 
     def handle_link_drain(self, toon, toonId):
-        if toon.getHp() <= 0 or self.hpToDrain <= 0:
+        if toon.getHp() <= 0 or self.hpToDrain <= 0 or getattr(toon, 'isDisconnected', 0):
             return
         # We set the death reason to deathlink on every tick just to avoid any really stupid edge cases that probably dont exist
         # Hashtag #ConfirmationBias
@@ -121,6 +123,8 @@ class BouncedPacket(ClientBoundPacketBase):
 
         # If our source is the same as the UUID eval, stop
         if self.caused_by_toon(source, toonId):
+            return
+        if getattr(toon, 'isDisconnected', 0):
             return
 
         # All checks passed, change the currency.

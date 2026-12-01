@@ -157,14 +157,31 @@ class ToonTeleportPanel(DirectFrame):
 
     def enterCheckAvailability(self):
         myId = base.localAvatar.getDoId()
-        base.localAvatar.d_teleportQuery(myId, sendToId=self.avId)
         self['text'] = TTLocalizer.TeleportPanelCheckAvailability % self.avName
-        self.accept('teleportResponse', self.__teleportResponse)
         self.bCancel.show()
+        if (
+            base.localAvatar.zoneId >= ToontownGlobals.DynamicZonesBegin
+            and self.avId in base.cr.doId2do
+            and self.avId != myId
+        ):
+            self.accept('sameInstanceTeleportResponse', self.__sameInstanceTeleportResponse)
+            base.localAvatar.d_requestSameInstanceTeleport(self.avId)
+            return
+        base.localAvatar.d_teleportQuery(myId, sendToId=self.avId)
+        self.accept('teleportResponse', self.__teleportResponse)
 
     def exitCheckAvailability(self):
         self.ignore('teleportResponse')
+        self.ignore('sameInstanceTeleportResponse')
         self.bCancel.hide()
+
+    def __sameInstanceTeleportResponse(self, targetAvId, available):
+        if targetAvId != self.avId:
+            return
+        if not available:
+            self.fsm.request('notAvailable')
+        else:
+            unloadTeleportPanel()
 
     def enterNotAvailable(self):
         self['text'] = TTLocalizer.TeleportPanelNotAvailable % self.avName

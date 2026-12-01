@@ -32,3 +32,12 @@ class BossbotHQBossBattle(CogHQBossBattle.CogHQBossBattle):
     def exitCrane(self):
         CogHQBossBattle.CogHQBossBattle.exitCrane(self)
         messenger.send('exitCrane')
+
+    def _onResumeTeleportIn(self):
+        super()._onResumeTeleportIn()
+        boss = DistributedBossbotBoss.OneBossCog
+        if boss is not None and boss.state in ('BattleThree', 'BattleFour', 'PrepareBattleThree', 'PrepareBattleFour'):
+            pos = base.localAvatar.getPos(render)
+            if pos.getY() < 100 or abs(pos.getX()) > 75:
+                # Prevent toon from getting stuck in the kitchen.
+                base.localAvatar.setPosHpr(0, 140, 0, 0, 0, 0)

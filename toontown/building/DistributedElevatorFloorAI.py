@@ -83,7 +83,7 @@ class DistributedElevatorFloorAI(DistributedElevatorFSMAI.DistributedElevatorFSM
         for avId in self.bldg.avIds:
             av = self.air.doId2do.get(avId)
             if av:
-                if av.zoneId == self.bldg.zoneId:
+                if av.zoneId == self.bldg.zoneId and not getattr(av, 'isDisconnected', 0):
                     matchingZones += 1
 
         return matchingZones

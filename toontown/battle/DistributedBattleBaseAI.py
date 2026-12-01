@@ -103,6 +103,7 @@ class DistributedBattleBaseAI(DistributedObjectAI.DistributedObjectAI, BattleBas
         self.fsm.enterInitialState()
         self.startTime = globalClock.getRealTime()
         self.adjustingTimer = Timer()
+        self._pausedForDisconnect = False
         return
 
     def getBattleDeathReason(self) -> DeathReason:
@@ -561,8 +562,12 @@ class DistributedBattleBaseAI(DistributedObjectAI.DistributedObjectAI, BattleBas
         self.accept(event, self.__handleSuddenExit, extraArgs=[avId, 0])
         # Listen for death events for this toon (we only handle these in the picking gags phase)
         self.accept(toon.getGoneSadMessage(), self.__toonDied, extraArgs=[toon])
+        self.accept('avatarDisconnected-%d' % avId, self.__handleToonDisconnected)
+        self.accept('avatarReconnected-%d' % avId, self.__handleToonReconnected)
         self.newToons.append(avId)
         self.toons.append(avId)
+        if self._pausedForDisconnect and not getattr(toon, 'isDisconnected', 0):
+            self.__handleToonReconnected(avId)
         toon = simbase.air.doId2do.get(avId)
         if toon:
             if hasattr(self, 'doId'):
@@ -698,8 +703,86 @@ class DistributedBattleBaseAI(DistributedObjectAI.DistributedObjectAI, BattleBas
     def __handleUnexpectedExit(self, avId):
         disconnectCode = self.air.getAvatarDisconnectReason(avId)
         self.notify.warning('toon: %d exited unexpectedly, reason %d' % (avId, disconnectCode))
-        userAborted = disconnectCode == ToontownGlobals.DisconnectCloseWindow
+        toon = self.getToon(avId)
+        graceTimedOut = toon and getattr(toon, 'graceTimedOut', 0)
+        userAborted = (disconnectCode in (ToontownGlobals.DisconnectCloseWindow, ToontownGlobals.DisconnectBookExit)) and not graceTimedOut
         self.__handleSuddenExit(avId, userAborted)
+
+    def _allToonsDisconnected(self):
+        if not self.toons:
+            return False
+        for avId in self.toons:
+            toon = self.air.doId2do.get(avId)
+            if toon and not getattr(toon, 'isDisconnected', 0):
+                return False
+        return True
+
+    def __handleToonDisconnected(self, avId):
+        if avId not in self.toons or not self.fsm:
+            return
+        cstate = self.fsm.getCurrentState().getName()
+        if self._allToonsDisconnected():
+            if cstate == 'WaitForInput':
+                self.timer.stop()
+                self._pausedForDisconnect = True
+            elif cstate == 'PlayMovie':
+                if avId in self.responses and self.responses[avId] == 0:
+                    self.responses[avId] += 1
+                    if self.__allPendingActiveToonsResponded():
+                        self.__movieDone()
+            elif cstate in ('Reward', 'BuildingReward', 'FactoryReward', 'MintReward', 'StageReward', 'CountryClubReward'):
+                if avId in self.responses and self.responses[avId] == 0:
+                    self.responses[avId] += 1
+                    if self.__allActiveToonsResponded():
+                        self.handleRewardDone()
+            return
+        if cstate == 'WaitForInput' and not self.ignoreResponses:
+            if avId in self.activeToons and self.responses.get(avId, 0) == 0:
+                self.toonAttacks[avId] = getToonAttack(avId, track=PASS)
+                self.d_setChosenToonAttacks()
+                self.responses[avId] += 1
+                if self.__allActiveToonsResponded():
+                    self.__requestMovie()
+        elif cstate == 'FaceOff' and not self.ignoreResponses:
+            if avId in self.responses and self.responses[avId] == 0:
+                self.responses[avId] += 1
+                if self.allToonsResponded() and hasattr(self, 'handleFaceOffDone'):
+                    self.handleFaceOffDone()
+        elif cstate == 'PlayMovie' and not self.ignoreResponses:
+            if avId in self.responses and self.responses[avId] == 0:
+                self.responses[avId] += 1
+                if self.__allPendingActiveToonsResponded():
+                    self.__movieDone()
+        elif cstate in ('Reward', 'BuildingReward', 'FactoryReward', 'MintReward', 'StageReward', 'CountryClubReward') and not self.ignoreResponses:
+            if avId in self.responses and self.responses[avId] == 0:
+                self.responses[avId] += 1
+                if self.__allActiveToonsResponded():
+                    self.handleRewardDone()
+        if self.adjustFsm and self.adjustFsm.getCurrentState().getName() == 'Adjusting':
+            if avId in self.adjustingResponses and self.adjustingResponses[avId] == 0:
+                self.adjustingResponses[avId] += 1
+                if self.__allAdjustingToonsResponded():
+                    self.__adjustDone()
+
+    def __handleToonReconnected(self, avId):
+        if avId not in self.toons or not self.fsm:
+            return
+        if self._pausedForDisconnect:
+            self._pausedForDisconnect = False
+            if self.fsm.getCurrentState().getName() == 'WaitForInput':
+                if not self.tutorialFlag:
+                    self.timer.startCallback(SERVER_INPUT_TIMEOUT, self.__serverTimedOut)
+                if not self.ignoreResponses:
+                    autoPassed = False
+                    for toonId in self.activeToons:
+                        toon = self.air.doId2do.get(toonId)
+                        if toon and getattr(toon, 'isDisconnected', 0) and toon.hp > 0 and self.responses.get(toonId, 0) == 0:
+                            self.toonAttacks[toonId] = getToonAttack(toonId, track=PASS)
+                            self.d_setChosenToonAttacks()
+                            self.responses[toonId] += 1
+                            autoPassed = True
+                    if autoPassed and self.__allActiveToonsResponded():
+                        self.__requestMovie()
 
     def __handleSuddenExit(self, avId, userAborted):
         self.__removeToon(avId, userAborted=userAborted)
@@ -767,6 +850,8 @@ class DistributedBattleBaseAI(DistributedObjectAI.DistributedObjectAI, BattleBas
         self.avatarExitEvents.remove(event)
         self.ignore(event)
         self.ignore(DistributedToonAI.DistributedToonAI.getGoneSadMessageForAvId(toonId))
+        self.ignore('avatarDisconnected-%d' % toonId)
+        self.ignore('avatarReconnected-%d' % toonId)
         toon = simbase.air.doId2do.get(toonId)
         if toon:
             toon.b_setBattleId(0)
@@ -788,6 +873,24 @@ class DistributedBattleBaseAI(DistributedObjectAI.DistributedObjectAI, BattleBas
             self.notify.info('toon %d aborted non-street battle.' % toonId)
             # Normally, we would manually edit the database entry for this toon to set their hp and gags to 0 but
             # we don't need to do that here in AP (old tto implementation caused a district reset anyway)
+            isExteriorCogHQ = ZoneUtil.isCogHQZone(self.zoneId) and not ZoneUtil.isDynamicZone(self.zoneId)
+            toon = self.getToon(toonId)
+            if toon != None:
+                toon.hpOwnedByBattle = 0
+                if not isExteriorCogHQ:
+                    toon.b_setHp(0)
+                    toon.inventory.clearInventory()
+                    toon.d_setInventory(toon.inventory.makeNetString())
+                    toon.b_setDefaultZone(ZoneUtil.getSafeZoneId(toon.getDefaultZone()))
+                else:
+                    toon.d_setHp(toon.hp)
+                    toon.d_setInventory(toon.inventory.makeNetString())
+        elif userAborted:
+            toon = self.getToon(toonId)
+            if toon != None:
+                toon.hpOwnedByBattle = 0
+                toon.d_setHp(toon.hp)
+                toon.d_setInventory(toon.inventory.makeNetString())
         return
 
     # Call to start passively regenerating a toon immediately based on their zone ID.
@@ -886,6 +989,9 @@ class DistributedBattleBaseAI(DistributedObjectAI.DistributedObjectAI, BattleBas
 
     def allToonsResponded(self):
         for t in self.toons:
+            toon = self.air.doId2do.get(t)
+            if toon and getattr(toon, 'isDisconnected', 0):
+                continue
             if self.responses[t] == 0:
                 return 0
 
@@ -1443,6 +1549,22 @@ class DistributedBattleBaseAI(DistributedObjectAI.DistributedObjectAI, BattleBas
             self.toonAttacks[toon.doId] = getToonAttack(toon.doId, track=PASS)
             self.d_setChosenToonAttacks()
             self.responses[toon.doId] += 1
+
+        if self._allToonsDisconnected():
+            self.timer.stop()
+            self._pausedForDisconnect = True
+        else:
+            self._pausedForDisconnect = False
+            autoPassed = False
+            for toonId in self.activeToons:
+                toon = self.air.doId2do.get(toonId)
+                if toon and getattr(toon, 'isDisconnected', 0) and toon.hp > 0 and self.responses.get(toonId, 0) == 0:
+                    self.toonAttacks[toonId] = getToonAttack(toonId, track=PASS)
+                    self.d_setChosenToonAttacks()
+                    self.responses[toonId] += 1
+                    autoPassed = True
+            if autoPassed and self.__allActiveToonsResponded():
+                self.__requestMovie()
         
         for s in self.suits:
 
@@ -1502,6 +1624,8 @@ class DistributedBattleBaseAI(DistributedObjectAI.DistributedObjectAI, BattleBas
         for avId in self.toons:
             toon = simbase.air.doId2do.get(avId)
             if toon:
+                if getattr(toon, 'isDisconnected', 0):
+                    self.responses[avId] = 1
                 self.battleSpeeds.append(toon.getBattleSpeed())
         # Catch possible edge case where list of speeds could potentially be empty
         if len(self.battleSpeeds) == 0:
@@ -1528,6 +1652,8 @@ class DistributedBattleBaseAI(DistributedObjectAI.DistributedObjectAI, BattleBas
         for avId in self.toons:
             toon = simbase.air.doId2do.get(avId)
             if toon:
+                if getattr(toon, 'isDisconnected', 0):
+                    self.responses[avId] = 1
                 toon.setDeathReason(self.getBattleDeathReason())
 
     def __serverMovieDone(self):
@@ -2071,7 +2197,7 @@ class DistributedBattleBaseAI(DistributedObjectAI.DistributedObjectAI, BattleBas
 
     def exitAdjusting(self):
         currStateName = self.fsm.getCurrentState().getName()
-        if currStateName == 'WaitForInput':
+        if currStateName == 'WaitForInput' and not self._pausedForDisconnect:
             self.timer.restart()
         elif currStateName == 'WaitForJoin':
             self.b_setState('WaitForInput')
