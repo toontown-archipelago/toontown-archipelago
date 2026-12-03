@@ -348,6 +348,14 @@ QuestsFacilityQuestDescI = 'some Cog Facilities'
 QuestsFacilityQuestProgressString = '%(progress)s of %(num)s defeated'
 QuestsFacilityQuestString = 'Defeat %s'
 
+QuestsCogdoQuestHeadline = 'DEFEAT'
+QuestsCogdoQuestSCString = 'I need to defeat %(objective)s%(location)s.'
+QuestsCogdoQuestDesc = 'a %(type)sField Office'
+QuestsCogdoQuestDescC = '%(count)s %(type)sField Offices'
+QuestsCogdoQuestDescI = 'some %(type)sField Offices'
+QuestsCogdoQuestProgressString = '%(progress)s of %(num)s defeated'
+QuestsCogdoQuestString = 'Defeat %s'
+
 QuestsRescueQuestProgress = '%(progress)s of %(numToons)s rescued'
 QuestsRescueQuestHeadline = 'RESCUE'
 QuestsRescueQuestSCStringS = 'I need to rescue a Toon%(toonLoc)s.'
@@ -9907,8 +9915,8 @@ CogdoFlyingGameTakingMemos = 'The legal eagles took all your memos!'
 CogdoElevatorRewardLaff = 'Great job, Toons!\nYou get a Toon-Up from the jokes you saved!'
 CogdoExecutiveSuiteTitle = 'Executive Suite'
 CogdoExecutiveSuiteIntroMessage = "Oh no, they've got the shop keeper!\nDefeat the Cogs and free the captive."
-CogdoExecutiveSuiteToonThankYou = 'Thanks for the rescue!\nIf you need help in a fight, use this SOS card to call my friend %s.'
-CogdoExecutiveSuiteToonThankYouLawbot = 'Thanks for the rescue!\nThe Lawbots have left behind some sprocket awards that you can use to buy new things in your cattlelog!'
+CogdoExecutiveSuiteToonThankYou = 'Thanks for the rescue!\nThose Movers and Shakers had me trapped in here!'
+CogdoExecutiveSuiteToonThankYouLawbot = 'Thanks for the rescue!\nThose Legal Eagles had me trapped in here!'
 CogdoExecutiveSuiteToonBye = 'Bye!'
 SillySurgeTerms = {1: 'Amusing Ascent!',
  2: 'Silly Surge!',

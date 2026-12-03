@@ -111,6 +111,14 @@ BlinkSpeed = 0.5
 BlinkColor = VBase4(1.0, 0.4, 0.4, 1.0)
 SuitsModifier = (0, 6, 9)
 DamageModifier = 9.0
+SafezoneId2SuitDamage = {
+    2000: {SuitTypes.Boss: 8, SuitTypes.SlowMinion: 5, SuitTypes.FastMinion: 3},
+    1000: {SuitTypes.Boss: 10, SuitTypes.SlowMinion: 7, SuitTypes.FastMinion: 4},
+    5000: {SuitTypes.Boss: 15, SuitTypes.SlowMinion: 10, SuitTypes.FastMinion: 6},
+    4000: {SuitTypes.Boss: 18, SuitTypes.SlowMinion: 12, SuitTypes.FastMinion: 7},
+    3000: {SuitTypes.Boss: 22, SuitTypes.SlowMinion: 15, SuitTypes.FastMinion: 9},
+    9000: {SuitTypes.Boss: 30, SuitTypes.SlowMinion: 22, SuitTypes.FastMinion: 14},
+}
 DropShakeEnabled = True
 BossShakeEnabled = True
 DropShakeStrength = 4.0
@@ -173,8 +181,8 @@ WaterCoolerCollisionName = 'WaterCooler_Collision'
 WaterCoolerShowEventName = 'CogdoMazeWaterCooler_Show'
 WaterCoolerHideEventName = 'CogdoMazeWaterCooler_Hide'
 AudioCutoff = 75.0
-MusicFiles = {'normal': 'phase_9/audio/bgm/CHQ_FACT_bg.ogg',
- 'timeRunningOut': 'phase_7/audio/bgm/encntr_suit_winning_indoor.ogg'}
+MusicFiles = {'normal': 'fo-maze-normal',
+ 'timeRunningOut': 'fo-maze-time-running-out'}
 SfxFiles = {'toonHitByDrop': 'phase_5/audio/sfx/tt_s_ara_cmg_toonHit.ogg',
  'toonHit': 'phase_4/audio/sfx/MG_cannon_hit_dirt.ogg',
  'getMemo': 'phase_4/audio/sfx/MG_maze_pickup.ogg',

@@ -82,8 +82,10 @@ class DistributedCogdoInterior(DistributedObject.DistributedObject):
         self.penthouseOutroTrack = None
         self.penthouseOutroChatDoneTrack = None
         self.penthouseIntroTrack = None
-        self.waitMusic = "suit-building-wait"
-        self.elevatorMusic = "suit-building-wait"
+        self.waitMusic = "fo-wait"
+        self.elevatorMusic = "fo-elevator"
+        self.battleMusic = "fo-battle"
+        self.bossMusic = "fo-boss"
         self.fsm = ClassicFSM.ClassicFSM('DistributedCogdoInterior', [State.State('WaitForAllToonsInside', self.enterWaitForAllToonsInside, self.exitWaitForAllToonsInside, ['Elevator']),
          State.State('Elevator', self.enterElevator, self.exitElevator, ['Game']),
          State.State('Game', self.enterGame, self.exitGame, ['Resting', 'Failed', 'BattleIntro']),
@@ -214,6 +216,8 @@ class DistributedCogdoInterior(DistributedObject.DistributedObject):
         self._entranceElevCallbacks = None
         del self.waitMusic
         del self.elevatorMusic
+        del self.battleMusic
+        del self.bossMusic
         del self.openSfx
         del self.closeSfx
         del self.fsm
@@ -525,7 +529,7 @@ class DistributedCogdoInterior(DistributedObject.DistributedObject):
                 self._movie.load()
                 self._movie.play()
         self.__playElevator(ts, self.elevatorName, self.__handleElevatorDone)
-        mult = ToontownBattleGlobals.getInteriorCreditMultiplier(self.currentFloor)
+        mult = ToontownBattleGlobals.getCogdoCreditMultiplier(self.extZoneId)
         base.localAvatar.inventory.setBattleCreditMultiplier(mult)
 
     def __handleElevatorDone(self):
@@ -536,6 +540,7 @@ class DistributedCogdoInterior(DistributedObject.DistributedObject):
             self._movie.end()
             self.__cleanupPenthouseIntro()
         self.__finishInterval(self.elevatorName)
+        base.contentPackMusicManager.stopMusic()
         return None
 
     def __setupBarrelRoom(self):
@@ -643,6 +648,8 @@ class DistributedCogdoInterior(DistributedObject.DistributedObject):
             self.__playCloseElevatorOut(self.uniqueName('close-out-elevator'), delay=2)
             camera.setPos(0, -15, 6)
             camera.headsUp(self.elevatorModelOut)
+        music = self.bossMusic if self.isBossFloor(self.currentFloor) else self.battleMusic
+        base.contentPackMusicManager.playMusic(music, looping=1, volume=0.9, interrupt=True)
 
     def _showExitElevator(self):
         self.elevatorModelOut.reparentTo(self.elevOut)
@@ -778,7 +785,7 @@ class DistributedCogdoInterior(DistributedObject.DistributedObject):
         if self.FOType == 'l':
             speech = TTLocalizer.CogdoExecutiveSuiteToonThankYouLawbot
         else:
-            speech = TTLocalizer.CogdoExecutiveSuiteToonThankYou % self.SOSToonName
+            speech = TTLocalizer.CogdoExecutiveSuiteToonThankYou
         track.append(Sequence(Func(camera.wrtReparentTo, localAvatar), Func(camera.setPos, 0, -9, 9), Func(camera.lookAt, Point3(5, 15, 0)), Parallel(self.cage.posInterval(0.75, self.cagePos[1], blendType='easeOut'), SoundInterval(self.cageLowerSfx, duration=0.5)), Parallel(self.cageDoor.hprInterval(0.5, VBase3(0, 90, 0), blendType='easeOut'), Sequence(SoundInterval(self.cageDoorSfx), duration=0)), Wait(0.25), Func(self.shopOwnerNpc.wrtReparentTo, render), Func(self.shopOwnerNpc.setScale, 1), Func(self.shopOwnerNpc.loop, 'walk'), Func(self.shopOwnerNpc.headsUp, Point3(0, 10, 0)), ParallelEndTogether(self.shopOwnerNpc.posInterval(1.5, Point3(0, 10, 0)), self.shopOwnerNpc.hprInterval(0.5, VBase3(180, 0, 0), blendType='easeInOut')), Func(self.shopOwnerNpc.setChatAbsolute, TTLocalizer.CagedToonYippee, CFSpeech), ActorInterval(self.shopOwnerNpc, 'jump'), Func(self.shopOwnerNpc.loop, 'neutral'), Func(self.shopOwnerNpc.headsUp, localAvatar), Func(self.shopOwnerNpc.setLocalPageChat, speech, 0), Func(camera.lookAt, self.shopOwnerNpc, Point3(0, 0, 2))))
         self.activeIntervals[trackName] = track
         self.accept('doneChatPage', self.__outroPenthouseChatDone)

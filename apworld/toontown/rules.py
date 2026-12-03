@@ -119,6 +119,16 @@ class Rule(Enum):
     LevelTwelveCogs = auto()
     LevelThirteenCogs = auto()
     LevelFourteenCogs = auto()
+    LevelFifteenCogs = auto()
+
+    ### Field Office Access ###
+
+    CanTTCFieldOffice = auto()
+    CanDDFieldOffice  = auto()
+    CanDGFieldOffice  = auto()
+    CanMMLFieldOffice = auto()
+    CanTBFieldOffice  = auto()
+    CanDDLFieldOffice = auto()
 
     CanMaxTierOneSellbot = auto()
     CanMaxTierOneCashbot = auto()

@@ -201,6 +201,11 @@ class ToontownWorld(World):
             for bounty in locations.CATTLELOG_BOUNTIES:
                 self.valid_bounties.remove(bounty)
 
+        # No Field Office checks
+        if not self.options.sellbot_field_office.value and not self.options.lawbot_field_office.value:
+            for bounty in locations.FO_BOUNTIES:
+                self.valid_bounties.remove(bounty)
+
         # We omitted a gag track, remove its respective bounty from the pool
         OMITTABLE_BOUNTIES = [
             "NONE",
@@ -848,6 +853,8 @@ class ToontownWorld(World):
             "catalog_checks": self.options.catalog_checks.value,
             "need_catalog": self.options.need_catalog.value,
             "want_cgc_mazes": self.options.want_cgc_mazes.value,
+            "sellbot_field_office": self.options.sellbot_field_office.value,
+            "lawbot_field_office": self.options.lawbot_field_office.value,
             "local_itempool": local_itempool,
             "local_locations": local_locations,
             "tpsanity": self.options.tpsanity.value,
@@ -1122,10 +1129,21 @@ class ToontownWorld(World):
         if not trolley:
             forbidden_location_types.add(ToontownLocationType.TROLLEY)
 
+        sellbot_fo = self.options.sellbot_field_office.value
+        lawbot_fo = self.options.lawbot_field_office.value
+        fos_enabled = bool(sellbot_fo or lawbot_fo)
+
+        if not sellbot_fo:
+            forbidden_location_types.add(ToontownLocationType.SELLBOT_FO)
+        if not lawbot_fo:
+            forbidden_location_types.add(ToontownLocationType.LAWBOT_FO)
+        if not fos_enabled:
+            forbidden_location_types.add(ToontownLocationType.FO_COG_LEVEL)
+
         bosses_condition = "cog-bosses" in self.options.win_condition.value
-        if not bosses_condition and self.options.checks_per_boss.value == 0:
-            # Bosses aren't relevant to the seed, remove the level 13 and 14 checks
-            logging.warning(f"WARNING: [{self.multiworld.player_name[self.player]}] has nothing on bosses. Removing the Level 13 and Level 14 Cog checks.")
+        if not bosses_condition and self.options.checks_per_boss.value == 0 and not fos_enabled:
+            # Bosses and Field Offices aren't relevant to the seed, remove the level 13 and 14 checks
+            logging.warning(f"WARNING: [{self.multiworld.player_name[self.player]}] has nothing on bosses or field offices. Removing the Level 13 and Level 14 Cog checks.")
             forbidden_location_types.add(ToontownLocationType.HIGH_COG_LEVELS)
 
         GAG_LOCATION_TYPES = [

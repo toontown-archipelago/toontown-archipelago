@@ -6,6 +6,10 @@ from direct.distributed.ClockDelta import *
 from direct.fsm import ClassicFSM, State
 from direct.task import Timer
 from toontown.toon import NPCToons
+from toontown.toon.DistributedToonAI import DistributedToonAI
+from toontown.archipelago.definitions.death_reason import DeathReason
+from toontown.archipelago.definitions import util
+from apworld.toontown import locations
 from otp.ai.AIBaseGlobal import *
 from toontown.ai import ToonBarrier
 from toontown.battle import BattleBase
@@ -13,9 +17,9 @@ from toontown.cogdominium import DistributedCogdoBattleBldgAI
 from toontown.building.ElevatorConstants import *
 from toontown.suit.SuitDNA import SuitDNA
 from toontown.toonbase.ToontownBattleGlobals import *
+from toontown.toonbase import ToontownGlobals
 from toontown.hood import ZoneUtil
 from toontown.minigame.MinigameGlobals import SafeZones
-from toontown.toon import NPCToons
 from .DistributedCogdoElevatorIntAI import DistributedCogdoElevatorIntAI
 from toontown.cogdominium import CogdoBarrelRoomConsts
 from toontown.cogdominium import CogdoBarrelRoomAI
@@ -36,6 +40,69 @@ IntGames = set([
     'defense'])
 simbase.forcedCogdoGame = config.GetString('cogdo-game', '')
 GameRequests = {}
+
+FO_CHECK_LOCATIONS = {
+    (ToontownGlobals.ToontownCentral, 's'): {
+        'movers_2': locations.ToontownLocationName.TTC_SELLBOT_FO_2_MOVERS,
+        'movers_4': locations.ToontownLocationName.TTC_SELLBOT_FO_4_MOVERS,
+        'victory': locations.ToontownLocationName.TTC_SELLBOT_FO_VICTORY,
+    },
+    (ToontownGlobals.DonaldsDock, 's'): {
+        'movers_2': locations.ToontownLocationName.DD_SELLBOT_FO_2_MOVERS,
+        'movers_4': locations.ToontownLocationName.DD_SELLBOT_FO_4_MOVERS,
+        'victory': locations.ToontownLocationName.DD_SELLBOT_FO_VICTORY,
+    },
+    (ToontownGlobals.DaisyGardens, 's'): {
+        'movers_2': locations.ToontownLocationName.DG_SELLBOT_FO_2_MOVERS,
+        'movers_4': locations.ToontownLocationName.DG_SELLBOT_FO_4_MOVERS,
+        'victory': locations.ToontownLocationName.DG_SELLBOT_FO_VICTORY,
+    },
+    (ToontownGlobals.MinniesMelodyland, 's'): {
+        'movers_2': locations.ToontownLocationName.MML_SELLBOT_FO_2_MOVERS,
+        'movers_4': locations.ToontownLocationName.MML_SELLBOT_FO_4_MOVERS,
+        'victory': locations.ToontownLocationName.MML_SELLBOT_FO_VICTORY,
+    },
+    (ToontownGlobals.TheBrrrgh, 's'): {
+        'movers_2': locations.ToontownLocationName.TB_SELLBOT_FO_2_MOVERS,
+        'movers_4': locations.ToontownLocationName.TB_SELLBOT_FO_4_MOVERS,
+        'victory': locations.ToontownLocationName.TB_SELLBOT_FO_VICTORY,
+    },
+    (ToontownGlobals.DonaldsDreamland, 's'): {
+        'movers_2': locations.ToontownLocationName.DDL_SELLBOT_FO_2_MOVERS,
+        'movers_4': locations.ToontownLocationName.DDL_SELLBOT_FO_4_MOVERS,
+        'victory': locations.ToontownLocationName.DDL_SELLBOT_FO_VICTORY,
+    },
+    (ToontownGlobals.ToontownCentral, 'l'): {
+        'flying': locations.ToontownLocationName.TTC_LAWBOT_FO_FLYING,
+        'first_battle': locations.ToontownLocationName.TTC_LAWBOT_FO_FIRST_BATTLE,
+        'victory': locations.ToontownLocationName.TTC_LAWBOT_FO_VICTORY,
+    },
+    (ToontownGlobals.DonaldsDock, 'l'): {
+        'flying': locations.ToontownLocationName.DD_LAWBOT_FO_FLYING,
+        'first_battle': locations.ToontownLocationName.DD_LAWBOT_FO_FIRST_BATTLE,
+        'victory': locations.ToontownLocationName.DD_LAWBOT_FO_VICTORY,
+    },
+    (ToontownGlobals.DaisyGardens, 'l'): {
+        'flying': locations.ToontownLocationName.DG_LAWBOT_FO_FLYING,
+        'first_battle': locations.ToontownLocationName.DG_LAWBOT_FO_FIRST_BATTLE,
+        'victory': locations.ToontownLocationName.DG_LAWBOT_FO_VICTORY,
+    },
+    (ToontownGlobals.MinniesMelodyland, 'l'): {
+        'flying': locations.ToontownLocationName.MML_LAWBOT_FO_FLYING,
+        'first_battle': locations.ToontownLocationName.MML_LAWBOT_FO_FIRST_BATTLE,
+        'victory': locations.ToontownLocationName.MML_LAWBOT_FO_VICTORY,
+    },
+    (ToontownGlobals.TheBrrrgh, 'l'): {
+        'flying': locations.ToontownLocationName.TB_LAWBOT_FO_FLYING,
+        'first_battle': locations.ToontownLocationName.TB_LAWBOT_FO_FIRST_BATTLE,
+        'victory': locations.ToontownLocationName.TB_LAWBOT_FO_VICTORY,
+    },
+    (ToontownGlobals.DonaldsDreamland, 'l'): {
+        'flying': locations.ToontownLocationName.DDL_LAWBOT_FO_FLYING,
+        'first_battle': locations.ToontownLocationName.DDL_LAWBOT_FO_FIRST_BATTLE,
+        'victory': locations.ToontownLocationName.DDL_LAWBOT_FO_VICTORY,
+    },
+}
 
 class DistributedCogdoInteriorAI(DistributedObjectAI.DistributedObjectAI):
     notify = DirectNotifyGlobal.directNotify.newCategory('DistributedCogdoInteriorAI')
@@ -185,6 +252,19 @@ class DistributedCogdoInteriorAI(DistributedObjectAI.DistributedObjectAI):
 
     def getSOSNpcId(self):
         return self.SOSCard
+
+    def awardFieldOfficeCheck(self, checkKey, toonIds=None):
+        hoodId = ZoneUtil.getCanonicalHoodId(self.extZoneId)
+        locName = FO_CHECK_LOCATIONS.get((hoodId, self.bldg.track), {}).get(checkKey)
+        if not locName:
+            return
+        locId = util.ap_location_name_to_id(locName.value)
+        for toonId in (toonIds if toonIds is not None else self.toons):
+            if not toonId:
+                continue
+            toon = self.air.doId2do.get(toonId)
+            if toon:
+                toon.addCheckedLocation(locId)
 
     def __handleUnexpectedExit(self, toonId):
         self.notify.warning('toon: %d exited unexpectedly' % toonId)
@@ -713,6 +793,7 @@ class DistributedCogdoInteriorAI(DistributedObjectAI.DistributedObjectAI):
             self.notify.info('%d toon(s) in barrel battle' % len(self.toons))
             bossBattle = 0
         self.battle = DistributedCogdoBattleBldgAI.DistributedCogdoBattleBldgAI(self.air, self.zoneId, self.__handleRoundDone, self.__handleBattleDone, bossBattle = bossBattle)
+        self.battle.setBattleDeathReason(DeathReason.BATTLE_FIELD_OFFICE)
         self.battle.suitsKilled = self.suitsKilled
         self.battle.suitsKilledPerFloor = self.suitsKilledPerFloor
         self.battle.battleCalc.toonSkillPtsGained = self.toonSkillPtsGained
@@ -725,8 +806,16 @@ class DistributedCogdoInteriorAI(DistributedObjectAI.DistributedObjectAI):
         self.battle.helpfulToons = self.helpfulToons
         self.battle.setInitialMembers(self.toons, self.suits)
         self.battle.generateWithRequired(self.zoneId)
-        mult = getInteriorCreditMultiplier(self._numFloors)
+        battleHoodId = ZoneUtil.getCanonicalHoodId(self.extZoneId)
+        mult = getCogdoCreditMultiplier(battleHoodId)
+        mult *= getHoodSkillCreditMultiplier(battleHoodId)
+        if self.air.holidayManager.isMoreXpHolidayRunning():
+            mult += getMoreXpHolidayMultiplier()
         self.battle.battleCalc.setSkillCreditMultiplier(mult)
+        for toonId in self.toons:
+            toon = self.air.getDo(toonId)
+            if isinstance(toon, DistributedToonAI):
+                toon.b_setBattleId(self.battle.getDoId())
 
     def __cleanupFloorBattle(self):
         for suit in self.suits:
@@ -844,6 +933,8 @@ class DistributedCogdoInteriorAI(DistributedObjectAI.DistributedObjectAI):
             self.notify.info('%d Toon(s) beat the executive suite building' % len(self.toons))
             self.battle.resume(self.currentFloor, topFloor = 1)
         else:
+            if self.bldg.track == 'l':
+                self.awardFieldOfficeCheck('first_battle', self.toons)
             self.battle.resume(self.currentFloor, topFloor = 0)
         return None
 
@@ -930,13 +1021,8 @@ class DistributedCogdoInteriorAI(DistributedObjectAI.DistributedObjectAI):
                 toon = self.air.doId2do.get(v)
                 if toon:
                     self.notify.info('Reward State: toonId:%d laff:%d/%d get ready for the victors to come outside' % (toon.doId, toon.hp, toon.maxHp))
-                    if self.bldg.track == 'l':
-                        emblemReward = self.getEmblemReward()
-                        toon.addEmblems(emblemReward)
-                    else:
-                        if not toon.attemptAddNPCFriend(self.SOSCard, numCalls = 1):
-                            self.notify.info('%s.unable to add NPCFriend %s to %s.' % (self.doId, self.SOSCard, v))
 
+        self.awardFieldOfficeCheck('victory', [v for v in victors if v])
         self.bldg.fsm.request('waitForVictorsFromCogdo', [
             victors,
             savedBy])

@@ -135,7 +135,7 @@ class CogdoFlyingPlayer(FSM):
         self.blinkLoop.clearToInitial()
         if self.lastBackpackState == Globals.Gameplay.BackpackStates.Refuel:
             self.setPropellerSpinRateFunc()
-        if state in Globals.Gameplay.BackpackStates:
+        if state in tuple(Globals.Gameplay.BackpackStates):
             if state == Globals.Gameplay.BackpackStates.Normal:
                 pass
             elif state == Globals.Gameplay.BackpackStates.Targeted:
@@ -229,7 +229,7 @@ class CogdoFlyingPlayer(FSM):
             return False
 
     def setBlades(self, fuelState):
-        if fuelState not in Globals.Gameplay.FuelStates:
+        if fuelState not in tuple(Globals.Gameplay.FuelStates):
             return
         numBlades = fuelState - 1
         if len(self.activeBlades) != numBlades:

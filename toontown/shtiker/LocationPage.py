@@ -212,7 +212,7 @@ class LocationPage(ShtikerPage.ShtikerPage):
                     obj.glitched_logic = hard_logic_check
                 obj.add_location(location_data.name.value, hard_logic_check)
 
-            elif location_data.type in (locations.ToontownLocationType.COG_LEVELS, locations.ToontownLocationType.HIGH_COG_LEVELS):
+            elif location_data.type in (locations.ToontownLocationType.COG_LEVELS, locations.ToontownLocationType.HIGH_COG_LEVELS, locations.ToontownLocationType.FO_COG_LEVEL):
                 name = "Cog Levels"
                 obj = missingLocations.get(name, LocationCategory(name))
                 if hard_logic_check:
@@ -272,6 +272,18 @@ class LocationPage(ShtikerPage.ShtikerPage):
 
             elif location_data.type == locations.ToontownLocationType.FLYING_PG:
                 name = "Flying AP Treasures"
+                obj = missingLocations.get(name, LocationCategory(name))
+                if hard_logic_check:
+                    obj.glitched_logic = hard_logic_check
+                obj.add_location(location_data.name.value, hard_logic_check)
+            elif location_data.type == locations.ToontownLocationType.SELLBOT_FO:
+                name = "Sellbot Field Office"
+                obj = missingLocations.get(name, LocationCategory(name))
+                if hard_logic_check:
+                    obj.glitched_logic = hard_logic_check
+                obj.add_location(location_data.name.value, hard_logic_check)
+            elif location_data.type == locations.ToontownLocationType.LAWBOT_FO:
+                name = "Lawbot Field Office"
                 obj = missingLocations.get(name, LocationCategory(name))
                 if hard_logic_check:
                     obj.glitched_logic = hard_logic_check
@@ -370,9 +382,21 @@ class LocationPage(ShtikerPage.ShtikerPage):
         wc = base.localAvatar.slotData.get('win_condition', ToontownWinCondition.cog_bosses)
         cpb = base.localAvatar.slotData.get('checks_per_boss', 4)
 
+        sellbot_fo = base.localAvatar.slotData.get('sellbot_field_office', False)
+        lawbot_fo = base.localAvatar.slotData.get('lawbot_field_office', False)
+        fos_enabled = bool(sellbot_fo or lawbot_fo)
+
+        if not sellbot_fo:
+            forbidden_location_types.add(locations.ToontownLocationType.SELLBOT_FO)
+        if not lawbot_fo:
+            forbidden_location_types.add(locations.ToontownLocationType.LAWBOT_FO)
+        if not fos_enabled:
+            forbidden_location_types.add(locations.ToontownLocationType.FO_COG_LEVEL)
+
         if not ToontownWinCondition.cog_bosses in ToontownWinCondition(wc) and cpb <= 0:
             forbidden_location_types.add(locations.ToontownLocationType.BOSS_META)
-            forbidden_location_types.add(locations.ToontownLocationType.HIGH_COG_LEVELS)
+            if not fos_enabled:
+                forbidden_location_types.add(locations.ToontownLocationType.HIGH_COG_LEVELS)
 
         racing = base.localAvatar.slotData.get('racing_logic', False)
         if not racing:
