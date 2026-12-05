@@ -172,13 +172,13 @@ Toontown:
 
   # How many bounties we must have before being able to talk to Flippy to complete the game
   # Unused if win_condition is not bounties
-  # Range 0 to 37
+  # Range 0 to 38
   bounties_required: 7
 
   # How many bounties are in the pool.
   # Unused if win_condition is not bounties
   # Must be equal to or above bounties_required
-  # Range 1 to 37
+  # Range 1 to 38
   total_bounties: 15
 
   # Should bounties be hinted from the beginning of the run?
@@ -267,6 +267,12 @@ Toontown:
   # All toons entering the facility must have this setting enabled for it to take effect.
   # NOTE: Each floor with a maze adds an additional cog battle to that floor, slightly increasing difficulty.
   want_cgc_mazes: 'false'
+
+  # Toggle Sellbot Field Office checks
+  sellbot_field_office: 'false'
+
+  # Toggle Lawbot Field Office checks
+  lawbot_field_office: 'false'
 
   ### Fish Settings ###
 
@@ -517,6 +523,9 @@ Toontown:
   # Tree Gardening - All tree gardening locations
   # Cattlelog - All locations related to the cattlelog
   # Trolley - All locations related to the trolley
+  # Sellbot Field Office - All Sellbot Field Office locations
+  # Lawbot Field Office - All Lawbot Field Office locations
+  # Field Offices - All Field Office locations
   # Bounty - All bounty locations
 
   start_location_hints:

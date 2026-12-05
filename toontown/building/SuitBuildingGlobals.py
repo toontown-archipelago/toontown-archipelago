@@ -33,6 +33,39 @@ SuitBuildingInfo = (
  # building difficulty 8 (suit level 9)
  ((5, 5), (9, 12), (13, 13), (14, 20), (1.4, 1.8, 2.6, 3.4, 4))  # 8
 )
+# Field Office battle info indexed 0 to 5 (TTC, DD, DG, MML, TB, DDL)
+CogdoBuildingInfo = (
+    # 0: TTC (3-story equivalent)
+    ((1, 2), (4, 6), (7, 7), (16, 22), (0.75, 1.0)),
+    # 1: DD (3-story equivalent)
+    ((1, 2), (5, 7), (8, 8), (18, 25), (0.75, 1.0)),
+    # 2: DG (4-story equivalent)
+    ((1, 2), (6, 8), (9, 9), (22, 30), (0.75, 1.0)),
+    # 3: MML (4-story equivalent)
+    ((1, 2), (7, 9), (10, 10), (26, 36), (0.75, 1.0)),
+    # 4: TB (5-story equivalent)
+    ((1, 2), (8, 11), (12, 12), (34, 48), (0.75, 1.0)),
+    # 5: DDL (6-story equivalent(if it existed), guaranteed 13, 14, and 15 boss)
+    ((1, 2), (10, 13), (15, 15), (54, 68), (0.8, 1.0)),
+)
+CogdoGuaranteedBossFloorLevels = {
+    5: [13, 14],
+}
+
+
+def getCogdoDifficultyForZone(zoneId):
+    from toontown.hood import ZoneUtil
+    hoodId = ZoneUtil.getCanonicalHoodId(zoneId)
+    return {
+        2000: 0,  # Toontown Central
+        1000: 1,  # Donald's Dock
+        5000: 2,  # Daisy Gardens
+        4000: 3,  # Minnie's Melodyland
+        3000: 4,  # The Brrrgh
+        9000: 5,  # Donald's Dreamland
+    }.get(hoodId, 0)
+
+
 SuitBossInfo = (
  ((1, 1), (1, 8), (8, 8), (67, 67), (1, 1, 1, 1, 1)),  # 0 VP Round 1
  ((1, 1), (4, 8), (8, 8), (100, 100), (1, 1, 1, 1, 1)),  # 1 VP Round 2 Skelecogs

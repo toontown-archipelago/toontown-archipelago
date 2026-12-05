@@ -1,6 +1,7 @@
 from panda3d.core import Vec3, NodePath
 from direct.distributed.ClockDelta import globalClockDelta
 from otp.avatar.SpeedMonitor import SpeedMonitor
+from toontown.archipelago.definitions.death_reason import DeathReason
 from toontown.cogdominium.CogdoMaze import CogdoMazeFactory
 from toontown.cogdominium.DistCogdoMazeGameBase import DistCogdoMazeGameBase
 from .DistCogdoGameAI import DistCogdoGameAI
@@ -26,6 +27,7 @@ class DistCogdoMazeGameAI(DistCogdoGameAI, DistCogdoMazeGameBase):
         self.pickupsDropped = 0
         self.maxPickups = 0
         self.numPickedUp = 0
+        self.bossesDestroyed = 0
         self.suits = {}
         self.lastRequestId = None
         self.requestStartTime = globalClock.getFrameTime()
@@ -63,9 +65,9 @@ class DistCogdoMazeGameAI(DistCogdoGameAI, DistCogdoMazeGameBase):
             serialNum += 1
 
         self._totalSuits = serialNum
-        self.maxPickups = self._numSuits[0] * Globals.SuitData[0]['memos']
-        self.maxPickups += self._numSuits[1] * Globals.SuitData[1]['memos']
-        self.maxPickups += self._numSuits[2] * Globals.SuitData[2]['memos']
+        self.maxPickups = self._numSuits[0] * Globals.SuitData[Globals.SuitTypes.Boss]['memos']
+        self.maxPickups += self._numSuits[1] * Globals.SuitData[Globals.SuitTypes.FastMinion]['memos']
+        self.maxPickups += self._numSuits[2] * Globals.SuitData[Globals.SuitTypes.SlowMinion]['memos']
 
     def generate(self):
         DistCogdoGameAI.generate(self)
@@ -145,6 +147,11 @@ class DistCogdoMazeGameAI(DistCogdoGameAI, DistCogdoMazeGameBase):
     def suitDestroyed(self, suitType, suitNum):
         if suitType == Globals.SuitTypes.Boss:
             self.bosses -= 1
+            self.bossesDestroyed += 1
+            if self.bossesDestroyed == 2:
+                self._interior.awardFieldOfficeCheck('movers_2')
+            elif self.bossesDestroyed == 4:
+                self._interior.awardFieldOfficeCheck('movers_4')
             if self.bosses <= 0:
                 self.openDoor()
 
@@ -242,7 +249,7 @@ class DistCogdoMazeGameAI(DistCogdoGameAI, DistCogdoMazeGameBase):
             self.logSuspiciousEvent(senderId, 'CogdoMazeGameAI.requestSuitHitByGag outside of Game state')
             return False
 
-        if suitType not in Globals.SuitTypes:
+        if suitType not in tuple(Globals.SuitTypes):
             self.logSuspiciousEvent(senderId, 'CogdoMazeGameAI.requestSuitHitByGag: invalid suit type %s' % suitType)
             return False
 
@@ -269,7 +276,7 @@ class DistCogdoMazeGameAI(DistCogdoGameAI, DistCogdoMazeGameBase):
             self.logSuspiciousEvent(senderId, 'CogdoMazeGameAI.requestHitBySuit outside of Game state')
             return False
 
-        if suitType not in Globals.SuitTypes:
+        if suitType not in tuple(Globals.SuitTypes):
             self.logSuspiciousEvent(senderId, 'CogdoMazeGameAI.requestHitBySuit: invalid suit type %s' % suitType)
             return False
 
@@ -279,8 +286,13 @@ class DistCogdoMazeGameAI(DistCogdoGameAI, DistCogdoMazeGameBase):
 
         toon = self.air.doId2do[senderId]
         self.d_broadcastToonHitBySuit(senderId, suitType, suitNum, networkTime)
-        damage = Globals.SuitData[suitType]['toonDamage']
-        damage += int(round(damage * Globals.DamageModifier * self.difficulty))
+        szDamageMap = Globals.SafezoneId2SuitDamage.get(self.getSafezoneId())
+        if szDamageMap and suitType in szDamageMap:
+            damage = szDamageMap[suitType]
+        else:
+            damage = Globals.SuitData[suitType]['toonDamage']
+            damage += int(round(damage * Globals.DamageModifier * self.difficulty))
+        toon.setDeathReason(DeathReason.FO_MAZE)
         toon.takeDamage(damage, quietly = 0)
 
     def d_broadcastToonHitBySuit(self, toonId, suitType, suitNum, networkTime):

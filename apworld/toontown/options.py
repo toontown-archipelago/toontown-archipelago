@@ -396,11 +396,11 @@ class BountiesRequired(Range):
     """
     How many bounties we must have before being able to talk to Flippy to complete the game
     Unused if win_condition is not bounty
-    Range 0 to 34
+    Range 0 to 38
     """
     display_name = "Bounties Required"
     range_start = 0
-    range_end = 37
+    range_end = 38
     default = 7
 
 
@@ -409,11 +409,11 @@ class TotalBounties(Range):
     How many bounties are in the pool.
     Unused if win_condition is not bounty
     Must be equal to or above bounties_required
-    Range 1 to 34
+    Range 1 to 38
     """
     display_name = "Total Bounties"
     range_start = 1
-    range_end = 37
+    range_end = 38
     default = 15
 
 
@@ -609,6 +609,22 @@ class WantCGCMazes(Toggle):
     NOTE: Each floor with a maze adds an additional cog battle to that floor, slightly increasing difficulty.
     """
     display_name = "Want CGC Mazes"
+    default = False
+
+
+class SellbotFieldOffice(Toggle):
+    """
+    Toggle Sellbot Field Office checks.
+    """
+    display_name = "Sellbot Field Office"
+    default = False
+
+
+class LawbotFieldOffice(Toggle):
+    """
+    Toggle Lawbot Field Office checks.
+    """
+    display_name = "Lawbot Field Office"
     default = False
 
 
@@ -1117,6 +1133,8 @@ class ToontownOptions(PerGameCommonOptions):
     maxed_cog_gallery_quota: MaxedCogGalleryQuota
     facility_locking: FacilityLocking
     want_cgc_mazes: WantCGCMazes
+    sellbot_field_office: SellbotFieldOffice
+    lawbot_field_office: LawbotFieldOffice
     fish_locations: FishLocations
     fish_checks: FishChecks
     fish_progression: FishProgression
@@ -1184,7 +1202,7 @@ toontown_option_groups: list[OptionGroup] = [
     OptionGroup("Check/Item Behavior", [
         TPSanity, RestrictJump, TreasuresPerLocation, DisguisePartsToggle, ChecksPerBoss, GagTrainingCheckBehavior,
         GagTrainingFrameBehavior, LogicalTasksPerPlayground, LogicalMaxedCogGallery,
-        MaxedCogGalleryQuota, FacilityLocking, WantCGCMazes, FishChecks, FishLocations,
+        MaxedCogGalleryQuota, FacilityLocking, WantCGCMazes, SellbotFieldOffice, LawbotFieldOffice, FishChecks, FishLocations,
         FishProgression, FishPity, RacingOption, GolfingOption, TrolleyOption, SeedGenerationTypeOption,
         JokesPerStreet, JokeBookToggle, CatalogChecks, NeedCatalog,
         FlowerGardening, TreeGardening, TreeGardeningBehavior

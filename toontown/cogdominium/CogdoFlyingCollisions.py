@@ -29,6 +29,7 @@ class CogdoFlyingCollisions(GravityWalker):
             self.pusher = CollisionHandlerFluidPusher()
         else:
             self.pusher = CollisionHandlerPusher()
+        self.pusher.setHorizontal(True)
         self.pusher.addCollider(cSphereNodePath, self.avatarNodePath)
         self.cWallSphereNodePath = cSphereNodePath
 

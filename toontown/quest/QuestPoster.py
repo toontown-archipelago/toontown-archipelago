@@ -480,6 +480,11 @@ class QuestPoster(DirectFrame):
                 lIconGeom = bookModel.find('**/factoryIcon2')
                 bookModel.removeNode()
                 lIconGeomScale = 0.13
+            elif quest.getType() == Quests.CogdoQuest:
+                bookModel = loader.loadModel('phase_3.5/models/gui/stickerbook_gui')
+                lIconGeom = bookModel.find('**/COG_building')
+                bookModel.removeNode()
+                lIconGeomScale = 0.13
             if not fComplete:
                 infoText = string.capwords(quest.getLocationName())
                 if quest.getType() == Quests.FacilityQuest:

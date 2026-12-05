@@ -61,8 +61,15 @@ class QuestManagerAI:
         if toon.quests:
             toon.d_setQuests(toon.getQuests())
 
-    def toonKilledCogdo(self, toon, difficulty, numFloors, zoneId, activeToons):
-        pass
+    def toonKilledCogdo(self, toon, difficulty, numFloors, zoneId, activeToons, track=None):
+        for index, quest in enumerate(self.__toonQuestsList2Quests(toon.quests)):
+            if isinstance(quest, Quests.CogdoQuest):
+                if quest.isLocationMatch(zoneId):
+                    if quest.getCogdoTrack() == Quests.Any or quest.getCogdoTrack() == track:
+                        self.__incrementQuestProgress(toon.quests[index])
+
+        if toon.quests:
+            toon.d_setQuests(toon.getQuests())
 
     def toonKilledBuilding(self, toon, track, difficulty, floors, zoneId, activeToons):
         # Thank you difficulty, very cool!

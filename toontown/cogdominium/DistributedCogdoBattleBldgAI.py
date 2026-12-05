@@ -6,3 +6,9 @@ class DistributedCogdoBattleBldgAI(DistributedBattleBldgAI.DistributedBattleBldg
 
     def __init__(self, air, zoneId, roundCallback = None, finishCallback = None, maxSuits = 4, bossBattle = 0):
         DistributedBattleBldgAI.DistributedBattleBldgAI.__init__(self, air, zoneId, roundCallback, finishCallback, maxSuits, bossBattle)
+
+    def rewardFloorCleared(self):
+        pass
+
+    def handleBuildingQuests(self):
+        pass

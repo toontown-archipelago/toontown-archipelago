@@ -243,7 +243,7 @@ class CogdoFlyingLocalPlayer(CogdoFlyingPlayer):
         if state == self.backpackState:
             return
         CogdoFlyingPlayer.setBackpackState(self, state)
-        if state in Globals.Gameplay.BackpackStates:
+        if state in tuple(Globals.Gameplay.BackpackStates):
             if state == Globals.Gameplay.BackpackStates.Normal:
                 messenger.send(CogdoFlyingGuiManager.ClearMessageDisplayEventName)
             elif state == Globals.Gameplay.BackpackStates.Targeted:
@@ -894,7 +894,7 @@ class CogdoFlyingLocalPlayer(CogdoFlyingPlayer):
     def exitRunning(self):
         CogdoFlyingLocalPlayer.notify.debug("exit%s: '%s' -> '%s'" % (self.oldState, self.oldState, self.newState))
         self.orthoWalk.stop()
-        self.ignore(base.JUMP)
+        self.ignore(base.controls.JUMP)
         self.ignore('lcontrol')
 
     def enterOutOfTime(self):
@@ -1102,7 +1102,7 @@ class CogdoFlyingLocalPlayer(CogdoFlyingPlayer):
         self._getMemoSfx.play()
 
     def handleEnterPropeller(self, gatherable):
-        if self.fuel < 1.0:
+        if not self.hasPickedUpFirstPropeller or self.fuel < 1.0:
             if not self.hasPickedUpFirstPropeller:
                 messenger.send(CogdoFlyingGuiManager.PickedUpFirstPropellerEventName)
                 self.introGuiSeq.clearToInitial()

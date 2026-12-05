@@ -12,30 +12,30 @@ AI.GameActions = IntEnum('GameActions', ('LandOnWinPlatform', 'WinStateFinished'
 )
 
 AI.BroadcastPeriod = 0.3
-AI.SafezoneId2DeathDamage = {2000: 1,
- 1000: 2,
- 5000: 4,
- 4000: 8,
- 3000: 12,
- 9000: 16}
-AI.SafezoneId2WhirlwindDamage = {2000: 1,
- 1000: 2,
- 5000: 4,
- 4000: 8,
- 3000: 12,
- 9000: 16}
-AI.SafezoneId2LegalEagleDamage = {2000: 2,
- 1000: 4,
- 5000: 8,
- 4000: 16,
+AI.SafezoneId2DeathDamage = {2000: 5,
+ 1000: 6,
+ 5000: 9,
+ 4000: 11,
+ 3000: 14,
+ 9000: 18}
+AI.SafezoneId2WhirlwindDamage = {2000: 5,
+ 1000: 6,
+ 5000: 9,
+ 4000: 11,
+ 3000: 14,
+ 9000: 18}
+AI.SafezoneId2LegalEagleDamage = {2000: 10,
+ 1000: 12,
+ 5000: 16,
+ 4000: 18,
  3000: 24,
- 9000: 32}
-AI.SafezoneId2MinionDamage = {2000: 1,
- 1000: 2,
- 5000: 4,
- 4000: 8,
- 3000: 12,
- 9000: 16}
+ 9000: 30}
+AI.SafezoneId2MinionDamage = {2000: 5,
+ 1000: 6,
+ 5000: 9,
+ 4000: 11,
+ 3000: 14,
+ 9000: 18}
 Camera = VariableContainer()
 Camera.Angle = 12.5
 Camera.Distance = 20
@@ -99,10 +99,10 @@ Gameplay.WalkingMinionCollisionHeightOffset = 2.0
 Gameplay.MemoCollisionRadius = 1.5
 Gameplay.MemoSpinRate = 60.0
 Gameplay.DoesToonDieWithFuel = True
-Gameplay.SafezoneId2LaffPickupHealAmount = {2000: 1,
- 1000: 2,
- 5000: 4,
- 4000: 8,
+Gameplay.SafezoneId2LaffPickupHealAmount = {2000: 5,
+ 1000: 6,
+ 5000: 8,
+ 4000: 10,
  3000: 12,
  9000: 16}
 Gameplay.InvulBuffTime = 15.0
@@ -181,11 +181,11 @@ Dev.Invincibility = False
 Dev.NoLegalEagleAttacks = False
 Audio = VariableContainer()
 Audio.Cutoff = 75.0
-Audio.MusicFiles = {'normal': 'phase_9/audio/bgm/CHQ_FACT_bg.ogg',
- 'end': 'phase_7/audio/bgm/encntr_toon_winning_indoor.ogg',
- 'waiting': 'phase_7/audio/bgm/encntr_toon_winning_indoor.ogg',
- 'invul': 'phase_9/audio/bgm/encntr_toon_winning.ogg',
- 'timeRunningOut': 'phase_7/audio/bgm/encntr_suit_winning_indoor.ogg'}
+Audio.MusicFiles = {'normal': 'fo-flying-normal',
+ 'end': 'fo-flying-end',
+ 'waiting': 'fo-flying-waiting',
+ 'invul': 'fo-flying-invul',
+ 'timeRunningOut': 'fo-flying-time-running-out'}
 Audio.SfxFiles = {'propeller': 'phase_4/audio/sfx/TB_propeller.ogg',
  'propeller_damaged': 'phase_5/audio/sfx/tt_s_ara_cfg_propellers_damaged.ogg',
  'fan': 'phase_4/audio/sfx/target_wind_float_loop.ogg',

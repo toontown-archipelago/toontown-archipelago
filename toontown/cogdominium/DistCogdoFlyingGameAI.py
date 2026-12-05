@@ -1,5 +1,6 @@
 import random
 from direct.distributed.ClockDelta import globalClockDelta
+from toontown.archipelago.definitions.death_reason import DeathReason
 from .DistCogdoGameAI import DistCogdoGameAI
 from . import CogdoFlyingGameGlobals as Globals
 
@@ -89,6 +90,7 @@ class DistCogdoFlyingGameAI(DistCogdoGameAI):
         if not (self.broadcastedGotoWinState) and self.areAllToonsOnPlatform():
             self.forceDebuffAll()
             self.broadcastedGotoWinState = True
+            self._interior.awardFieldOfficeCheck('flying', self.toonsOnEndPlatform)
             self.d_broadcastDoAction(Globals.AI.GameActions.GotoWinState)
 
     def updateGameFinished(self):
@@ -152,7 +154,7 @@ class DistCogdoFlyingGameAI(DistCogdoGameAI):
                 senderId,
                 self.getCurrentNetworkTime()])
         elif action == Globals.AI.GameActions.SetBlades:
-            if data in Globals.Gameplay.FuelStates:
+            if data in tuple(Globals.Gameplay.FuelStates):
                 self.sendUpdate('toonSetBlades', [
                     senderId,
                     data])
@@ -169,7 +171,7 @@ class DistCogdoFlyingGameAI(DistCogdoGameAI):
         if not self._validateSenderId(senderId) or not self._isPlayingGame(senderId):
             return False
 
-        if pickupType not in Globals.Level.GatherableTypes:
+        if pickupType not in tuple(Globals.Level.GatherableTypes):
             self._reportSuspiciousEvent(senderId, 'Client %s has requested an illegal pickup type: %s.' % (senderId, pickupType))
             return False
 
@@ -189,6 +191,7 @@ class DistCogdoFlyingGameAI(DistCogdoGameAI):
     def damageToon(self, av, damageDict):
         safezoneId = self.getSafezoneId()
         if safezoneId in damageDict:
+            av.setDeathReason(DeathReason.FO_FLYING)
             av.takeDamage(damageDict[safezoneId], quietly = 0)
         else:
             self.notify.warning('Safezone Id: %s is not in flying game damage dictionary' % safezoneId)

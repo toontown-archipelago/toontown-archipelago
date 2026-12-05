@@ -165,7 +165,7 @@ class CogdoInterior(Place.Place):
         base.localAvatar.laffMeter.stop()
 
     def enterBattle(self, event):
-        mult = ToontownBattleGlobals.getInteriorCreditMultiplier(self.numFloors)
+        mult = ToontownBattleGlobals.getCogdoCreditMultiplier(self.zoneId)
         self.townBattle.enter(event, self.fsm.getStateNamed('battle'), bldg=1, creditMultiplier=mult)
         base.localAvatar.b_setAnimState('off', 1)
         base.localAvatar.cantLeaveGame = 1
