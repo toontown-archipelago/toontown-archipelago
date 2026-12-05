@@ -176,10 +176,10 @@ class MazeMapGui(DirectFrame):
         return (x / self._maskResolution * 2.0 - 0.97, 0, y / self._maskResolution * -2.0 + 1.02)
 
     def _getToonMarker(self, toon):
-        hType = toon.style.getType()
-        if hType == 'rabbit':
-            hType = 'bunny'
-        return self._laffMeterModel.find('**/' + hType + 'head')
+        marker = self._laffMeterModel.find('**/laffMeter_' + toon.style.getType())
+        if marker.isEmpty():
+            marker = self._laffMeterModel.find('**/laffMeter_rabbit')
+        return marker
 
     def addToon(self, toon, tX, tY):
         marker = NodePath('toon_marker-%i' % toon.doId)

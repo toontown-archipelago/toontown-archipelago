@@ -57,9 +57,9 @@ class CogdoFlyingProgressGui(DirectFrame):
         return
 
     def _getToonMarker(self, toon):
-        marker = self._laffMeterModel.find('**/' + toon.style.getType() + 'head')
+        marker = self._laffMeterModel.find('**/laffMeter_' + toon.style.getType())
         if marker.isEmpty():
-            marker = self._laffMeterModel.find('**/bunnyhead')
+            marker = self._laffMeterModel.find('**/laffMeter_rabbit')
         return marker
 
     def update(self):
@@ -143,7 +143,7 @@ class CogdoFlyingFuelGui(DirectFrame):
         self.setBlades(len(self.blades))
 
     def setBlades(self, fuelState):
-        if fuelState not in Globals.Gameplay.FuelStates:
+        if fuelState not in tuple(Globals.Gameplay.FuelStates):
             return
         numBlades = fuelState - 1
         if len(self.activeBlades) != numBlades:

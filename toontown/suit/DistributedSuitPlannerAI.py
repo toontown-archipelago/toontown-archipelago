@@ -18,9 +18,10 @@ from toontown.toonbase import ToontownGlobals
 import math, time, random
 
 class DistributedSuitPlannerAI(DistributedObjectAI.DistributedObjectAI, SuitPlannerBase.SuitPlannerBase):
-    CogdoPopFactor = config.GetFloat('cogdo-pop-factor', 1.5)
-    CogdoRatio = min(1.0, max(0.0, config.GetFloat('cogdo-ratio', 0.5)))
+    CogdoPopFactor = config.GetFloat('cogdo-pop-factor', 1.0)
+    CogdoRatio = min(1.0, max(0.0, config.GetFloat('cogdo-ratio', 0.05)))
     MinimumOfOne = config.GetBool('minimum-of-one-building', 0)
+    COGDO_UPKEEP_DELAY = 60
     # boss, law, cash, sell
     SuitHoodInfo = [
                     #Toontown Central
@@ -188,6 +189,9 @@ class DistributedSuitPlannerAI(DistributedObjectAI.DistributedObjectAI, SuitPlan
                 bldg = self.buildingMgr.getBuilding(currBlock)
                 bldg.setSuitPlannerExt(self)
 
+        if getattr(simbase.air, 'wantCogdominiums', False):
+            self.targetNumCogdos = len(self.getAllowedCogdoTracks())
+
         self.dnaStore.resetBlockNumbers()
         self.initBuildingsAndPoints()
         numSuits = simbase.config.GetInt('suit-count', -1)
@@ -203,6 +207,7 @@ class DistributedSuitPlannerAI(DistributedObjectAI.DistributedObjectAI, SuitPlan
     def cleanup(self):
         taskMgr.remove(self.taskName('sptUpkeepPopulation'))
         taskMgr.remove(self.taskName('sptAdjustPopulation'))
+        taskMgr.remove(self.taskName('sptUpkeepCogdos'))
         for suit in self.suitList:
             suit.stopTasks()
             if suit.isGenerated():
@@ -406,18 +411,15 @@ class DistributedSuitPlannerAI(DistributedObjectAI.DistributedObjectAI, SuitPlan
                 bldgsNeeded = self.countNumNeededBuildings()
                 cogdosAvailable = cogdosNeeded - self.numAttemptingCogdoTakeover
                 bldgsAvailable = bldgsNeeded - (self.numAttemptingTakeover - self.numAttemptingCogdoTakeover)
-                totalAvailable = cogdosAvailable + bldgsAvailable
+                missingTracks = self.getMissingCogdoTracks()
                 if cogdoTakeover is None:
                     cogdoTakeover = False
-                    # if simbase.air.wantCogdominiums:
-                    #     if totalAvailable > 0:
-                    #         r = random.randrange(totalAvailable)
-                    #         if r < cogdosAvailable:
-                    #             cogdoTakeover = True
+                    if getattr(simbase.air, 'wantCogdominiums', False) and missingTracks and cogdosAvailable > 0:
+                        if bldgsAvailable <= 0 or random.random() < self.CogdoRatio:
+                            cogdoTakeover = True
                 newSuit.takeoverIsCogdo = cogdoTakeover
                 if newSuit.takeoverIsCogdo:
-                    pendingTracks = [
-                     's', 'l']
+                    pendingTracks = missingTracks
                     pendingHeights = self.pendingCogdoHeights
                 else:
                     pendingTracks = self.pendingBuildingTracks
@@ -425,19 +427,18 @@ class DistributedSuitPlannerAI(DistributedObjectAI.DistributedObjectAI, SuitPlan
                 if suitTrack == None and len(pendingTracks) > 0:
                     if cogdoTakeover:
                         suitTrack = random.choice(pendingTracks)
-                        suitTrackIndex = pendingTracks.index(suitTrack)
-                        del pendingTracks[suitTrackIndex]
                     else:
                         suitTrack = pendingTracks[0]
                         del pendingTracks[0]
-                    pendingTracks.append(suitTrack)
+                        pendingTracks.append(suitTrack)
                 if buildingHeight == None and len(pendingHeights) > 0:
                     buildingHeight = pendingHeights[0]
                     del pendingHeights[0]
                     pendingHeights.append(buildingHeight)
             else:
                 if cogdoTakeover and suitTrack == None:
-                    suitTrack = random.choice(['s', 'l'])
+                    missingTracks = self.getMissingCogdoTracks()
+                    suitTrack = random.choice(missingTracks if missingTracks else ['s', 'l'])
         if suitName == None:
             if not cogdoTakeover:
                 suitName, skelecog = self.air.suitInvasionManager.getInvadingCog()
@@ -453,7 +454,7 @@ class DistributedSuitPlannerAI(DistributedObjectAI.DistributedObjectAI, SuitPlan
                 suitLevel = self.SuitHoodInfo[self.hoodInfoIdx][self.SUIT_HOOD_INFO_LVL][-1] + 1
         suitLevel, suitType, suitTrack = self.pickLevelTypeAndTrack(suitLevel, suitType, suitTrack, command)
 
-        if not command:
+        if not command and not cogdoTakeover:
             trackRatio = self.SuitHoodInfo[self.hoodInfoIdx][self.SUIT_HOOD_INFO_TRACK][SuitDNA.suitDepts.index(suitTrack)]
             # The dept we're spawning is at or above the wanted ratio based on set %s
             if self.checkForRatioOfTrack(suitTrack, trackRatio):
@@ -536,16 +537,14 @@ class DistributedSuitPlannerAI(DistributedObjectAI.DistributedObjectAI, SuitPlan
     def countNumNeededCogdos(self):
         if not self.buildingMgr:
             return 0
-        numCogdos = len(self.buildingMgr.getCogdoBlocks())
-        numNeeded = self.targetNumCogdos - numCogdos
-        return numNeeded
+        return len(self.getMissingCogdoTracks())
 
     def newSuitShouldAttemptTakeover(self):
         if not self.SUITS_ENTER_BUILDINGS:
             return 0
         numNeeded = self.countNumNeededBuildings()
-        # if simbase.air.wantCogdominiums:
-        #     numNeeded += self.countNumNeededCogdos()
+        if getattr(simbase.air, 'wantCogdominiums', False):
+            numNeeded += max(0, self.countNumNeededCogdos() - self.numAttemptingCogdoTakeover)
         if self.numAttemptingTakeover >= numNeeded:
             self.pendingBuildingTracks = []
             return 0
@@ -775,22 +774,73 @@ class DistributedSuitPlannerAI(DistributedObjectAI.DistributedObjectAI, SuitPlan
         building = self.buildingMgr.getBuilding(blockNumber)
         building.suitTakeOver(suitTrack, difficulty, buildingHeight)
 
+    def getAllowedCogdoTracks(self):
+        if not self.buildingMgr or ZoneUtil.isWelcomeValley(self.zoneId) or ZoneUtil.isCogHQZone(self.canonicalZoneId):
+            return []
+        trackRatios = self.SuitHoodInfo[self.hoodInfoIdx][self.SUIT_HOOD_INFO_TRACK]
+        return [t for t in ('s', 'l') if trackRatios[SuitDNA.suitDepts.index(t)] > 0]
+
+    def getCogdoTracksOnStreet(self):
+        if not self.buildingMgr:
+            return set()
+        return {self.buildingMgr.getBuilding(b).track for b in self.buildingMgr.getCogdoBlocks()}
+
+    def getMissingCogdoTracks(self):
+        existing = self.getCogdoTracksOnStreet()
+        return [t for t in self.getAllowedCogdoTracks() if t not in existing]
+
+    def forceMissingCogdos(self, immediate=False):
+        if not getattr(simbase.air, 'wantCogdominiums', False) or not self.buildingMgr:
+            return
+        missingTracks = self.getMissingCogdoTracks()
+        if not missingTracks:
+            return
+        eligibleBlocks = []
+        for blockNumber in self.buildingMgr.getToonBlocks():
+            building = self.buildingMgr.getBuilding(blockNumber)
+            if building.fsm.getCurrentState().getName() != 'toon':
+                continue
+            extZoneId, intZoneId = building.getExteriorAndInteriorZoneId()
+            if not NPCToons.isZoneProtected(intZoneId) and blockNumber in self.buildingFrontDoors:
+                eligibleBlocks.append(blockNumber)
+        random.shuffle(eligibleBlocks)
+        difficulty = SuitBuildingGlobals.getCogdoDifficultyForZone(self.canonicalZoneId)
+        for track in missingTracks:
+            if not eligibleBlocks:
+                self.notify.warning('No eligible toon blocks left to spawn %s Field Office in zone %d' % (track, self.zoneId))
+                break
+            blockNumber = eligibleBlocks.pop()
+            building = self.buildingMgr.getBuilding(blockNumber)
+            if immediate:
+                building.forceCogdoTakeOver(track, difficulty)
+            else:
+                building.cogdoTakeOver(track, difficulty, None)
+
+    def __waitForNextCogdoUpkeep(self):
+        taskMgr.doMethodLater(self.COGDO_UPKEEP_DELAY, self.upkeepCogdos, self.taskName('sptUpkeepCogdos'))
+
+    def upkeepCogdos(self, task):
+        self.forceMissingCogdos(immediate=False)
+        self.__waitForNextCogdoUpkeep()
+        return Task.done
+
     def cogdoTakeOver(self, blockNumber, suitTrack, difficulty, buildingHeight):
         if self.pendingCogdoHeights.count(buildingHeight) > 0:
             self.pendingCogdoHeights.remove(buildingHeight)
+        if suitTrack not in self.getMissingCogdoTracks():
+            return
+        difficulty = SuitBuildingGlobals.getCogdoDifficultyForZone(self.canonicalZoneId)
         building = self.buildingMgr.getBuilding(blockNumber)
         building.cogdoTakeOver(suitTrack, difficulty, buildingHeight)
 
     def recycleBuilding(self, isCogdo):
+        if isCogdo:
+            return
         bmin = self.SuitHoodInfo[self.hoodInfoIdx][self.SUIT_HOOD_INFO_BMIN]
         current = len(self.buildingMgr.getSuitBlocks())
         target = self.targetNumSuitBuildings + self.targetNumCogdos
         if target > bmin and current <= target:
-            if isCogdo:
-                if self.targetNumCogdos > choice(self.MinimumOfOne, 1, 0):
-                    self.targetNumCogdos -= 1
-                    self.assignCogdos(1)
-            elif self.targetNumSuitBuildings > choice(self.MinimumOfOne, 1, 0):
+            if self.targetNumSuitBuildings > choice(self.MinimumOfOne, 1, 0):
                 self.targetNumSuitBuildings -= 1
                 self.assignSuitBuildings(1)
 
@@ -1108,6 +1158,7 @@ class DistributedSuitPlannerAI(DistributedObjectAI.DistributedObjectAI, SuitPlan
     def initTasks(self):
         self.__waitForNextUpkeep()
         self.__waitForNextAdjust()
+        self.__waitForNextCogdoUpkeep()
 
     def resyncSuits(self):
         for suit in self.suitList:

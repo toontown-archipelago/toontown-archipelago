@@ -41,9 +41,7 @@ class CogdoGameAudioManager:
         self._listener = listener
         self._cutoff = cutoff
         self.currentMusic = None
-        self._music = {}
-        for name, filePath in musicFiles.items():
-            self._music[name] = base.loader.loadMusic(filePath)
+        self._music = dict(musicFiles)
 
         self._audioSounds = []
         self._soundIvals = {}
@@ -63,18 +61,18 @@ class CogdoGameAudioManager:
     def stopMusic(self):
         if self.currentMusic is not None:
             base.contentPackMusicManager.stopMusic()
+            self.currentMusic = None
         return
 
     def playMusic(self, name, loop = True, swap = False):
         time = 0.0
         if self.currentMusic is not None:
-            if swap:
-                time = self.currentMusic.getTime()
+            if swap and self.currentMusic in base.contentPackMusicManager.getCurMusic():
+                time = base.contentPackMusicManager.getTime(self.currentMusic)
             self.stopMusic()
-        self.currentMusic = self._music[name]
-        self.currentMusic.setTime(time)
-        self.currentMusic.setLoop(loop)
-        self.currentMusic.play()
+        musicKey = self._music[name]
+        self.currentMusic = musicKey
+        base.contentPackMusicManager.playMusic(musicKey, looping=loop, volume=0.8, interrupt=True, time=time)
         return
 
     def createSfx(self, name, source = None):

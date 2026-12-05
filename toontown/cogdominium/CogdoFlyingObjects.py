@@ -142,8 +142,8 @@ class CogdoFlyingGatherableBase:
 
 class CogdoFlyingGatherable(CogdoGameGatherable, CogdoFlyingGatherableBase):
 
-    def __init__(self, type, serialNum, modelToInstance, triggerRadius, animate = True):
-        CogdoGameGatherable.__init__(self, serialNum, modelToInstance, triggerRadius, animate=animate)
+    def __init__(self, type, serialNum, modelToInstance, triggerRadius, animate = True, instanceModel = True):
+        CogdoGameGatherable.__init__(self, serialNum, modelToInstance, triggerRadius, animate=animate, instanceModel=instanceModel)
         CogdoFlyingGatherableBase.__init__(self, type)
 
     def enable(self):
@@ -270,7 +270,7 @@ class CogdoFlyingPowerup(CogdoFlyingGatherable):
 class CogdoFlyingPropeller(CogdoFlyingGatherable):
 
     def __init__(self, serialNum, model):
-        CogdoFlyingGatherable.__init__(self, Globals.Level.GatherableTypes.Propeller, serialNum, model, Globals.Gameplay.PropellerCollisionRadius, animate=False)
+        CogdoFlyingGatherable.__init__(self, Globals.Level.GatherableTypes.Propeller, serialNum, model.copyTo(NodePath()), Globals.Gameplay.PropellerCollisionRadius, animate=False, instanceModel=False)
         self.activePropellers = []
         self.usedPropellers = []
         propellers = self._model.findAllMatches('**/propeller*')
@@ -293,7 +293,7 @@ class CogdoFlyingPropeller(CogdoFlyingGatherable):
         CogdoFlyingGatherable.hide(self)
 
     def destroy(self):
-        taskMgr.removeTasksMatching('propeller-respawn-*')
+        taskMgr.remove('propeller-respawn-%i' % self.serialNum)
         self.animatedPropellerIval.clearToInitial()
         del self.animatedPropellerIval
         CogdoFlyingGatherable.destroy(self)
@@ -432,8 +432,8 @@ class CogdoFlyingPlatform:
     def getSpawnPosForPlayer(self, playerNum, parent):
         offset = Globals.Level.PlatformType2SpawnOffset[self._type]
         spawnLoc = self._model.find('**/spawn_loc')
-        x = (playerNum - 2.0) % 2 * offset
-        y = (playerNum - 1.0) % 2 * offset
+        x = (-1 if playerNum % 2 == 0 else 1) * offset
+        y = (-1 if playerNum < 2 else 1) * offset
         if not spawnLoc.isEmpty():
             spawnPos = spawnLoc.getPos(parent) + Vec3(x, y, 0.0)
         else:

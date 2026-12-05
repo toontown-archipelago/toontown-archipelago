@@ -44,10 +44,16 @@ class DistributedToonInteriorAI(DistributedObjectAI.DistributedObjectAI):
         # };
 
         toonData = []
-        for avId, name, dnaTuple, isGM in self.building.savedBy:
-            dna = ToonDNA()
-            dna.newToonFromProperties(*dnaTuple)
-            toonData.append((avId, name, dna.makeNetString(), isGM))
+        for avId, name, dnaData, isGM in self.building.savedBy:
+            if isinstance(dnaData, (bytes, bytearray)):
+                netString = bytes(dnaData)
+            elif isinstance(dnaData, str):
+                netString = dnaData.encode('latin1')
+            else:
+                dna = ToonDNA()
+                dna.newToonFromProperties(*dnaData)
+                netString = dna.makeNetString()
+            toonData.append((avId, name, netString, isGM))
 
         return toonData
 

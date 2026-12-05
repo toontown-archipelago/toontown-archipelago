@@ -90,6 +90,43 @@ class ToontownLocationName(Enum):
     LEVEL_TWELVE_COG_DEFEATED =                 "Level 12 Cog Defeated"
     LEVEL_THIRTEEN_COG_DEFEATED =               "Level 13 Cog Defeated"
     LEVEL_FOURTEEN_COG_DEFEATED =               "Level 14 Cog Defeated"
+    LEVEL_FIFTEEN_COG_DEFEATED =                "Level 15 Cog Defeated"
+    TTC_SELLBOT_FO_2_MOVERS =                   "TTC Sellbot FO - 2 Mega Movers Destroyed"
+    TTC_SELLBOT_FO_4_MOVERS =                   "TTC Sellbot FO - 4 Mega Movers Destroyed"
+    TTC_SELLBOT_FO_VICTORY =                    "TTC Sellbot FO - Victory"
+    DD_SELLBOT_FO_2_MOVERS =                    "DD Sellbot FO - 2 Mega Movers Destroyed"
+    DD_SELLBOT_FO_4_MOVERS =                    "DD Sellbot FO - 4 Mega Movers Destroyed"
+    DD_SELLBOT_FO_VICTORY =                     "DD Sellbot FO - Victory"
+    DG_SELLBOT_FO_2_MOVERS =                    "DG Sellbot FO - 2 Mega Movers Destroyed"
+    DG_SELLBOT_FO_4_MOVERS =                    "DG Sellbot FO - 4 Mega Movers Destroyed"
+    DG_SELLBOT_FO_VICTORY =                     "DG Sellbot FO - Victory"
+    MML_SELLBOT_FO_2_MOVERS =                   "MML Sellbot FO - 2 Mega Movers Destroyed"
+    MML_SELLBOT_FO_4_MOVERS =                   "MML Sellbot FO - 4 Mega Movers Destroyed"
+    MML_SELLBOT_FO_VICTORY =                    "MML Sellbot FO - Victory"
+    TB_SELLBOT_FO_2_MOVERS =                    "TB Sellbot FO - 2 Mega Movers Destroyed"
+    TB_SELLBOT_FO_4_MOVERS =                    "TB Sellbot FO - 4 Mega Movers Destroyed"
+    TB_SELLBOT_FO_VICTORY =                     "TB Sellbot FO - Victory"
+    DDL_SELLBOT_FO_2_MOVERS =                   "DDL Sellbot FO - 2 Mega Movers Destroyed"
+    DDL_SELLBOT_FO_4_MOVERS =                   "DDL Sellbot FO - 4 Mega Movers Destroyed"
+    DDL_SELLBOT_FO_VICTORY =                    "DDL Sellbot FO - Victory"
+    TTC_LAWBOT_FO_FLYING =                      "TTC Lawbot FO - Win Flying Minigame"
+    TTC_LAWBOT_FO_FIRST_BATTLE =                "TTC Lawbot FO - Defeat First Battle"
+    TTC_LAWBOT_FO_VICTORY =                     "TTC Lawbot FO - Victory"
+    DD_LAWBOT_FO_FLYING =                       "DD Lawbot FO - Win Flying Minigame"
+    DD_LAWBOT_FO_FIRST_BATTLE =                 "DD Lawbot FO - Defeat First Battle"
+    DD_LAWBOT_FO_VICTORY =                      "DD Lawbot FO - Victory"
+    DG_LAWBOT_FO_FLYING =                       "DG Lawbot FO - Win Flying Minigame"
+    DG_LAWBOT_FO_FIRST_BATTLE =                 "DG Lawbot FO - Defeat First Battle"
+    DG_LAWBOT_FO_VICTORY =                      "DG Lawbot FO - Victory"
+    MML_LAWBOT_FO_FLYING =                      "MML Lawbot FO - Win Flying Minigame"
+    MML_LAWBOT_FO_FIRST_BATTLE =                "MML Lawbot FO - Defeat First Battle"
+    MML_LAWBOT_FO_VICTORY =                     "MML Lawbot FO - Victory"
+    TB_LAWBOT_FO_FLYING =                       "TB Lawbot FO - Win Flying Minigame"
+    TB_LAWBOT_FO_FIRST_BATTLE =                 "TB Lawbot FO - Defeat First Battle"
+    TB_LAWBOT_FO_VICTORY =                      "TB Lawbot FO - Victory"
+    DDL_LAWBOT_FO_FLYING =                      "DDL Lawbot FO - Win Flying Minigame"
+    DDL_LAWBOT_FO_FIRST_BATTLE =                "DDL Lawbot FO - Defeat First Battle"
+    DDL_LAWBOT_FO_VICTORY =                     "DDL Lawbot FO - Victory"
     TOONUP_FEATHER_UNLOCKED =                   "Feather Trained (Toon-up Training)"
     TOONUP_MEGAPHONE_UNLOCKED =                 "Megaphone Trained (Toon-up Training)"
     TOONUP_LIPSTICK_UNLOCKED =                  "Lipstick Trained (Toon-up Training)"
@@ -850,6 +887,9 @@ class ToontownLocationType(IntEnum):
     GALLERY_MAX     = auto()  # Locations for maxing cogs in the gallery
     COG_LEVELS      = auto()  # Locations related to cog levels
     HIGH_COG_LEVELS = auto()  # Locations related to high leveled cogs
+    FO_COG_LEVEL    = auto()  # Locations related to Field Office level 15 cog
+    SELLBOT_FO      = auto()  # Locations for Sellbot Field Offices
+    LAWBOT_FO       = auto()  # Locations for Lawbot Field Offices
     FACILITIES      = auto()  # Locations for clearing facilities
     BUILDINGS       = auto()  # Locations for clearing cog buildings
     BOSS_META       = auto()  # Locations for clearing bosses
@@ -1836,7 +1876,7 @@ LOCATION_DEFINITIONS: List[ToontownLocationDefinition] = [
     ToontownLocationDefinition(ToontownLocationName.THE_BRRRGH_TASK_9,          ToontownLocationType.TB_TASKS, ToontownRegionName.TB, [Rule.HasTBHQAccess, Rule.HasLevelFiveOffenseGag, Rule.Has40PercentMax]),
     ToontownLocationDefinition(ToontownLocationName.THE_BRRRGH_TASK_10,         ToontownLocationType.TB_TASKS, ToontownRegionName.TB, [Rule.HasTBHQAccess, Rule.HasLevelFiveOffenseGag, Rule.Has40PercentMax]),
     ToontownLocationDefinition(ToontownLocationName.THE_BRRRGH_TASK_11,         ToontownLocationType.TB_TASKS, ToontownRegionName.TB, [Rule.HasTBHQAccess, Rule.HasLevelFiveOffenseGag, Rule.Has40PercentMax]),
-    ToontownLocationDefinition(ToontownLocationName.THE_BRRRGH_TASK_12,         ToontownLocationType.TB_TASKS, ToontownRegionName.TB, [Rule.HasTBHQAccess, Rule.HasLevelSevenOffenseGag, Rule.FiveStory, Rule.Has40PercentMax]),
+    ToontownLocationDefinition(ToontownLocationName.THE_BRRRGH_TASK_12,         ToontownLocationType.TB_TASKS, ToontownRegionName.TB, [Rule.HasTBHQAccess, Rule.CanTBFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.DONALDS_DREAMLAND_TASK_1,   ToontownLocationType.DDL_TASKS, ToontownRegionName.DDL, [Rule.HasDDLHQAccess, Rule.HasLevelSixOffenseGag, Rule.Has40PercentMax, Rule.FourStory]),
     ToontownLocationDefinition(ToontownLocationName.DONALDS_DREAMLAND_TASK_2,   ToontownLocationType.DDL_TASKS, ToontownRegionName.DDL, [Rule.HasDDLHQAccess, Rule.HasLevelSixOffenseGag, Rule.Has40PercentMax]),
     ToontownLocationDefinition(ToontownLocationName.DONALDS_DREAMLAND_TASK_3,   ToontownLocationType.DDL_TASKS, ToontownRegionName.DDL, [Rule.HasDDLHQAccess, Rule.HasLevelSixOffenseGag, Rule.Has40PercentMax]),
@@ -2026,6 +2066,45 @@ LOCATION_DEFINITIONS: List[ToontownLocationDefinition] = [
     ToontownLocationDefinition(ToontownLocationName.FLYING_TREASURE_LBHQ,               ToontownLocationType.FLYING_PG, ToontownRegionName.LBHQ, [Rule.CanReachLBHQ, Rule.CanJump]),
     ToontownLocationDefinition(ToontownLocationName.FLYING_TREASURE_BBHQ,               ToontownLocationType.FLYING_PG, ToontownRegionName.BBHQ, [Rule.CanReachBBHQ, Rule.CanJump]),
     # endregion
+    # region Field Offices
+    ToontownLocationDefinition(ToontownLocationName.LEVEL_FIFTEEN_COG_DEFEATED,         ToontownLocationType.FO_COG_LEVEL, ToontownRegionName.GALLERY, [Rule.LevelFifteenCogs]),
+    ToontownLocationDefinition(ToontownLocationName.TTC_SELLBOT_FO_2_MOVERS,            ToontownLocationType.SELLBOT_FO, ToontownRegionName.TTC, [Rule.CanTTCFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.TTC_SELLBOT_FO_4_MOVERS,            ToontownLocationType.SELLBOT_FO, ToontownRegionName.TTC, [Rule.CanTTCFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.TTC_SELLBOT_FO_VICTORY,             ToontownLocationType.SELLBOT_FO, ToontownRegionName.TTC, [Rule.CanTTCFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.DD_SELLBOT_FO_2_MOVERS,             ToontownLocationType.SELLBOT_FO, ToontownRegionName.DD,  [Rule.CanDDFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.DD_SELLBOT_FO_4_MOVERS,             ToontownLocationType.SELLBOT_FO, ToontownRegionName.DD,  [Rule.CanDDFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.DD_SELLBOT_FO_VICTORY,              ToontownLocationType.SELLBOT_FO, ToontownRegionName.DD,  [Rule.CanDDFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.DG_SELLBOT_FO_2_MOVERS,             ToontownLocationType.SELLBOT_FO, ToontownRegionName.DG,  [Rule.CanDGFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.DG_SELLBOT_FO_4_MOVERS,             ToontownLocationType.SELLBOT_FO, ToontownRegionName.DG,  [Rule.CanDGFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.DG_SELLBOT_FO_VICTORY,              ToontownLocationType.SELLBOT_FO, ToontownRegionName.DG,  [Rule.CanDGFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.MML_SELLBOT_FO_2_MOVERS,            ToontownLocationType.SELLBOT_FO, ToontownRegionName.MML, [Rule.CanMMLFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.MML_SELLBOT_FO_4_MOVERS,            ToontownLocationType.SELLBOT_FO, ToontownRegionName.MML, [Rule.CanMMLFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.MML_SELLBOT_FO_VICTORY,             ToontownLocationType.SELLBOT_FO, ToontownRegionName.MML, [Rule.CanMMLFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.TB_SELLBOT_FO_2_MOVERS,             ToontownLocationType.SELLBOT_FO, ToontownRegionName.TB,  [Rule.CanTBFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.TB_SELLBOT_FO_4_MOVERS,             ToontownLocationType.SELLBOT_FO, ToontownRegionName.TB,  [Rule.CanTBFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.TB_SELLBOT_FO_VICTORY,              ToontownLocationType.SELLBOT_FO, ToontownRegionName.TB,  [Rule.CanTBFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.DDL_SELLBOT_FO_2_MOVERS,            ToontownLocationType.SELLBOT_FO, ToontownRegionName.DDL, [Rule.CanDDLFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.DDL_SELLBOT_FO_4_MOVERS,            ToontownLocationType.SELLBOT_FO, ToontownRegionName.DDL, [Rule.CanDDLFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.DDL_SELLBOT_FO_VICTORY,             ToontownLocationType.SELLBOT_FO, ToontownRegionName.DDL, [Rule.CanDDLFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.TTC_LAWBOT_FO_FLYING,               ToontownLocationType.LAWBOT_FO,  ToontownRegionName.TTC, [Rule.CanTTCFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.TTC_LAWBOT_FO_FIRST_BATTLE,         ToontownLocationType.LAWBOT_FO,  ToontownRegionName.TTC, [Rule.CanTTCFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.TTC_LAWBOT_FO_VICTORY,              ToontownLocationType.LAWBOT_FO,  ToontownRegionName.TTC, [Rule.CanTTCFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.DD_LAWBOT_FO_FLYING,                ToontownLocationType.LAWBOT_FO,  ToontownRegionName.DD,  [Rule.CanDDFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.DD_LAWBOT_FO_FIRST_BATTLE,          ToontownLocationType.LAWBOT_FO,  ToontownRegionName.DD,  [Rule.CanDDFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.DD_LAWBOT_FO_VICTORY,               ToontownLocationType.LAWBOT_FO,  ToontownRegionName.DD,  [Rule.CanDDFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.DG_LAWBOT_FO_FLYING,                ToontownLocationType.LAWBOT_FO,  ToontownRegionName.DG,  [Rule.CanDGFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.DG_LAWBOT_FO_FIRST_BATTLE,          ToontownLocationType.LAWBOT_FO,  ToontownRegionName.DG,  [Rule.CanDGFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.DG_LAWBOT_FO_VICTORY,               ToontownLocationType.LAWBOT_FO,  ToontownRegionName.DG,  [Rule.CanDGFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.MML_LAWBOT_FO_FLYING,               ToontownLocationType.LAWBOT_FO,  ToontownRegionName.MML, [Rule.CanMMLFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.MML_LAWBOT_FO_FIRST_BATTLE,         ToontownLocationType.LAWBOT_FO,  ToontownRegionName.MML, [Rule.CanMMLFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.MML_LAWBOT_FO_VICTORY,              ToontownLocationType.LAWBOT_FO,  ToontownRegionName.MML, [Rule.CanMMLFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.TB_LAWBOT_FO_FLYING,                ToontownLocationType.LAWBOT_FO,  ToontownRegionName.TB,  [Rule.CanTBFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.TB_LAWBOT_FO_FIRST_BATTLE,          ToontownLocationType.LAWBOT_FO,  ToontownRegionName.TB,  [Rule.CanTBFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.TB_LAWBOT_FO_VICTORY,               ToontownLocationType.LAWBOT_FO,  ToontownRegionName.TB,  [Rule.CanTBFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.DDL_LAWBOT_FO_FLYING,               ToontownLocationType.LAWBOT_FO,  ToontownRegionName.DDL, [Rule.CanDDLFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.DDL_LAWBOT_FO_FIRST_BATTLE,         ToontownLocationType.LAWBOT_FO,  ToontownRegionName.DDL, [Rule.CanDDLFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.DDL_LAWBOT_FO_VICTORY,              ToontownLocationType.LAWBOT_FO,  ToontownRegionName.DDL, [Rule.CanDDLFieldOffice]),
+    # endregion
     ]
 
 LOCATION_NAME_TO_DEFINITION: dict[ToontownLocationName, ToontownLocationDefinition] = {
@@ -2084,7 +2163,7 @@ BOUNTY_LOCATIONS = [
     ToontownLocationName.CLEAR_D_OFFICE, ToontownLocationName.CLEAR_FRONT_ONE, ToontownLocationName.CLEAR_MIDDLE_TWO, ToontownLocationName.CLEAR_BACK_THREE,  # Facility bounty locations (3)
     ToontownLocationName.TOONUP_HIGHDIVE_UNLOCKED, ToontownLocationName.TRAP_TRAIN_UNLOCKED, ToontownLocationName.LURE_PRESENTATION_UNLOCKED, ToontownLocationName.SOUND_OPERA_UNLOCKED,  # Gag bounty locations (1)
     ToontownLocationName.THROW_WEDDING_UNLOCKED, ToontownLocationName.SQUIRT_GEYSER_UNLOCKED, ToontownLocationName.DROP_BOAT_UNLOCKED,  # Gag bounty locations (2)
-    ToontownLocationName.LEVEL_TWELVE_COG_DEFEATED,  # Cog tier bounty locations
+    ToontownLocationName.LEVEL_TWELVE_COG_DEFEATED, ToontownLocationName.LEVEL_FIFTEEN_COG_DEFEATED,  # Cog tier bounty locations
     ToontownLocationName.FIVE_STORY_FIFTH_FLOOR,  # Building bounty locations
     ToontownLocationName.GARDEN_FLOWER_PLATOONIA, ToontownLocationName.CATALOG_CHECK_12,  # Estate bounty locations
     ToontownLocationName.DDL_SHOP_3  # Pet shop locations
@@ -2100,6 +2179,7 @@ GAG_BOUNTIES = [ToontownLocationName.TOONUP_HIGHDIVE_UNLOCKED, ToontownLocationN
                 ToontownLocationName.THROW_WEDDING_UNLOCKED, ToontownLocationName.SQUIRT_GEYSER_UNLOCKED, ToontownLocationName.DROP_BOAT_UNLOCKED]
 FLOWER_BOUNTIES = [ToontownLocationName.GARDEN_FLOWER_PLATOONIA]
 CATTLELOG_BOUNTIES = [ToontownLocationName.CATALOG_CHECK_12]
+FO_BOUNTIES = [ToontownLocationName.LEVEL_FIFTEEN_COG_DEFEATED]
 
 def get_location_def_from_name(name: ToontownLocationName) -> ToontownLocationDefinition:
     return LOCATION_NAME_TO_DEFINITION[name]
@@ -2115,9 +2195,9 @@ def get_location_groups():
     "Cattlelog": [name.value for name in CATALOG_LOCATIONS],
     "Gag Training": [loc_def.name.value for loc_def in LOCATION_DEFINITIONS if loc_def.region == ToontownRegionName.TRAINING],
     "Cog Discovery": [loc_def.name.value for loc_def in LOCATION_DEFINITIONS if loc_def.type == ToontownLocationType.GALLERY],
-    "Cog Gallery": [loc_def.name.value for loc_def in LOCATION_DEFINITIONS if loc_def.region == ToontownRegionName.GALLERY and loc_def.type != ToontownLocationType.COG_LEVELS],
+    "Cog Gallery": [loc_def.name.value for loc_def in LOCATION_DEFINITIONS if loc_def.region == ToontownRegionName.GALLERY and loc_def.type not in (ToontownLocationType.COG_LEVELS, ToontownLocationType.HIGH_COG_LEVELS, ToontownLocationType.FO_COG_LEVEL)],
     "Max Gallery": [loc_def.name.value for loc_def in LOCATION_DEFINITIONS if loc_def.type == ToontownLocationType.GALLERY_MAX],
-    "Cog Levels": [loc_def.name.value for loc_def in LOCATION_DEFINITIONS if loc_def.type == ToontownLocationType.COG_LEVELS],
+    "Cog Levels": [loc_def.name.value for loc_def in LOCATION_DEFINITIONS if loc_def.type in (ToontownLocationType.COG_LEVELS, ToontownLocationType.HIGH_COG_LEVELS, ToontownLocationType.FO_COG_LEVEL)],
     "Treasures": [loc_def.name.value for loc_def in TREASURE_LOCATION_DEFINITIONS],
     "Boss Clears": [loc_def.name.value for loc_def in BOSS_LOCATION_DEFINITIONS],
     "Toontown Central": [loc_def.name.value for loc_def in LOCATION_DEFINITIONS if loc_def.region == ToontownRegionName.TTC],
@@ -2140,5 +2220,8 @@ def get_location_groups():
     "Golfing": [loc_def.name.value for loc_def in LOCATION_DEFINITIONS if loc_def.type == ToontownLocationType.GOLF],
     "Racing": [loc_def.name.value for loc_def in LOCATION_DEFINITIONS if loc_def.type == ToontownLocationType.RACING],
     "Trolley": [loc_def.name.value for loc_def in LOCATION_DEFINITIONS if loc_def.type == ToontownLocationType.TROLLEY],
+    "Sellbot Field Office": [loc_def.name.value for loc_def in LOCATION_DEFINITIONS if loc_def.type == ToontownLocationType.SELLBOT_FO],
+    "Lawbot Field Office": [loc_def.name.value for loc_def in LOCATION_DEFINITIONS if loc_def.type == ToontownLocationType.LAWBOT_FO],
+    "Field Offices": [loc_def.name.value for loc_def in LOCATION_DEFINITIONS if loc_def.type in (ToontownLocationType.SELLBOT_FO, ToontownLocationType.LAWBOT_FO)],
     "Bounty": [location.value for location in BOUNTY_LOCATIONS]
     }

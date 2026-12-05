@@ -1132,7 +1132,7 @@ class SpawnFO(MagicWord):
     aliases = ["fo", "spawncogdo", "cogdo"]
     desc = "Spawns a Field Office with the given type and difficulty."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
-    arguments = [("type", str, True), ("difficulty", int, False, 0)]
+    arguments = [("type", str, True), ("difficulty", int, False, -1)]
     accessLevel = 'TTOFF_DEVELOPER'
 
     def handleWord(self, invoker, avId, toon, *args):
@@ -1143,20 +1143,62 @@ class SpawnFO(MagicWord):
         tracks = ['s', 'l']
         if track not in tracks:
             return "Invalid Field Office type! Supported types are 's' and 'l'"
-        if not 0 <= difficulty < len(SuitBuildingGlobals.SuitBuildingInfo):
-            return "Difficulty out of bounds!"
 
         try:
             building = invoker.findClosestDoor()
         except KeyError:
             return "You\'re not on a street!"
         if building is None:
-            return "Unable to spawn a %s Field Office with a difficulty of %d." % (
-                ToontownGlobals.Dept2Dept.get(track), difficulty)
+            return "Unable to spawn a %s Field Office." % ToontownGlobals.Dept2Dept.get(track)
+
+        if difficulty == -1:
+            difficulty = SuitBuildingGlobals.getCogdoDifficultyForZone(building.zoneId)
+        elif not 0 <= difficulty < len(SuitBuildingGlobals.CogdoBuildingInfo):
+            return "Difficulty out of bounds! Valid range is 0-%d." % (len(SuitBuildingGlobals.CogdoBuildingInfo) - 1)
 
         building.cogdoTakeOver(track, difficulty, 2)
         return "Successfully spawned a %s Field Office with a difficulty of %d!" % (
             ToontownGlobals.Dept2Dept.get(track), difficulty)
+
+
+class ReclaimBuilding(MagicWord):
+    aliases = ["reclaim", "reclaimbuilding", "reclaimbldg"]
+    desc = "Reclaims the closest Cog building or Field Office back to a Toon building."
+    execLocation = MagicWordConfig.EXEC_LOC_SERVER
+    accessLevel = 'TTOFF_DEVELOPER'
+
+    def handleWord(self, invoker, avId, toon, *args):
+        streetId = ZoneUtil.getBranchZone(invoker.zoneId)
+        sp = invoker.air.suitPlanners.get(streetId)
+        bm = sp.buildingMgr if sp else None
+        if not bm:
+            return "You're not on a street!"
+
+        zones = [invoker.zoneId, invoker.zoneId - 1, invoker.zoneId + 1, invoker.zoneId - 2, invoker.zoneId + 2]
+        building = None
+        for zone in zones:
+            for block in bm.getSuitBlocks():
+                candidate = bm.getBuilding(block)
+                extZoneId, _ = candidate.getExteriorAndInteriorZoneId()
+                if extZoneId == zone:
+                    building = candidate
+                    break
+            if building is not None:
+                break
+
+        if building is None or not building.isSuitBlock():
+            return "Stand near a Cog building or Field Office door first."
+
+        savedBy = [[toon.doId, toon.getName(), toon.dna.makeNetString(), toon.isGM()]]
+        if building.isCogdo():
+            building.air.questManager.toonKilledCogdo(toon, building.difficulty, building.numFloors, building.zoneId, [toon], building.track)
+            building.fsm.request('waitForVictorsFromCogdo', [[0, 0, 0, 0], savedBy])
+            building.fsm.request('becomingToonFromCogdo')
+            return "Reclaiming closest Field Office back to a Toon building!"
+
+        building.fsm.request('waitForVictors', [[0, 0, 0, 0], savedBy])
+        building.fsm.request('becomingToon')
+        return "Reclaiming closest Cog building back to a Toon building!"
 
 
 class SetCEIndex(MagicWord):
@@ -3977,6 +4019,130 @@ class EstateAPTest(MagicWord):
 
         return ("Invalid operation. Use on, off, kit, shovel, can, flower, tree, catalog, "
                 "needcatalog, missingcatalog, scout, clear, or state.")
+
+
+class FieldOfficeAPTest(MagicWord):
+    aliases = ['foap', 'apfo', 'fotest']
+    desc = "Developer helper for testing AP Field Office integration."
+    execLocation = MagicWordConfig.EXEC_LOC_SERVER
+    arguments = [('operation', str, True), ('argument', str, False, "")]
+    accessLevel = 'TTOFF_DEVELOPER'
+
+    def _getBool(self, value, default=True):
+        if not value:
+            return default
+        value = value.lower()
+        if value in ('on', 'enable', 'enabled', 'true', 'yes', '1'):
+            return True
+        if value in ('off', 'disable', 'disabled', 'false', 'no', '0'):
+            return False
+        return default
+
+    def _getInt(self, value, default):
+        if not value:
+            return default
+        try:
+            return int(value)
+        except ValueError:
+            return default
+
+    def handleWord(self, invoker, avId, toon, *args):
+        operation = args[0].lower()
+        argument = args[1]
+
+        if invoker != toon:
+            return "You can only use this command on yourself!"
+
+        if operation in ('on', 'enable'):
+            slotData = dict(toon.slotData)
+            slotData['sellbot_field_office'] = True
+            slotData['lawbot_field_office'] = True
+            toon.b_setSlotData(slotData)
+            return "Enabled Sellbot & Lawbot Field Office checks in slotData."
+
+        if operation in ('off', 'disable'):
+            slotData = dict(toon.slotData)
+            slotData['sellbot_field_office'] = False
+            slotData['lawbot_field_office'] = False
+            toon.b_setSlotData(slotData)
+            return "Disabled Sellbot & Lawbot Field Office checks in slotData."
+
+        if operation == 'sellbot':
+            slotData = dict(toon.slotData)
+            slotData['sellbot_field_office'] = self._getBool(argument, not slotData.get('sellbot_field_office', False))
+            toon.b_setSlotData(slotData)
+            return f"sellbot_field_office is now {slotData['sellbot_field_office']}."
+
+        if operation == 'lawbot':
+            slotData = dict(toon.slotData)
+            slotData['lawbot_field_office'] = self._getBool(argument, not slotData.get('lawbot_field_office', False))
+            toon.b_setSlotData(slotData)
+            return f"lawbot_field_office is now {slotData['lawbot_field_office']}."
+
+        if operation == 'nobosses':
+            slotData = dict(toon.slotData)
+            slotData['checks_per_boss'] = 0
+            slotData['win_condition'] = 64  # ToontownWinCondition.bounty (no cog_bosses)
+            toon.b_setSlotData(slotData)
+            return "Set checks_per_boss=0 and win_condition=64 (bounty) in slotData."
+
+        if operation == 'bosses':
+            slotData = dict(toon.slotData)
+            slotData['checks_per_boss'] = max(1, self._getInt(argument, 4))
+            slotData['win_condition'] = 1  # ToontownWinCondition.cog_bosses
+            toon.b_setSlotData(slotData)
+            return f"Set checks_per_boss={slotData['checks_per_boss']} and win_condition=1 (cog_bosses) in slotData."
+
+        if operation == 'checks':
+            from toontown.archipelago.definitions import util
+            names = [util.ap_location_id_to_name(loc_id) for loc_id in toon.getCheckedLocations()]
+            fo_checks = [n for n in names if 'FO' in n or 'Level 1' in n]
+            if not fo_checks:
+                return "No Field Office or Level 10+ Cog checks recorded yet."
+            return f"FO/High-Cog checks ({len(fo_checks)}): " + ", ".join(fo_checks)
+
+        if operation == 'grant':
+            grant_plan = [
+                (items.ToontownItemName.TTC_ACCESS, 1),
+                (items.ToontownItemName.DD_ACCESS, 1),
+                (items.ToontownItemName.DG_ACCESS, 1),
+                (items.ToontownItemName.MML_ACCESS, 1),
+                (items.ToontownItemName.TB_ACCESS, 1),
+                (items.ToontownItemName.DDL_ACCESS, 1),
+                (items.ToontownItemName.SBHQ_ACCESS, 1),
+                (items.ToontownItemName.CBHQ_ACCESS, 1),
+                (items.ToontownItemName.LBHQ_ACCESS, 1),
+                (items.ToontownItemName.BBHQ_ACCESS, 1),
+                (items.ToontownItemName.TOONUP_FRAME, 8),
+                (items.ToontownItemName.TRAP_FRAME, 8),
+                (items.ToontownItemName.LURE_FRAME, 8),
+                (items.ToontownItemName.SOUND_FRAME, 8),
+                (items.ToontownItemName.THROW_FRAME, 8),
+                (items.ToontownItemName.SQUIRT_FRAME, 8),
+                (items.ToontownItemName.DROP_FRAME, 8),
+                (items.ToontownItemName.LAFF_BOOST_5, 24),
+                (items.ToontownItemName.GAG_CAPACITY_15, 5),
+                (items.ToontownItemName.GAG_MULTIPLIER_2, 20),
+                (items.ToontownItemName.DMG_BOOST_4, 25),
+            ]
+            received = list(toon.getReceivedItems())
+            for item_name, count in grant_plan:
+                item_id = items.ITEM_NAME_TO_ID[item_name.value]
+                for _ in range(count):
+                    received.append((len(received), item_id))
+            toon.b_setReceivedItems(received)
+            return f"Granted AP progression items (total receivedItems={len(received)}) for local tracker logic."
+
+        if operation == 'state':
+            return (
+                f"sellbot_field_office={toon.slotData.get('sellbot_field_office', False)}, "
+                f"lawbot_field_office={toon.slotData.get('lawbot_field_office', False)}, "
+                f"checks_per_boss={toon.slotData.get('checks_per_boss', 4)}, "
+                f"win_condition={toon.slotData.get('win_condition', 1)}, "
+                f"checked={len(toon.getCheckedLocations())}"
+            )
+
+        return ("Invalid operation. Use on, off, sellbot, lawbot, nobosses, bosses, checks, grant, or state.")
 
 
 class Archipelago(MagicWord):

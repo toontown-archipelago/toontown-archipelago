@@ -235,6 +235,18 @@
       "suit-building-wait": ["phase_7/audio/bgm/encntr_toon_winning_indoor.ogg"],
       "suit-building-elevator": ["phase_7/audio/bgm/tt_elevator.ogg"],
 
+      "fo-elevator": ["phase_7/audio/bgm/tt_elevator.ogg"],
+      "fo-wait": ["phase_7/audio/bgm/encntr_toon_winning_indoor.ogg"],
+      "fo-battle": ["phase_7/audio/bgm/encntr_general_bg_indoor.ogg"],
+      "fo-boss": ["phase_7/audio/bgm/encntr_suit_winning_indoor.ogg"],
+      "fo-maze-normal": ["phase_9/audio/bgm/CHQ_FACT_bg.ogg"],
+      "fo-maze-time-running-out": ["phase_7/audio/bgm/encntr_suit_winning_indoor.ogg"],
+      "fo-flying-normal": ["phase_9/audio/bgm/CHQ_FACT_bg.ogg"],
+      "fo-flying-end": ["phase_7/audio/bgm/encntr_toon_winning_indoor.ogg"],
+      "fo-flying-waiting": ["phase_7/audio/bgm/encntr_toon_winning_indoor.ogg"],
+      "fo-flying-invul": ["phase_9/audio/bgm/encntr_toon_winning.ogg"],
+      "fo-flying-time-running-out": ["phase_7/audio/bgm/encntr_suit_winning_indoor.ogg"],
+
       "firework-july4": ["phase_4/audio/bgm/tt_party2.ogg"],
       "fireworks-newyears": ["phase_4/audio/bgm/tt_s_ara_gen_fireworks_auldLangSyne.ogg"],
       "fireworks-summer": ["phase_4/audio/bgm/tt_summer.ogg"],

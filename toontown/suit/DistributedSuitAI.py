@@ -8,7 +8,7 @@ from direct.task import Task
 from . import SuitPlannerBase, SuitBase, SuitDialog, SuitDNA
 from direct.directnotify import DirectNotifyGlobal
 from toontown.battle import SuitBattleGlobals
-from toontown.building import FADoorCodes
+from toontown.building import FADoorCodes, SuitBuildingGlobals
 from . import DistributedSuitBaseAI
 from toontown.hood import ZoneUtil
 import random
@@ -339,7 +339,8 @@ class DistributedSuitAI(DistributedSuitBaseAI.DistributedSuitBaseAI):
             self.notify.debug('Suit %d taking over building %d in %d' % (self.getDoId(), blockNumber, self.zoneId))
             difficulty = self.getActualLevel() - 1
             dept = SuitDNA.getSuitDept(self.dna.name)
-            if self.buildingDestinationIsCogdo:
+            if self.buildingDestinationIsCogdo and dept in self.sp.getMissingCogdoTracks():
+                difficulty = SuitBuildingGlobals.getCogdoDifficultyForZone(self.sp.canonicalZoneId)
                 self.sp.cogdoTakeOver(blockNumber, dept, difficulty, self.buildingHeight)
             else:
                 self.sp.suitTakeOver(blockNumber, dept, difficulty, self.buildingHeight)

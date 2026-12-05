@@ -138,7 +138,7 @@ class DistCogdoGame(DistCogdoGameBase, DistributedObject):
             return self.difficultyOverride
         if hasattr(base, 'cogdoGameDifficulty'):
             return float(base.cogdoGameDifficulty)
-        return CogdoGameConsts.getDifficulty(self.getSafezoneId())
+        return CogdoGameConsts.getCogdoDifficulty(self.getSafezoneId())
 
     def getSafezoneId(self):
         if self.exteriorZoneOverride is not None:

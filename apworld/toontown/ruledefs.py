@@ -730,8 +730,16 @@ def CanReachCogTier(state: CollectionState, locentr: LocEntrDef, world: MultiWor
 @rule(Rule.LevelTwelveCogs, 12)
 @rule(Rule.LevelThirteenCogs, 13)
 @rule(Rule.LevelFourteenCogs, 14)
+@rule(Rule.LevelFifteenCogs, 15)
 def CanReachHighCogTier(state: CollectionState, locentr: LocEntrDef, world: MultiWorld, player: int, options, argument: Tuple = None):
     args = (state, locentr, world, player, options)
+    if isinstance(options, ToontownOptions):
+        sellbot_fo = options.sellbot_field_office.value
+        lawbot_fo = options.lawbot_field_office.value
+    else:
+        sellbot_fo = options.get("sellbot_field_office", False)
+        lawbot_fo = options.get("lawbot_field_office", False)
+    fos_enabled = bool(sellbot_fo or lawbot_fo)
     CanTTC = state.can_reach(ToontownRegionName.TTC.value, None, player)
     CanDD = state.can_reach(ToontownRegionName.DD.value, None, player)
     CanDG = state.can_reach(ToontownRegionName.DG.value, None, player)
@@ -755,6 +763,7 @@ def CanReachHighCogTier(state: CollectionState, locentr: LocEntrDef, world: Mult
     CanCFO = passes_rule(Rule.CanFightCFO, *args)
     CanCJ = passes_rule(Rule.CanFightCJ, *args)
     CanCEO = passes_rule(Rule.CanFightCEO, *args)
+    CanDDLFO = fos_enabled and passes_rule(Rule.CanDDLFieldOffice, *args)
 
     tier_to_info = {
         1: {
@@ -881,6 +890,7 @@ def CanReachHighCogTier(state: CollectionState, locentr: LocEntrDef, world: Mult
             "laff": None,
             "rules": [
                 CanCEO,
+                CanDDLFO,
             ]
         },
         14: {
@@ -888,6 +898,14 @@ def CanReachHighCogTier(state: CollectionState, locentr: LocEntrDef, world: Mult
             "laff": None,
             "rules": [
                 CanCEO,
+                CanDDLFO,
+            ]
+        },
+        15: {
+            "gags": None,
+            "laff": None,
+            "rules": [
+                CanDDLFO,
             ]
         },
     }
@@ -993,6 +1011,12 @@ def CanMaxCogTier(state: CollectionState, locentr: LocEntrDef, world: MultiWorld
     CanCFO = passes_rule(Rule.CanFightCFO, state, locentr, world, player, options)
     CanCJ = passes_rule(Rule.CanFightCJ, state, locentr, world, player, options)
     CanCEO = passes_rule(Rule.CanFightCEO, state, locentr, world, player, options)
+    CanTTCFO = passes_rule(Rule.CanTTCFieldOffice, state, locentr, world, player, options)
+    CanDDFO = passes_rule(Rule.CanDDFieldOffice, state, locentr, world, player, options)
+    CanDGFO = passes_rule(Rule.CanDGFieldOffice, state, locentr, world, player, options)
+    CanMMLFO = passes_rule(Rule.CanMMLFieldOffice, state, locentr, world, player, options)
+    CanTBFO = passes_rule(Rule.CanTBFieldOffice, state, locentr, world, player, options)
+    CanDDLFO = passes_rule(Rule.CanDDLFieldOffice, state, locentr, world, player, options)
 
     tier_to_info = {
         1: {
@@ -1004,7 +1028,9 @@ def CanMaxCogTier(state: CollectionState, locentr: LocEntrDef, world: MultiWorld
             ToontownRegionName.SBHQ: [
                 CanFrontFactory,
                 CanSideFactory,
-                CanVP
+                CanVP,
+                CanTTCFO,
+                CanDDFO,
             ],
             ToontownRegionName.CBHQ: [
                 CanCoin,
@@ -1013,6 +1039,8 @@ def CanMaxCogTier(state: CollectionState, locentr: LocEntrDef, world: MultiWorld
             ToontownRegionName.LBHQ: [
                 CanAOffice,
                 CanBOffice,
+                CanTTCFO,
+                CanDDFO,
             ],
             ToontownRegionName.BBHQ: [
             ],
@@ -1026,7 +1054,9 @@ def CanMaxCogTier(state: CollectionState, locentr: LocEntrDef, world: MultiWorld
             ToontownRegionName.SBHQ: [
                 CanFrontFactory,
                 CanSideFactory,
-                CanVP
+                CanVP,
+                CanTTCFO,
+                CanDDFO,
             ],
             ToontownRegionName.CBHQ: [
                 CanCoin,
@@ -1036,7 +1066,9 @@ def CanMaxCogTier(state: CollectionState, locentr: LocEntrDef, world: MultiWorld
             ToontownRegionName.LBHQ: [
                 CanAOffice,
                 CanBOffice,
-                CanCOffice
+                CanCOffice,
+                CanTTCFO,
+                CanDDFO,
             ],
             ToontownRegionName.BBHQ: [
                 CanFrontOne
@@ -1051,7 +1083,11 @@ def CanMaxCogTier(state: CollectionState, locentr: LocEntrDef, world: MultiWorld
             ToontownRegionName.SBHQ: [
                 CanFrontFactory,
                 CanSideFactory,
-                CanVP
+                CanVP,
+                CanTTCFO,
+                CanDDFO,
+                CanDGFO,
+                CanMMLFO,
             ],
             ToontownRegionName.CBHQ: [
                 CanCoin,
@@ -1062,7 +1098,11 @@ def CanMaxCogTier(state: CollectionState, locentr: LocEntrDef, world: MultiWorld
             ToontownRegionName.LBHQ: [
                 CanAOffice,
                 CanBOffice,
-                CanCOffice
+                CanCOffice,
+                CanTTCFO,
+                CanDDFO,
+                CanDGFO,
+                CanMMLFO,
             ],
             ToontownRegionName.BBHQ: [
                 CanFrontOne
@@ -1076,7 +1116,12 @@ def CanMaxCogTier(state: CollectionState, locentr: LocEntrDef, world: MultiWorld
             ],
             ToontownRegionName.SBHQ: [
                 CanSideFactory,
-                CanVP
+                CanVP,
+                CanTTCFO,
+                CanDDFO,
+                CanDGFO,
+                CanMMLFO,
+                CanTBFO,
             ],
             ToontownRegionName.CBHQ: [
                 CanDollar,
@@ -1087,7 +1132,12 @@ def CanMaxCogTier(state: CollectionState, locentr: LocEntrDef, world: MultiWorld
                 CanBOffice,
                 CanCOffice,
                 CanDOffice,
-                CanCJ
+                CanCJ,
+                CanTTCFO,
+                CanDDFO,
+                CanDGFO,
+                CanMMLFO,
+                CanTBFO,
             ],
             ToontownRegionName.BBHQ: [
                 CanFrontOne,
@@ -1101,7 +1151,12 @@ def CanMaxCogTier(state: CollectionState, locentr: LocEntrDef, world: MultiWorld
                 CanFiveStory
             ],
             ToontownRegionName.SBHQ: [
-                CanVP
+                CanVP,
+                CanTTCFO,
+                CanDDFO,
+                CanDGFO,
+                CanMMLFO,
+                CanTBFO,
             ],
             ToontownRegionName.CBHQ: [
                 CanBullion,
@@ -1110,7 +1165,12 @@ def CanMaxCogTier(state: CollectionState, locentr: LocEntrDef, world: MultiWorld
             ToontownRegionName.LBHQ: [
                 CanCOffice,
                 CanDOffice,
-                CanCJ
+                CanCJ,
+                CanTTCFO,
+                CanDDFO,
+                CanDGFO,
+                CanMMLFO,
+                CanTBFO,
             ],
             ToontownRegionName.BBHQ: [
                 CanFrontOne,
@@ -1125,7 +1185,11 @@ def CanMaxCogTier(state: CollectionState, locentr: LocEntrDef, world: MultiWorld
                 CanFiveStory
             ],
             ToontownRegionName.SBHQ: [
-                CanVP
+                CanVP,
+                CanDGFO,
+                CanMMLFO,
+                CanTBFO,
+                CanDDLFO,
             ],
             ToontownRegionName.CBHQ: [
                 CanBullion,
@@ -1134,7 +1198,11 @@ def CanMaxCogTier(state: CollectionState, locentr: LocEntrDef, world: MultiWorld
             ToontownRegionName.LBHQ: [
                 CanCOffice,
                 CanDOffice,
-                CanCJ
+                CanCJ,
+                CanDGFO,
+                CanMMLFO,
+                CanTBFO,
+                CanDDLFO,
             ],
             ToontownRegionName.BBHQ: [
                 CanMiddleTwo,
@@ -1147,6 +1215,8 @@ def CanMaxCogTier(state: CollectionState, locentr: LocEntrDef, world: MultiWorld
                 CanFiveStory
             ],
             ToontownRegionName.SBHQ: [  # No good tier 7/8 sources in HQ, outside of factory areas
+                CanTBFO,
+                CanDDLFO,
             ],
             ToontownRegionName.CBHQ: [
                 CanBullion,
@@ -1154,7 +1224,9 @@ def CanMaxCogTier(state: CollectionState, locentr: LocEntrDef, world: MultiWorld
             ],
             ToontownRegionName.LBHQ: [
                 CanDOffice,
-                CanCJ
+                CanCJ,
+                CanTBFO,
+                CanDDLFO,
             ],
             ToontownRegionName.BBHQ: [
                 CanBackThree,
@@ -1164,7 +1236,7 @@ def CanMaxCogTier(state: CollectionState, locentr: LocEntrDef, world: MultiWorld
     }
     tier = argument[0]
     tier_info = tier_to_info[tier]
-    rules = tier_info["generic-rules"]
+    rules = list(tier_info["generic-rules"])
     # Add area/dept specific rules
     if argument[1]:
         rules.extend(tier_info[argument[1]])
@@ -1271,6 +1343,18 @@ def CanReachBldg(state: CollectionState, locentr: LocEntrDef, world: MultiWorld,
         laff_rule = Rule.Has60PercentMax
         gag_rule = Rule.HasLevelSevenOffenseGag
     return any(state.can_reach(pg.value, None, player) for pg in pgs) and passes_rule(laff_rule, *args) and passes_rule(gag_rule, *args)
+
+
+@rule(Rule.CanTTCFieldOffice, ToontownRegionName.TTC, Rule.Has40PercentMax, Rule.HasLevelFiveOffenseGag)
+@rule(Rule.CanDDFieldOffice,  ToontownRegionName.DD,  Rule.Has40PercentMax, Rule.HasLevelFiveOffenseGag)
+@rule(Rule.CanDGFieldOffice,  ToontownRegionName.DG,  Rule.Has60PercentMax, Rule.HasLevelSixOffenseGag)
+@rule(Rule.CanMMLFieldOffice, ToontownRegionName.MML, Rule.Has60PercentMax, Rule.HasLevelSixOffenseGag)
+@rule(Rule.CanTBFieldOffice,  ToontownRegionName.TB,  Rule.Has60PercentMax, Rule.HasLevelSevenOffenseGag)
+@rule(Rule.CanDDLFieldOffice, ToontownRegionName.DDL, Rule.Has80PercentMax, Rule.HasLevelEightOffenseGag)
+def CanDoFieldOffice(state: CollectionState, locentr: LocEntrDef, world: MultiWorld, player: int, options, argument: Tuple = None):
+    args = (state, locentr, world, player, options)
+    pg, laff_rule, gag_rule = argument
+    return state.can_reach(pg.value, None, player) and passes_rule(laff_rule, *args) and passes_rule(gag_rule, *args)
 
 
 @rule(Rule.HasLevelOneOffenseGag,   1)
