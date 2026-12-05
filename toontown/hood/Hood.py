@@ -38,6 +38,7 @@ class Hood(StateData.StateData):
         zoneId = requestStatus['zoneId']
         hoodText = self.getHoodText(zoneId)
         self.titleText = OnscreenText.OnscreenText(hoodText, fg=self.titleColor, font=getSignFont(), pos=(0, -0.5), scale=TTLocalizer.HtitleText, drawOrder=0, mayChange=1)
+        self.titleText.hide()
         self.fsm.request(requestStatus['loader'], [requestStatus])
         localAvatar.inventory.setDefaultBattleCreditMultiplier()
 

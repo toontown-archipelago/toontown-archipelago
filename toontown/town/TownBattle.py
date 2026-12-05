@@ -41,6 +41,10 @@ class TownBattle(StateData.StateData):
         self.localNum = 0
         self.time = 0
         self.bldg = 0
+        self.creditLevel = None
+        self.creditMultiplier = 1
+        self.tutorialFlag = 0
+        self.parentFSMState = None
         self.track = -1
         self.level = -1
         self.target = 0

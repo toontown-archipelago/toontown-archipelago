@@ -186,12 +186,19 @@ class DistributedBattleBldgAI(DistributedBattleBaseAI.DistributedBattleBaseAI):
             for t in self.activeToons:
                 toon = self.getToon(t)
                 if toon:
-                    toon.addCheckedLocations([self.floorCheckLocation])
+                    if getattr(toon, 'isDisconnected', 0):
+                        toon.queueReconnectChecks([self.floorCheckLocation])
+                    else:
+                        toon.addCheckedLocations([self.floorCheckLocation])
         checks = [self.getBuildingSuitCheck(), self.getBuildingHoodCheck()]
+        validChecks = [check for check in checks if check is not None]
         for t in self.activeToons:
             toon = self.getToon(t)
             if toon:
-                toon.addCheckedLocations([check for check in checks if check is not None])
+                if getattr(toon, 'isDisconnected', 0):
+                    toon.queueReconnectChecks(validChecks)
+                else:
+                    toon.addCheckedLocations(validChecks)
 
     def getBuildingHoodCheck(self):
         hoodToCheck = {

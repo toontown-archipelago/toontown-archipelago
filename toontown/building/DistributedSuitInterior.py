@@ -61,7 +61,7 @@ class DistributedSuitInterior(DistributedObject.DistributedObject):
          State.State('ReservesJoining', self.enterReservesJoining, self.exitReservesJoining, ['Battle']),
          State.State('Resting', self.enterResting, self.exitResting, ['Elevator']),
          State.State('Reward', self.enterReward, self.exitReward, ['Off']),
-         State.State('Off', self.enterOff, self.exitOff, ['Elevator', 'WaitForAllToonsInside', 'Battle'])], 'Off', 'Off')
+         State.State('Off', self.enterOff, self.exitOff, ['Elevator', 'WaitForAllToonsInside', 'Battle', 'Resting', 'ReservesJoining', 'Reward'])], 'Off', 'Off')
         self.fsm.enterInitialState()
         return
 
@@ -177,6 +177,42 @@ class DistributedSuitInterior(DistributedObject.DistributedObject):
 
     def setNumFloors(self, numFloors):
         self.numFloors = numFloors
+
+    def setCurrentFloor(self, currentFloor):
+        self.currentFloor = currentFloor
+        if self.cr.playGame.getPlace():
+            self.cr.playGame.getPlace().currentFloor = self.currentFloor
+
+    def _ensureFloorLoaded(self):
+        if self.floorModel is not None:
+            return
+        if self.currentFloor < 0:
+            self.currentFloor = 0
+        self.battleMusic = f'suit-building-{(self.currentFloor + 1)}'
+        if self.currentFloor == self.numFloors - 1:
+            self.battleMusic = f'suit-building-boss'
+        if self.currentFloor == 0:
+            self.floorModel = loader.loadModel('phase_7/models/modules/suit_interior')
+        elif self.currentFloor == self.numFloors - 1:
+            self.floorModel = loader.loadModel('phase_7/models/modules/boss_suit_office')
+        else:
+            self.floorModel = loader.loadModel('phase_7/models/modules/cubicle_room')
+        self.floorModel.reparentTo(render)
+        elevIn = self.floorModel.find('**/elevator-in')
+        elevOut = self.floorModel.find('**/elevator-out')
+        self.elevatorModelIn.reparentTo(elevIn)
+        self.leftDoorIn.setPos(3.5, 0, 0)
+        self.rightDoorIn.setPos(-3.5, 0, 0)
+        self.elevatorModelOut.reparentTo(elevOut)
+        self.leftDoorOut.setPos(3.5, 0, 0)
+        self.rightDoorOut.setPos(-3.5, 0, 0)
+        self.setElevatorLights(self.elevatorModelIn)
+        self.setElevatorLights(self.elevatorModelOut)
+        if self.cr.playGame.getPlace():
+            self.cr.playGame.getPlace().currentFloor = self.currentFloor
+            self.cr.playGame.getPlace().numFloors = self.numFloors
+        mult = ToontownBattleGlobals.getInteriorCreditMultiplier(self.numFloors)
+        base.localAvatar.inventory.setBattleCreditMultiplier(mult)
 
     def setToons(self, toonIds, hack):
         self.toonIds = toonIds
@@ -306,7 +342,8 @@ class DistributedSuitInterior(DistributedObject.DistributedObject):
         return
 
     def enterElevator(self, ts = 0):
-        self.currentFloor += 1
+        if self.currentFloor < 0:
+            self.currentFloor = 0
         self.cr.playGame.getPlace().currentFloor = self.currentFloor
         self.cr.playGame.getPlace().numFloors = self.numFloors
         self.setElevatorLights(self.elevatorModelIn)
@@ -329,6 +366,7 @@ class DistributedSuitInterior(DistributedObject.DistributedObject):
         self.activeIntervals[name] = track
 
     def enterBattle(self, ts = 0):
+        self._ensureFloorLoaded()
         if self.elevatorOutOpen == 1:
             self.__playCloseElevatorOut(self.uniqueName('close-out-elevator'))
             camera.setPos(0, -15, 6)
@@ -364,6 +402,7 @@ class DistributedSuitInterior(DistributedObject.DistributedObject):
         self.activeIntervals[name] = track
 
     def enterReservesJoining(self, ts = 0):
+        self._ensureFloorLoaded()
         self.__playReservesJoining(ts, self.uniqueName('reserves-joining'), self.__handleReserveJoinDone)
         return None
 
@@ -377,6 +416,7 @@ class DistributedSuitInterior(DistributedObject.DistributedObject):
         return None
 
     def enterResting(self, ts = 0):
+        self._ensureFloorLoaded()
         base.contentPackMusicManager.playMusic(self.waitMusic, looping=1, volume=0.7, interrupt=True)
         self.__closeInElevator()
 

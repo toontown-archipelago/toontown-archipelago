@@ -37,6 +37,7 @@ OptionToType = {
     'fovEffects': OptionTypes.BUTTON,
     'cam-toggle-lock': OptionTypes.BUTTON,
     'boss-alerts': OptionTypes.BUTTON,
+    'confirm-exit': OptionTypes.BUTTON,
     'speedchat-style': OptionTypes.BUTTON_SPEEDCHAT,
     'discord-rich-presence': OptionTypes.BUTTON,
     'archipelago-textsize': OptionTypes.SLIDER,
@@ -154,6 +155,7 @@ class OptionsTabPage(DirectFrame, FSM):
             'fovEffects',
             'cam-toggle-lock',
             'boss-alerts',
+            'confirm-exit',
             'speedchat-style',
             'discord-rich-presence',
             'archipelago-textsize',
@@ -190,11 +192,11 @@ class OptionsTabPage(DirectFrame, FSM):
 
     def load(self) -> None:
         # Load the Fish Page to borrow its tabs
-        base.loader.loadModel("phase_3.5/models/gui/fishingBook", callback=self.loadTabs)
+        self.loadTabs(base.loader.loadModel("phase_3.5/models/gui/fishingBook"))
         # Load the "Exit Toontown" button
-        base.loader.loadModel("phase_3/models/gui/quit_button", callback=self.createExitButton)
+        self.createExitButton(base.loader.loadModel("phase_3/models/gui/quit_button"))
         # Load (& hide) the options frames
-        base.loader.loadModel("phase_3/models/gui/quit_button", callback=self.createTabs)
+        self.createTabs(base.loader.loadModel("phase_3/models/gui/quit_button"))
 
     def loadTabs(self, gui):
         # The blue and yellow colors are trying to match the
@@ -243,9 +245,13 @@ class OptionsTabPage(DirectFrame, FSM):
         gui.remove_node()
 
     def createTabs(self, gui) -> None:
+        currState = self.getCurrentOrNextState()
         for tab, options in self.tabOptions.items():
             frame = OptionsScrolledFrame(parent=self._parent, options=options, gui=gui)
-            frame.hide()
+            if currState == tab:
+                frame.show()
+            else:
+                frame.hide()
             self.options[tab] = frame
 
         gui.remove_node()
@@ -258,8 +264,9 @@ class OptionsTabPage(DirectFrame, FSM):
 
         self.destroyOptions()
 
-        self.exitButton.destroy()
-        self.exitButton = None
+        if hasattr(self, 'exitButton') and self.exitButton is not None:
+            self.exitButton.destroy()
+            self.exitButton = None
 
     def enter(self) -> None:
         self.show()
@@ -298,38 +305,48 @@ class OptionsTabPage(DirectFrame, FSM):
 
     def enterGameplay(self) -> None:
         self.updateTabs()
-        self.options["Gameplay"].show()
+        if "Gameplay" in self.options:
+            self.options["Gameplay"].show()
 
     def exitGameplay(self) -> None:
-        self.options["Gameplay"].hide()
+        if "Gameplay" in self.options:
+            self.options["Gameplay"].hide()
 
     def enterPrivacy(self) -> None:
         self.updateTabs()
-        self.options["Privacy"].show()
+        if "Privacy" in self.options:
+            self.options["Privacy"].show()
 
     def exitPrivacy(self) -> None:
-        self.options["Privacy"].hide()
+        if "Privacy" in self.options:
+            self.options["Privacy"].hide()
 
     def enterControls(self) -> None:
         self.updateTabs()
-        self.options["Controls"].show()
+        if "Controls" in self.options:
+            self.options["Controls"].show()
 
     def exitControls(self) -> None:
-        self.options["Controls"].hide()
+        if "Controls" in self.options:
+            self.options["Controls"].hide()
 
     def enterVideo(self) -> None:
         self.updateTabs()
-        self.options["Video"].show()
+        if "Video" in self.options:
+            self.options["Video"].show()
 
     def exitVideo(self) -> None:
-        self.options["Video"].hide()
+        if "Video" in self.options:
+            self.options["Video"].hide()
 
     def enterAudio(self) -> None:
         self.updateTabs()
-        self.options["Audio"].show()
+        if "Audio" in self.options:
+            self.options["Audio"].show()
 
     def exitAudio(self) -> None:
-        self.options["Audio"].hide()
+        if "Audio" in self.options:
+            self.options["Audio"].hide()
 
     """
     Exit button
@@ -785,6 +802,8 @@ class OptionElement(DirectFrame):
             base.localAvatar.wantLogBg = newSetting
         elif self.optionName == 'boss-alerts':
             base.localAvatar.wantAlerts = newSetting
+        elif self.optionName == 'confirm-exit':
+            base.updateCloseConfirmSetting()
         elif self.optionName == 'report-errors':
             os.environ['WANT_ERROR_REPORTING'] = 'true' if newSetting else 'false'
         elif self.optionName in ("borderless", "vertical-sync"):

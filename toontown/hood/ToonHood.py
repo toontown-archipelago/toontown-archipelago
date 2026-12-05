@@ -21,7 +21,7 @@ class ToonHood(Hood.Hood):
         self.minigameDoneEvent = 'minigameDone'
         self.safeZoneLoaderClass = None
         self.townLoaderClass = None
-        self.fsm = ClassicFSM.ClassicFSM('Hood', [State.State('start', self.enterStart, self.exitStart, ['townLoader', 'safeZoneLoader']),
+        self.fsm = ClassicFSM.ClassicFSM('Hood', [State.State('start', self.enterStart, self.exitStart, ['townLoader', 'safeZoneLoader', 'suitInterior', 'cogdoInterior']),
          State.State('townLoader', self.enterTownLoader, self.exitTownLoader, ['quietZone',
           'safeZoneLoader',
           'suitInterior',

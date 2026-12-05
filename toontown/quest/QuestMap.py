@@ -254,6 +254,8 @@ class QuestMap(DirectFrame):
         self.handleMarker()
 
     def initMarker(self, task):
+        if not hasattr(self, 'marker') or self.marker.isEmpty() or not hasattr(self.marker, '_optionInfo'):
+            return Task.done
         if self.av:
             if not hasattr(base.cr.playGame.getPlace(), 'isInterior') or not base.cr.playGame.getPlace().isInterior:
                 relX, relY = self.transformAvPos(self.av.getPos())
