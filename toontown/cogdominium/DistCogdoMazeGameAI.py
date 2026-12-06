@@ -35,6 +35,8 @@ class DistCogdoMazeGameAI(DistCogdoGameAI, DistCogdoMazeGameBase):
         self.jokeLastRequestId = None
         self.jokeRequestStartTime = globalClock.getFrameTime()
         self.jokeRequestCount = None
+        self._deadSuits = []
+        self._doorOpenNetworkTime = 0
         if __debug__ and simbase.config.GetBool('schellgames-dev', True):
             self.accept('onCodeReload', self.__sgOnCodeReload)
 
@@ -157,6 +159,8 @@ class DistCogdoMazeGameAI(DistCogdoGameAI, DistCogdoMazeGameBase):
 
         self.createPickups(suitType)
         del self.suits[suitNum]
+        self._deadSuits.append(suitNum)
+        self.sendUpdate('setDeadSuits', [self._deadSuits])
 
     def createPickups(self, suitType):
         for i in range(Globals.SuitData[suitType]['memos']):
@@ -183,6 +187,12 @@ class DistCogdoMazeGameAI(DistCogdoGameAI, DistCogdoMazeGameBase):
 
     def getNumSuits(self):
         return list(self._numSuits)
+
+    def getDeadSuits(self):
+        return list(self._deadSuits)
+
+    def getDoorOpen(self):
+        return [1 if self.doorIsOpen else 0, self._doorOpenNetworkTime]
 
     def d_broadcastPickup(self, senderId, pickupNum, networkTime):
         self.sendUpdate('pickUp', [
@@ -452,7 +462,9 @@ class DistCogdoMazeGameAI(DistCogdoGameAI, DistCogdoMazeGameBase):
         self._removeTimeoutTimerTask()
         self._removeCountdownTimerTask()
         self.doorIsOpen = True
-        self.d_broadcastDoAction(Globals.GameActions.OpenDoor, networkTime = self.getCurrentNetworkTime())
+        self._doorOpenNetworkTime = self.getCurrentNetworkTime()
+        self.sendUpdate('setDoorOpen', [1, self._doorOpenNetworkTime])
+        self.d_broadcastDoAction(Globals.GameActions.OpenDoor, networkTime = self._doorOpenNetworkTime)
         self._gameTimerExpiredTask = taskMgr.doMethodLater(Globals.SecondsUntilGameEnds, self.handleEndGameTimerExpired, self.taskName(DistCogdoMazeGameAI.TimerExpiredTaskName), [])
 
     def handleCountdownTimer(self):

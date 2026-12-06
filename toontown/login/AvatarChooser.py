@@ -45,8 +45,6 @@ class AvatarChooser(StateData.StateData):
         base.disableMouse()
         self.title.reparentTo(aspect2d)
         self.quitButton.show()
-        if base.cr.loginInterface.supportsRelogin():
-            self.logoutButton.show()
 #        self.shine.reparentTo(aspect2d)
 #        self.shadow.reparentTo(aspect2d)
         self.pickAToonBG.setBin('background', 1)
@@ -68,7 +66,6 @@ class AvatarChooser(StateData.StateData):
         self.ignoreAll()
         self.title.reparentTo(hidden)
         self.quitButton.hide()
-        self.logoutButton.hide()
 #        self.shine.reparentTo(hidden)
 #        self.shadow.reparentTo(hidden)
         self.pickAToonBG.reparentTo(hidden)
@@ -98,8 +95,6 @@ class AvatarChooser(StateData.StateData):
         self.title = OnscreenText(TTLocalizer.AvatarChooserPickAToon, scale=TTLocalizer.ACtitle, parent=hidden, font=ToontownGlobals.getSignFont(), fg=(1, 0.9, 0.1, 1), pos=(0.0, 0.82))
         quitHover = gui.find('**/QuitBtn_RLVR')
         self.quitButton = DirectButton(image=(quitHover, quitHover, quitHover), relief=None, text=TTLocalizer.AvatarChooserQuit, text_font=ToontownGlobals.getSignFont(), text_fg=(0.977, 0.816, 0.133, 1), text_pos=TTLocalizer.ACquitButtonPos, text_scale=TTLocalizer.ACquitButton, image_scale=1, image1_scale=1.05, image2_scale=1.05, scale=1.05, parent=base.a2dBottomRight, pos=(-0.253333, 0, 0.093), command=self.__handleQuit)
-        self.logoutButton = DirectButton(relief=None, image=(quitHover, quitHover, quitHover), text=TTLocalizer.OptionsPageLogout, text_font=ToontownGlobals.getSignFont(), text_fg=(0.977, 0.816, 0.133, 1), text_scale=TTLocalizer.AClogoutButton, text_pos=(0, -0.035), parent=base.a2dBottomLeft, pos=(0.163333, 0, 0.086), image_scale=1.15, image1_scale=1.15, image2_scale=1.18, scale=0.5, command=self.__handleLogoutWithoutConfirm)
-        self.logoutButton.hide()
         gui.removeNode()
         gui2.removeNode()
         newGui.removeNode()
@@ -217,8 +212,6 @@ class AvatarChooser(StateData.StateData):
         del self.title
         self.quitButton.destroy()
         del self.quitButton
-        self.logoutButton.destroy()
-        del self.logoutButton
 #        self.shine.destroy()
 #        del self.shine
 #        self.shadow.destroy()
@@ -288,9 +281,6 @@ class AvatarChooser(StateData.StateData):
             base.transitions.fadeOut(finishIval=EventInterval(self.doneEvent, [self.doneStatus]))
         else:
             self.fsm.request('Choose')
-
-    def __handleLogoutWithoutConfirm(self):
-        base.cr.loginFSM.request('login')
 
 #    def aspectRatioChanged(self):
 #        if base.getAspectRatio() > 1.33:

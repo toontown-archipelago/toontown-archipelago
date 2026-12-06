@@ -1,11 +1,12 @@
 import math
-from panda3d.core import CardMaker, TransparencyAttrib
+from panda3d.core import CardMaker, Point3, TransparencyAttrib
 from direct.gui.DirectGui import DirectFrame, DirectLabel, DirectButton, OnscreenImage, DGG
 from direct.task import Task
 from toontown.toon import NPCToons
 from toontown.hood import ZoneUtil
 from toontown.toonbase import ToontownGlobals
 from toontown.quest import Quests
+from toontown.suit import Suit
 from toontown.suit import SuitPlannerBase
 from toontown.suit import SuitDNA
 from . import QuestMapGlobals
@@ -103,7 +104,7 @@ class QuestMap(DirectFrame):
         del self.mapCloseButton
         DirectFrame.destroy(self)
         
-    def putBuildingMarker(self, pos, blockNumber=None, track=None, index=None, floorNumber=None):
+    def putBuildingMarker(self, pos, blockNumber=None, track=None, index=None, floorNumber=None, isCogdo=False):
         if track:
             marker = DirectButton(parent=self.container, text_pos=(-0.05, -0.65), text_fg=(1, 1, 1, 1), text_scale=0.50, relief=None, clickSound=None, sortOrder=52)
             cm = CardMaker('bg')
@@ -113,8 +114,11 @@ class QuestMap(DirectFrame):
             bg.setColor(0.1, 0.1, 0.1, 0.7)
             bg.setBin('fixed', 1)
             marker.setBin('fixed', 2)
-            floorCounter = DirectLabel(parent=marker, relief=None, pos=(0.5, 0.5, -0.25), scale=(1, 1, 1), geom=bg, geom_pos=(0, 0, 0.23), geom_scale=(24.5, 1, 12), text=f'{floorNumber}', textMayChange=0, text_pos=(0.18, 0), text_fg=(1, 1, 1, 1), text_scale=0.75, sortOrder=51)
-            icon = self.getIcon(track)
+            bgScale = (34.0, 1, 12) if isCogdo else (24.5, 1, 12)
+            textScale = 0.6 if isCogdo else 0.75
+            textPos = (0.18, 0.05) if isCogdo else (0.18, 0)
+            floorCounter = DirectLabel(parent=marker, relief=None, pos=(0.5, 0.5, -0.25), scale=(1, 1, 1), geom=bg, geom_pos=(0, 0, 0.23), geom_scale=bgScale, text=f'{floorNumber}', textMayChange=0, text_pos=textPos, text_fg=(1, 1, 1, 1), text_scale=textScale, sortOrder=51)
+            icon = self.getIcon(track, isCogdo=isCogdo)
             iconNP = aspect2d.attachNewNode('buildingBlock-%s' % blockNumber)
             icon.reparentTo(iconNP)
             marker['image'] = iconNP
@@ -149,7 +153,18 @@ class QuestMap(DirectFrame):
         else:
             pass
 
-    def getIcon(self, index):
+    def getIcon(self, index, isCogdo=False):
+        if isCogdo:
+            cogdoFlags = {
+                's': ('phase_5/maps/tt_t_gui_qst_sbfo_flag.png', 108.0 / 134.0),
+                'l': ('phase_5/maps/tt_t_gui_qst_lbfo_flag.png', 83.0 / 134.0),
+            }
+            if index in cogdoFlags:
+                texPath, aspect = cogdoFlags[index]
+                image = OnscreenImage(image=texPath, pos=(0, 0, 0))
+                image.setScale(0.78 * aspect, 1, 0.78)
+                image.setTransparency(TransparencyAttrib.MAlpha)
+                return image
         icons = loader.loadModel('phase_3/models/gui/cog_icons')
         if index == 'c':
             icon = icons.find('**/CorpIcon')
@@ -176,21 +191,33 @@ class QuestMap(DirectFrame):
 
         self.putBuildingMarker(self.hqPosInfo, index='hq')
 
+        cogdoBlocks = getattr(base.cr.playGame, 'cogdoBlocks', {})
+
         for blockIndex in range(dnaStore.getNumBlockNumbers()):
             blockNumber = dnaStore.getBlockNumberAt(blockIndex)
             blockZoneId = dnaStore.getZoneFromBlockNumber(blockNumber)
             streetId = ZoneUtil.getCanonicalBranchZone(self.av.getLocation()[1])
             zoneIdBlock = blockZoneId + blockNumber
-            if dnaStore.isSuitBlock(zoneIdBlock) and (zoneIdBlock in range(streetId, streetId+99)):
-                # grab the number of floors for the building
-                numFloors = dnaStore.getNumFloors(zoneIdBlock)
-                track = dnaStore.getSuitBlockTrack(zoneIdBlock)
-                
-                self.putBuildingMarker(
-                    dnaStore.getDoorPosHprFromBlockNumber(blockNumber).getPos(),
-                    zoneIdBlock,
-                    track=track,
-                    floorNumber=numFloors)
+            if zoneIdBlock in range(streetId, streetId+99):
+                if zoneIdBlock in cogdoBlocks:
+                    track, numFloors = cogdoBlocks[zoneIdBlock]
+                    foLabel = {'s': 'SBFO', 'l': 'LBFO'}.get(track, 'FO')
+                    self.putBuildingMarker(
+                        dnaStore.getDoorPosHprFromBlockNumber(blockNumber).getPos(),
+                        zoneIdBlock,
+                        track=track,
+                        floorNumber=foLabel,
+                        isCogdo=True)
+                elif dnaStore.isSuitBlock(zoneIdBlock):
+                    # grab the number of floors for the building
+                    numFloors = dnaStore.getNumFloors(zoneIdBlock)
+                    track = dnaStore.getSuitBlockTrack(zoneIdBlock)
+
+                    self.putBuildingMarker(
+                        dnaStore.getDoorPosHprFromBlockNumber(blockNumber).getPos(),
+                        zoneIdBlock,
+                        track=track,
+                        floorNumber=numFloors)
             else:
                 continue
 

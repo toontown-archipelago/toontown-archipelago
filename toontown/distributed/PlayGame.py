@@ -106,6 +106,7 @@ class PlayGame(StateData.StateData):
         self.quietZoneDoneEvent = uniqueName('quietZoneDone')
         self.quietZoneStateData = None
         self.resumingBuilding = False
+        self.cogdoBlocks = {}
         return
 
     def enter(self, hoodId, zoneId, avId):

@@ -220,7 +220,46 @@ class DistributedElevatorFSMAI(DistributedObjectAI.DistributedObjectAI, FSM):
         print('exit wait countdown')
         self.accepting = 0
         taskMgr.remove(self.uniqueName('countdown-timer'))
+        self._clearCountdownPause()
         self.newTrip()
+
+    def _initCountdownPause(self, avIds):
+        self._countdownPaused = False
+        self._pausedTimeLeft = None
+        for avId in avIds:
+            self.accept('avatarDisconnected-%d' % avId, self._onToonDisconnected)
+            self.accept('avatarReconnected-%d' % avId, self._onToonReconnected)
+
+    def _clearCountdownPause(self):
+        self._countdownPaused = False
+        self._pausedTimeLeft = None
+
+    def _countConnectedAvIds(self):
+        count = 0
+        for avId in getattr(self, 'avIds', []):
+            av = self.air.doId2do.get(avId)
+            if av and not getattr(av, 'isDisconnected', 0):
+                count += 1
+        return count
+
+    def _onToonDisconnected(self, avId):
+        if self.state == 'WaitCountdown' and self._countConnectedAvIds() == 0 and not self._countdownPaused:
+            tasks = taskMgr.getTasksNamed(self.uniqueName('countdown-timer'))
+            if tasks:
+                timeLeft = max(1.0, tasks[0].wakeTime - globalClock.getFrameTime())
+            else:
+                timeLeft = self.countdownTime
+            taskMgr.remove(self.uniqueName('countdown-timer'))
+            self._countdownPaused = True
+            self._pausedTimeLeft = timeLeft
+
+    def _onToonReconnected(self, avId):
+        if self.state == 'WaitCountdown' and self._countdownPaused:
+            timeLeft = self._pausedTimeLeft if self._pausedTimeLeft is not None else self.countdownTime
+            self._clearCountdownPause()
+            elapsed = max(0.0, self.countdownTime - timeLeft)
+            self.sendUpdate('setState', ['WaitCountdown', globalClockDelta.localToNetworkTime(globalClock.getRealTime() - elapsed)])
+            taskMgr.doMethodLater(timeLeft, self.timeToGoTask, self.uniqueName('countdown-timer'))
 
     def enterAllAboard(self):
         self.accepting = 0

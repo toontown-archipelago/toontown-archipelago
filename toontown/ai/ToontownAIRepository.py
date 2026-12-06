@@ -139,6 +139,17 @@ class ToontownAIRepository(ToontownInternalRepository):
         self.district.setName(self.districtName)
         self.district.generateWithRequiredAndId(self.districtId, self.getGameDoId(), OTP_ZONE_ID_MANAGEMENT)
 
+        # Notify the GameServicesManager UD if this district AI disconnects/crashes.
+        gsmDclass = self.dclassesByName['TTGameServicesManager']
+        districtDownDg = gsmDclass.aiFormatUpdate(
+            'handleDistrictDown',
+            OTP_DO_ID_TOONTOWN_GAME_SERVICES_MANAGER,
+            OTP_DO_ID_TOONTOWN_GAME_SERVICES_MANAGER,
+            self.ourChannel,
+            [self.districtId],
+        )
+        self.addPostRemove(districtDownDg)
+
         # Claim ownership of that district...
         self.notify.info('Claiming ownership of district (%d)...' % self.districtId)
         datagram = PyDatagram()

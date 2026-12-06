@@ -82,7 +82,8 @@ class CogdoFlyingGame(DirectObject):
 
         del self.players[:]
         self.toonId2Player.clear()
-        del self.localPlayer
+        if hasattr(self, 'localPlayer'):
+            del self.localPlayer
         for eagle in self.legalEagles:
             eagle.destroy()
 
@@ -225,6 +226,8 @@ class CogdoFlyingGame(DirectObject):
             player.unload()
 
     def setToonSad(self, toonId):
+        if toonId not in self.toonId2Player:
+            return
         player = self.toonId2Player[toonId]
         self.forceClearLegalEagleInterestInToon(toonId)
         if player == self.localPlayer:
@@ -234,6 +237,8 @@ class CogdoFlyingGame(DirectObject):
             player.exit()
 
     def setToonDisconnect(self, toonId):
+        if toonId not in self.toonId2Player:
+            return
         player = self.toonId2Player[toonId]
         self.forceClearLegalEagleInterestInToon(toonId)
         if player == self.localPlayer:

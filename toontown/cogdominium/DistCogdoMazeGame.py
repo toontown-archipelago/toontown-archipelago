@@ -1,5 +1,5 @@
 from direct.distributed.ClockDelta import globalClockDelta
-from toontown.toonbase import TTLocalizer
+from toontown.toonbase import TTLocalizer, ToontownGlobals
 from .DistCogdoGame import DistCogdoGame
 from toontown.cogdominium.DistCogdoMazeGameBase import DistCogdoMazeGameBase
 from .CogdoMazeGame import CogdoMazeGame
@@ -14,6 +14,8 @@ class DistCogdoMazeGame(DistCogdoGame, DistCogdoMazeGameBase):
         DistCogdoGame.__init__(self, cr)
         self.game = CogdoMazeGame(self)
         self._numSuits = (0, 0, 0)
+        self._resumeDeadSuits = []
+        self._resumeDoorOpen = (0, 0)
         if __debug__ and base.config.GetBool('schellgames-dev', True):
             self.accept('onCodeReload', self.__sgOnCodeReload)
 
@@ -33,6 +35,8 @@ class DistCogdoMazeGame(DistCogdoGame, DistCogdoMazeGameBase):
         DistCogdoGame.generate(self)
 
     def placeEntranceElev(self, elev):
+        if not hasattr(self, 'game') or self.isDisabled():
+            return
         DistCogdoGame.placeEntranceElev(self, elev)
         self.game.placeEntranceElevator(elev)
 
@@ -92,6 +96,38 @@ class DistCogdoMazeGame(DistCogdoGame, DistCogdoMazeGameBase):
 
     def setNumSuits(self, numSuits):
         self._numSuits = numSuits
+
+    def setDeadSuits(self, deadSuits):
+        if not self.isGenerated():
+            self._resumeDeadSuits = list(deadSuits)
+
+    def setDoorOpen(self, isOpen, networkTime):
+        if not self.isGenerated():
+            self._resumeDoorOpen = (isOpen, networkTime)
+
+    def _prepareResumeIntoGame(self):
+        if hasattr(self.game, '_movie') and self.game._movie:
+            self.game._movie.unload()
+            del self.game._movie
+        base.camLens.setMinFov(ToontownGlobals.DefaultCameraFov / (4. / 3.))
+        self.game._audioMgr.playMusic('normal')
+        for player in self.game.players:
+            self.game.placePlayer(player)
+            if player.toon is localAvatar:
+                localAvatar.sendCurrentPosition()
+            player.request('Ready')
+        self.stashEntranceElevator()
+
+    def _postResumeIntoGame(self):
+        for suitNum in self._resumeDeadSuits:
+            if suitNum in self.game.suitsById:
+                self.game.removeSuit(self.game.suitsById[suitNum])
+        if self._resumeDoorOpen[0]:
+            timeLeft = max(1.0, Globals.SecondsUntilGameEnds - globalClockDelta.localElapsedTime(self._resumeDoorOpen[1]))
+            self.game.openDoor(timeLeft)
+        else:
+            timeLeft = max(1.0, Globals.SecondsUntilTimeout - (globalClock.getRealTime() - self._startTime))
+            self.game.countdown(timeLeft)
 
     def d_sendRequestAction(self, action, data):
         self.sendUpdate('requestAction', [action, data])

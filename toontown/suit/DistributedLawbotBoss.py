@@ -883,6 +883,7 @@ class DistributedLawbotBoss(DistributedBossCog.DistributedBossCog, FSM.FSM):
         localAvatar.inventory.setBattleCreditMultiplier(mult)
         self.reparentTo(render)
         self.setPosHpr(*ToontownGlobals.LawbotBossBattleTwoPosHpr)
+        self.loop('Ff_neutral')
         self.clearChat()
         self.witnessToon.clearChat()
         self.releaseToons(finalBattle=1)

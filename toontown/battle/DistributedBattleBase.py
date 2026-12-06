@@ -4,6 +4,7 @@ from direct.interval.IntervalGlobal import *
 from .BattleBase import *
 from direct.distributed.ClockDelta import *
 from toontown.toonbase import ToontownBattleGlobals
+from toontown.toonbase import ToontownGlobals
 from direct.distributed import DistributedNode
 from direct.fsm import ClassicFSM, State
 from direct.fsm import State
@@ -1341,6 +1342,10 @@ class DistributedBattleBase(DistributedNode.DistributedNode, BattleBase):
 
     def enterHasLocalToon(self):
         self.notify.debug('enterHasLocalToon()')
+        if base.localAvatar.getParent() != render:
+            base.localAvatar.b_setParent(ToontownGlobals.SPRender)
+        base.localAvatar.unstash()
+        base.localAvatar.show()
         if base.cr.playGame.getPlace() != None:
             base.cr.playGame.getPlace().setState('battle', self.localToonBattleEvent)
             if localAvatar and hasattr(localAvatar, 'inventory') and localAvatar.inventory:

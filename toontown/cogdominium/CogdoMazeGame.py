@@ -145,7 +145,8 @@ class CogdoMazeGame(DirectObject):
 
         del self.players
         del self.toonId2Player
-        del self.localPlayer
+        if hasattr(self, 'localPlayer'):
+            del self.localPlayer
         for pickup in self.pickups:
             pickup.destroy()
 
@@ -250,7 +251,8 @@ class CogdoMazeGame(DirectObject):
             taskMgr.remove(timeoutTask)
 
         self.finished = True
-        self.localPlayer.handleGameExit()
+        if getattr(self, 'localPlayer', None):
+            self.localPlayer.handleGameExit()
         for player in self.players:
             player.request('Done')
 

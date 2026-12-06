@@ -699,6 +699,7 @@ class DistributedSellbotBoss(DistributedBossCog.DistributedBossCog, FSM.FSM):
         DistributedBossCog.DistributedBossCog.enterBattleOne(self)
         self.reparentTo(render)
         self.setPosHpr(*ToontownGlobals.SellbotBossBattleOnePosHpr)
+        self.loop('Ff_neutral')
         self.clearChat()
         self.cagedToon.clearChat()
         self.rampA.request('retract')
@@ -798,6 +799,7 @@ class DistributedSellbotBoss(DistributedBossCog.DistributedBossCog, FSM.FSM):
         localAvatar.inventory.setBattleCreditMultiplier(mult)
         self.reparentTo(render)
         self.setPosHpr(*ToontownGlobals.SellbotBossBattleTwoPosHpr)
+        self.loop('Ff_neutral')
         self.clearChat()
         self.cagedToon.clearChat()
         self.rampA.request('retract')
@@ -855,9 +857,14 @@ class DistributedSellbotBoss(DistributedBossCog.DistributedBossCog, FSM.FSM):
         self.clearChat()
         self.cagedToon.clearChat()
         self.reparentTo(render)
-        self.rampA.request('retract')
-        self.rampB.request('retract')
-        self.rampC.request('extend')
+        if self.rampC.getCurrentState().getName() == 'off':
+            self.rampA.request('retracted')
+            self.rampB.request('retracted')
+            self.rampC.request('extended')
+        else:
+            self.rampA.request('retract')
+            self.rampB.request('retract')
+            self.rampC.request('extend')
         self.setCageIndex(4)
         self.happy = 0
         self.raised = 1
@@ -878,8 +885,17 @@ class DistributedSellbotBoss(DistributedBossCog.DistributedBossCog, FSM.FSM):
         vpMaxHp = ToontownGlobals.SellbotBossMinMaxDamage + 100 * (len(self.involvedToons) - 1)
         self.bossMaxDamage = min(vpMaxHp, ToontownGlobals.SellbotBossMaxDamage)
         self.bossDamageToMovie = self.bossDamageMovie.getDuration() / self.bossMaxDamage
-        self.bossDamageMovie.setT(self.bossDamage * self.bossDamageToMovie)
-        self.bossHealthBar.initialize(self.bossMaxDamage - self.bossDamage, self.bossMaxDamage)
+        currentDamage = self.getBossDamage() if self.recoverRate else self.bossDamage
+        self.bossDamageMovie.setT(currentDamage * self.bossDamageToMovie)
+        if self.rays and self.cqueue:
+            trav = CollisionTraverser('sellbotBossSnapToFloor')
+            trav.addCollider(self.rays, self.cqueue)
+            trav.traverse(render)
+            self.rollBoss(0, self.getPos(), Vec3(0, 0, 0))
+        self.bossHealthBar.initialize(self.bossMaxDamage - currentDamage, self.bossMaxDamage)
+        if self.recoverRate:
+            taskMgr.remove('RecoverBossDamage')
+            taskMgr.add(self.__recoverBossDamage, 'RecoverBossDamage')
         self.resetAndShowScoreboard()
         self.startTimer()
 

@@ -408,6 +408,7 @@ class DistributedBossbotBoss(DistributedBossCog.DistributedBossCog, FSM.FSM):
                 toon.show()
 
     def enterBattleTwo(self):
+        self.loop('Ff_neutral')
         self.releaseToons(finalBattle=1)
         for toonId in self.involvedToons:
             toon = self.cr.doId2do.get(toonId)
@@ -595,6 +596,7 @@ class DistributedBossbotBoss(DistributedBossCog.DistributedBossCog, FSM.FSM):
 
     def enterBattleThree(self):
         self.cleanupIntervals()
+        self.loop('Ff_neutral')
         self.calcNotDeadList()
         for table in self.tables.values():
             table.setAllDinersToSitNeutral()
@@ -679,6 +681,7 @@ class DistributedBossbotBoss(DistributedBossCog.DistributedBossCog, FSM.FSM):
 
     def enterBattleFour(self):
         DistributedBossCog.DistributedBossCog.enterBattleFour(self)
+        self.doAnimate()
         self.releaseToons(finalBattle=1)
         self.setToonsToNeutral(self.involvedToons)
         for toonId in self.involvedToons:

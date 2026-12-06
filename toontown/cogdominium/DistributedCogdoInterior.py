@@ -97,11 +97,11 @@ class DistributedCogdoInterior(DistributedObject.DistributedObject):
           'Off']),
          State.State('BattleIntro', self.enterBattleIntro, self.exitBattleIntro, ['Battle', 'ReservesJoining', 'Off']),
          State.State('Battle', self.enterBattle, self.exitBattle, ['Resting', 'Reward', 'ReservesJoining']),
-         State.State('ReservesJoining', self.enterReservesJoining, self.exitReservesJoining, ['Battle']),
+         State.State('ReservesJoining', self.enterReservesJoining, self.exitReservesJoining, ['Battle', 'Resting']),
          State.State('Resting', self.enterResting, self.exitResting, ['Elevator', 'BarrelRoomIntro']),
          State.State('Reward', self.enterReward, self.exitReward, ['Off']),
          State.State('Failed', self.enterFailed, self.exitFailed, ['Off']),
-         State.State('Off', self.enterOff, self.exitOff, ['Elevator', 'WaitForAllToonsInside', 'Battle', 'Resting', 'Game', 'BattleIntro', 'ReservesJoining', 'Reward'])], 'Off', 'Off')
+         State.State('Off', self.enterOff, self.exitOff, ['Elevator', 'WaitForAllToonsInside', 'Battle', 'Resting', 'Game', 'BattleIntro', 'ReservesJoining', 'BarrelRoomIntro', 'CollectBarrels', 'BarrelRoomReward', 'Reward', 'Failed'])], 'Off', 'Off')
         self.fsm.enterInitialState()
         self._haveEntranceElevator = StateVar(False)
         self._stashEntranceElevator = StateVar(False)
@@ -125,9 +125,8 @@ class DistributedCogdoInterior(DistributedObject.DistributedObject):
             self.cr.playGame.getPlace().currentFloor = self.currentFloor
 
     def _setupBossFloorModel(self):
-        if self.FOType:
-            suiteName = SUITE_DICT.get(self.FOType)
-            self.floorModel = loader.loadModel('phase_5/models/cogdominium/%s' % suiteName)
+        suiteName = SUITE_DICT.get(self.FOType, 'tt_m_ara_crg_penthouse')
+        self.floorModel = loader.loadModel('phase_5/models/cogdominium/%s' % suiteName)
         self.cage = self.floorModel.find('**/cage')
         pos = self.cage.getPos()
         self.cagePos = []
@@ -135,12 +134,11 @@ class DistributedCogdoInterior(DistributedObject.DistributedObject):
             self.cagePos.append(Point3(pos[0], pos[1], height))
         self.cageDoor = self.floorModel.find('**/cage_door')
         self.cageDoor.wrtReparentTo(self.cage)
-        if self.FOType:
-            paintingModelName = PAINTING_DICT.get(self.FOType)
-            for i in range(4):
-                paintingModel = loader.loadModel('phase_5/models/cogdominium/%s' % paintingModelName)
-                loc = self.floorModel.find('**/loc_painting%d' % (i + 1))
-                paintingModel.reparentTo(loc)
+        paintingModelName = PAINTING_DICT.get(self.FOType, 'tt_m_ara_crg_paintingMoverShaker')
+        for i in range(4):
+            paintingModel = loader.loadModel('phase_5/models/cogdominium/%s' % paintingModelName)
+            loc = self.floorModel.find('**/loc_painting%d' % (i + 1))
+            paintingModel.reparentTo(loc)
         if not self.floorModel.find('**/trophyCase').isEmpty():
             for i in range(4):
                 goldEmblem = loader.loadModel('phase_5/models/cogdominium/tt_m_ara_crg_goldTrophy.bam')
@@ -157,12 +155,22 @@ class DistributedCogdoInterior(DistributedObject.DistributedObject):
             return
         if self.currentFloor < 0:
             self.currentFloor = 0
-        if self.isBossFloor(self.currentFloor):
+        inResting = self.fsm.getCurrentState() and self.fsm.getCurrentState().getName() == 'Resting'
+        if self.isBossFloor(self.currentFloor) and not inResting:
             self._setupBossFloorModel()
             self.floorModel.reparentTo(render)
             self.elevIn = self.floorModel.find(CogdoGameConsts.PenthouseElevatorInPath).copyTo(render)
             self.elevOut = self.floorModel.find(CogdoGameConsts.PenthouseElevatorOutPath)
+            frame = self.elevatorModelOut.find('**/frame')
+            if not frame.isEmpty():
+                frame.hide()
+            frame = self.elevatorModelIn.find('**/frame')
+            if not frame.isEmpty():
+                frame.hide()
             self.elevatorModelOut.reparentTo(self.elevOut)
+            self.leftDoorOut.setPos(3.5, 0, 0)
+            self.rightDoorOut.setPos(-3.5, 0, 0)
+            self.setElevatorLights(self.elevatorModelOut)
         elif self.floorModel:
             self.floorModel.reparentTo(render)
             self.elevIn = self.floorModel.find('**/elevator-in')
@@ -171,7 +179,12 @@ class DistributedCogdoInterior(DistributedObject.DistributedObject):
             self.barrelRoom.load()
             self.barrelRoom.show()
             self.elevIn = self.barrelRoom.model.find(CogdoBarrelRoomConsts.BarrelRoomElevatorInPath)
-            self.elevOut = self.barrelRoom.model.find(CogdoBarrelRoomConsts.BarrelRoomElevatorOutPath).copyTo(render)
+            elevOut = self.barrelRoom.model.find(CogdoBarrelRoomConsts.BarrelRoomElevatorOutPath)
+            y = elevOut.getY(render)
+            self.elevOut = elevOut.copyTo(render)
+            self.elevOut.setY(render, y - 0.75)
+            self._showExitElevator()
+            self.setElevatorLights(self.elevatorModelOut)
         else:
             floorModel = loader.loadModel('phase_7/models/modules/boss_suit_office')
             self.elevIn = floorModel.find('**/elevator-in').copyTo(render)
@@ -180,6 +193,10 @@ class DistributedCogdoInterior(DistributedObject.DistributedObject):
         self.elevatorModelIn.reparentTo(self.elevIn)
         self.leftDoorIn.setPos(3.5, 0, 0)
         self.rightDoorIn.setPos(-3.5, 0, 0)
+        if base.localAvatar.getParent() != render:
+            base.localAvatar.b_setParent(ToontownGlobals.SPRender)
+        base.localAvatar.unstash()
+        base.localAvatar.show()
         if self.cr.playGame.getPlace():
             self.cr.playGame.getPlace().currentFloor = self.currentFloor
             self.cr.playGame.getPlace().numFloors = 2
@@ -420,7 +437,7 @@ class DistributedCogdoInterior(DistributedObject.DistributedObject):
             else:
                 self.notify.warning('setSuits() - no suit: %d' % suitId)
 
-        if len(self.joiningReserves) > 0:
+        if len(oldsuits) > 0 and len(self.joiningReserves) > 0 and self.isGenerated() and self.fsm.getCurrentState().getName() == 'Battle':
             self.fsm.request('ReservesJoining')
 
     def setState(self, state, timestamp):
@@ -471,6 +488,7 @@ class DistributedCogdoInterior(DistributedObject.DistributedObject):
         return None
 
     def enterGame(self, ts = 0):
+        base.transitions.noTransitions()
         base.cr.forbidCheesyEffects(1)
 
     def exitGame(self):
@@ -637,11 +655,17 @@ class DistributedCogdoInterior(DistributedObject.DistributedObject):
         self.barrelRoom.deactivate()
 
     def enterCollectBarrels(self, ts = 0):
+        self._ensureFloorLoaded()
+        base.transitions.noTransitions()
         if not self.isBossFloor(self.currentFloor):
             if self._wantBarrelRoom:
                 self.acceptOnce('localToonLeft', self.__handleLocalToonLeftBarrelRoom)
                 self.barrelRoom.activate()
                 base.contentPackMusicManager.playMusic(self.waitMusic, looping=1, volume=0.8)
+                place = base.cr.playGame.getPlace()
+                if place and place.fsm.getCurrentState().getName() == 'entrance':
+                    self.barrelRoom.placeToonsAtEntrance([base.localAvatar])
+                    place.fsm.request('walk')
 
     def exitCollectBarrels(self):
         if self._wantBarrelRoom and not self.isBossFloor(self.currentFloor):
@@ -657,6 +681,8 @@ class DistributedCogdoInterior(DistributedObject.DistributedObject):
         self.barrelRoom.setRewardResults(self.brResults)
 
     def enterBarrelRoomReward(self, ts = 0):
+        self._ensureFloorLoaded()
+        base.transitions.noTransitions()
         if self._wantBarrelRoom and not self.isBossFloor(self.currentFloor):
             base.cr.playGame.getPlace().fsm.request('stopped')
             self.startAlertElevatorLightIval(self.elevatorModelOut)
@@ -672,6 +698,8 @@ class DistributedCogdoInterior(DistributedObject.DistributedObject):
             self.barrelRoom.hideRewardUi()
 
     def enterBattleIntro(self, ts = 0):
+        self._ensureFloorLoaded()
+        base.transitions.noTransitions()
         self._movie = CogdoExecutiveSuiteIntro(self.shopOwnerNpc)
         self._movie.load()
         self._movie.play()
@@ -687,6 +715,7 @@ class DistributedCogdoInterior(DistributedObject.DistributedObject):
 
     def enterBattle(self, ts = 0):
         self._ensureFloorLoaded()
+        base.transitions.noTransitions()
         if self._wantBarrelRoom and self.elevatorOutOpen == 1:
             self.__playCloseElevatorOut(self.uniqueName('close-out-elevator'), delay=2)
             camera.setPos(0, -15, 6)
@@ -728,6 +757,8 @@ class DistributedCogdoInterior(DistributedObject.DistributedObject):
         self.activeIntervals[name] = track
 
     def enterReservesJoining(self, ts = 0):
+        self._ensureFloorLoaded()
+        base.transitions.noTransitions()
         self.__playReservesJoining(ts, self.uniqueName('reserves-joining'), self.__handleReserveJoinDone)
         return None
 
@@ -742,14 +773,17 @@ class DistributedCogdoInterior(DistributedObject.DistributedObject):
 
     def enterResting(self, ts = 0):
         self._ensureFloorLoaded()
+        base.transitions.noTransitions()
         self._showExitElevator()
+        self.setElevatorLights(self.elevatorModelOut)
         self._setAvPosFDC = FrameDelayedCall('setAvPos', self._setAvPosToExit)
         if self._wantBarrelRoom:
             self.barrelRoom.showBattleAreaLight(True)
-        base.contentPackMusicManager.playMusic(self.waitMusic, looping=1, volume=0.8)
+        base.contentPackMusicManager.playMusic(self.waitMusic, looping=1, volume=0.8, interrupt=True)
         self.__closeInElevator()
         self._haveEntranceElevator.set(False)
         self._stashEntranceElevator.set(False)
+        self._entranceElevCallbacks = []
 
     def _setAvPosToExit(self):
         base.localAvatar.setPos(self.elevOut, 0, -10, 0)

@@ -42,6 +42,7 @@ class DistributedElevatorFloorAI(DistributedElevatorFSMAI.DistributedElevatorFSM
         self.latchRoom = None
         self.setLatch(markerId)
         self.zoneId = bldg.zoneId
+        self._initCountdownPause(avIds)
         return
 
     def generate(self):
@@ -153,7 +154,12 @@ class DistributedElevatorFloorAI(DistributedElevatorFSMAI.DistributedElevatorFSM
     def enterWaitCountdown(self):
         self.lastState = self.state
         DistributedElevatorFSMAI.DistributedElevatorFSMAI.enterWaitCountdown(self)
-        taskMgr.doMethodLater(self.countdownTime, self.timeToGoTask, self.uniqueName('countdown-timer'))
+        if self._countConnectedAvIds() == 0:
+            self._countdownPaused = True
+            self._pausedTimeLeft = self.countdownTime
+        else:
+            self._clearCountdownPause()
+            taskMgr.doMethodLater(self.countdownTime, self.timeToGoTask, self.uniqueName('countdown-timer'))
         if self.lastState == 'WaitCountdown':
             pass
 

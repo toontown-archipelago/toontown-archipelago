@@ -449,6 +449,7 @@ class ToontownClientRepository(OTPClientRepository.OTPClientRepository):
             NametagGlobals.setToon(base.cam)
             del base.localAvatar
             del __builtins__['localAvatar']
+        self.localAvatarDoId = None
         if hasattr(base, 'resetMarginManager'):
             base.resetMarginManager()
         loader.abortBulkLoad()
