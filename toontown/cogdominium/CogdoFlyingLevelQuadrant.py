@@ -132,7 +132,7 @@ class CogdoFlyingLevelQuadrant:
             gatherables = gatherableModel.findAllMatches('**/%s' % Globals.Level.PropellerName)
             for gatherable in gatherables:
                 pickup = self._level.gatherableFactory.createPropeller()
-                pickup.reparentTo(gatherable.getParent())
+                pickup.reparentTo(parent)
                 pickup.setPos(parent, gatherable.getPos(parent))
                 self.gatherables.append(pickup)
                 gatherable.removeNode()

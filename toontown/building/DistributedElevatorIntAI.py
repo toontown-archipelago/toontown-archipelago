@@ -16,13 +16,38 @@ class DistributedElevatorIntAI(DistributedElevatorAI.DistributedElevatorAI):
         DistributedElevatorAI.DistributedElevatorAI.__init__(self, air, bldg)
         self.countdownTime = simbase.config.GetFloat('int-elevator-timeout', INTERIOR_ELEVATOR_COUNTDOWN_TIME)
         self.avIds = copy.copy(avIds)
+        self.countdownPaused = False
+        self.pausedTimeLeft = None
         for avId in avIds:
             self.acceptOnce(self.air.getAvatarExitEvent(avId), self.__handleAllAvsUnexpectedExit, extraArgs=[avId])
             self.accept('avatarDisconnected-%d' % avId, self.__handleToonDisconnected)
+            self.accept('avatarReconnected-%d' % avId, self.__handleToonReconnected)
 
     def __handleToonDisconnected(self, avId):
-        if self.fsm and self.fsm.getCurrentState().getName() in ('waitEmpty', 'waitCountdown'):
+        if not self.fsm:
+            return
+        stateName = self.fsm.getCurrentState().getName()
+        if stateName in ('waitEmpty', 'waitCountdown'):
             self.__closeIfNecessary()
+        if self.fsm and self.fsm.getCurrentState().getName() == 'waitCountdown':
+            if self._countConnectedAvIds() == 0 and not self.countdownPaused:
+                tasks = taskMgr.getTasksNamed(self.uniqueName('countdown-timer'))
+                if tasks:
+                    timeLeft = max(1.0, tasks[0].wakeTime - globalClock.getFrameTime())
+                else:
+                    timeLeft = self.countdownTime + BattleBase.SERVER_BUFFER_TIME
+                taskMgr.remove(self.uniqueName('countdown-timer'))
+                self.countdownPaused = True
+                self.pausedTimeLeft = timeLeft
+
+    def __handleToonReconnected(self, avId):
+        if self.fsm and self.fsm.getCurrentState().getName() == 'waitCountdown' and self.countdownPaused:
+            timeLeft = self.pausedTimeLeft if self.pausedTimeLeft is not None else (self.countdownTime + BattleBase.SERVER_BUFFER_TIME)
+            self.countdownPaused = False
+            self.pausedTimeLeft = None
+            elapsed = max(0.0, self.countdownTime - timeLeft)
+            self.sendUpdate('setState', ['waitCountdown', globalClockDelta.localToNetworkTime(globalClock.getRealTime() - elapsed)])
+            taskMgr.doMethodLater(timeLeft, self.timeToGoTask, self.uniqueName('countdown-timer'))
 
     def checkBoard(self, av):
         result = 0
@@ -106,7 +131,18 @@ class DistributedElevatorIntAI(DistributedElevatorAI.DistributedElevatorAI):
 
     def enterWaitCountdown(self):
         DistributedElevatorAI.DistributedElevatorAI.enterWaitCountdown(self)
-        taskMgr.doMethodLater(self.countdownTime + BattleBase.SERVER_BUFFER_TIME, self.timeToGoTask, self.uniqueName('countdown-timer'))
+        if self._countConnectedAvIds() == 0:
+            self.countdownPaused = True
+            self.pausedTimeLeft = self.countdownTime + BattleBase.SERVER_BUFFER_TIME
+        else:
+            self.countdownPaused = False
+            self.pausedTimeLeft = None
+            taskMgr.doMethodLater(self.countdownTime + BattleBase.SERVER_BUFFER_TIME, self.timeToGoTask, self.uniqueName('countdown-timer'))
+
+    def exitWaitCountdown(self):
+        self.countdownPaused = False
+        self.pausedTimeLeft = None
+        DistributedElevatorAI.DistributedElevatorAI.exitWaitCountdown(self)
 
     def timeToGoTask(self, task):
         self.allAboard()

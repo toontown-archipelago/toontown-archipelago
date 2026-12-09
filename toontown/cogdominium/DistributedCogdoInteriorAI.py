@@ -269,6 +269,9 @@ class DistributedCogdoInteriorAI(DistributedObjectAI.DistributedObjectAI):
     def getSOSNpcId(self):
         return self.SOSCard
 
+    def getFOType(self):
+        return ord(self.bldg.track)
+
     def awardFieldOfficeCheck(self, checkKey, toonIds=None):
         hoodId = ZoneUtil.getCanonicalHoodId(self.extZoneId)
         locName = FO_CHECK_LOCATIONS.get((hoodId, self.bldg.track), {}).get(checkKey)
@@ -280,7 +283,10 @@ class DistributedCogdoInteriorAI(DistributedObjectAI.DistributedObjectAI):
                 continue
             toon = self.air.doId2do.get(toonId)
             if toon:
-                toon.addCheckedLocation(locId)
+                if getattr(toon, 'isDisconnected', 0):
+                    toon.queueReconnectChecks([locId])
+                else:
+                    toon.addCheckedLocation(locId)
 
     def __handleUnexpectedExit(self, toonId):
         self.notify.warning('toon: %d exited unexpectedly' % toonId)
@@ -470,7 +476,6 @@ class DistributedCogdoInteriorAI(DistributedObjectAI.DistributedObjectAI):
             return
 
         if self.fsm.getCurrentState().getName() != 'WaitForAllToonsInside':
-            self.air.writeServerEvent('suspicious', avId, 'CogdoInteriorAI.setAvatarJoined: not in wait state')
             return
 
         avatar = self.air.doId2do.get(avId)
@@ -882,7 +887,8 @@ class DistributedCogdoInteriorAI(DistributedObjectAI.DistributedObjectAI):
             totalMaxHp += suit.maxHP
 
         for suit in deadSuits:
-            self.activeSuits.remove(suit)
+            if suit in self.activeSuits:
+                self.activeSuits.remove(suit)
 
         if len(self.reserveSuits) > 0 and len(self.activeSuits) < 4:
             self.joinedReserves = []

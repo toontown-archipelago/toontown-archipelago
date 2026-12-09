@@ -11,6 +11,7 @@ from toontown.minigame.MinigameRulesPanel import MinigameRulesPanel
 from toontown.cogdominium.CogdoGameRulesPanel import CogdoGameRulesPanel
 from toontown.minigame import MinigameGlobals
 from toontown.toonbase import TTLocalizer as TTL
+from toontown.toonbase import ToontownGlobals
 SCHELLGAMES_DEV = __debug__ and base.config.GetBool('schellgames-dev', False)
 
 class DistCogdoGame(DistCogdoGameBase, DistributedObject):
@@ -23,7 +24,7 @@ class DistCogdoGame(DistCogdoGameBase, DistributedObject):
         self._waitingStartLabel.hide()
         self.loadFSM = ClassicFSM.ClassicFSM('DistCogdoGame.loaded', [State.State('NotLoaded', self.enterNotLoaded, self.exitNotLoaded, ['Loaded']), State.State('Loaded', self.enterLoaded, self.exitLoaded, ['NotLoaded'])], 'NotLoaded', 'NotLoaded')
         self.loadFSM.enterInitialState()
-        self.fsm = ClassicFSM.ClassicFSM('DistCogdoGame', [State.State('Visible', self.enterVisible, self.exitVisible, ['Intro']),
+        self.fsm = ClassicFSM.ClassicFSM('DistCogdoGame', [State.State('Visible', self.enterVisible, self.exitVisible, ['Intro', 'Game', 'Finish']),
          State.State('Intro', self.enterIntro, self.exitIntro, ['WaitServerStart']),
          State.State('WaitServerStart', self.enterWaitServerStart, self.exitWaitServerStart, ['Game']),
          State.State('Game', self.enterGame, self.exitGame, ['Finish']),
@@ -32,6 +33,7 @@ class DistCogdoGame(DistCogdoGameBase, DistributedObject):
         self.fsm.enterInitialState()
         self.difficultyOverride = None
         self.exteriorZoneOverride = None
+        self._pendingResumeState = None
         self._gotInterior = StateVar(False)
         self._toonsInEntranceElev = StateVar(False)
         self._wantStashElevator = StateVar(False)
@@ -55,6 +57,10 @@ class DistCogdoGame(DistCogdoGameBase, DistributedObject):
             self.difficultyOverride = difficultyOverride / float(CogdoGameConsts.DifficultyOverrideMult)
         if exteriorZoneOverride != CogdoGameConsts.NoExteriorZoneOverride:
             self.exteriorZoneOverride = exteriorZoneOverride
+
+    def setGameState(self, state, timestamp):
+        if not self.isGenerated() and state != 'Off':
+            self._pendingResumeState = (state, timestamp)
 
     def getInterior(self):
         return self.cr.getDo(self._interiorId)
@@ -88,8 +94,8 @@ class DistCogdoGame(DistCogdoGameBase, DistributedObject):
 
     def announceGenerate(self):
         DistributedObject.announceGenerate(self)
-        self._requestInterior()
         self.loadFSM.request('Loaded')
+        self._requestInterior()
         self.notify.info('difficulty: %s, safezoneId: %s' % (self.getDifficulty(), self.getSafezoneId()))
 
     def _requestInterior(self):
@@ -98,6 +104,43 @@ class DistCogdoGame(DistCogdoGameBase, DistributedObject):
     def _handleGotInterior(self, objs):
         self._gotInterior.set(True)
         self.getEntranceElevator(self.placeEntranceElev)
+        if self._pendingResumeState is not None:
+            self._resumeGameState(*self._pendingResumeState)
+
+    def _prepareResumeIntoGame(self):
+        pass
+
+    def _postResumeIntoGame(self):
+        pass
+
+    def _resumeGameState(self, state, timestamp):
+        self._pendingResumeState = None
+        base.transitions.noTransitions()
+        if base.localAvatar.getParent() != render:
+            base.localAvatar.b_setParent(ToontownGlobals.SPRender)
+        base.localAvatar.unstash()
+        base.localAvatar.show()
+        if state == 'Visible':
+            self.fsm.request('Visible')
+        elif state == 'Intro':
+            self.fsm.request('Visible')
+            self.fsm.request('Intro')
+        elif state == 'Game':
+            self._startTime = globalClockDelta.networkToLocalTime(timestamp)
+            self.fsm.request('Visible')
+            place = base.cr.playGame.getPlace()
+            if place:
+                place.fsm.request('Game')
+            self._prepareResumeIntoGame()
+            self.fsm.request('Game')
+            self._postResumeIntoGame()
+        elif state == 'Finish':
+            self._finishTime = globalClockDelta.networkToLocalTime(timestamp)
+            self.fsm.request('Visible')
+            place = base.cr.playGame.getPlace()
+            if place:
+                place.fsm.request('Game')
+            self.fsm.request('Finish')
 
     def stashEntranceElevator(self):
         self._wantStashElevator.set(True)

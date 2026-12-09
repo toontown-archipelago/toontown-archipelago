@@ -5,6 +5,7 @@ import uuid
 from typing import List, Tuple, Union, Any
 
 from otp.ai.AIBaseGlobal import *
+from otp.distributed.OtpDoGlobals import OTP_DO_ID_TOONTOWN_GAME_SERVICES_MANAGER
 from otp.otpbase import OTPGlobals
 from . import ToonDNA
 from toontown.suit import SuitDNA
@@ -280,6 +281,16 @@ class DistributedToonAI(DistributedPlayerAI.DistributedPlayerAI, DistributedSmoo
             if self.WantOldGMNameBan:
                 self._checkOldGMName()
             messenger.send('avatarEntered', [self])
+            gsmDclass = self.air.dclassesByName.get('TTGameServicesManager')
+            if gsmDclass is not None:
+                dg = gsmDclass.aiFormatUpdate(
+                    'setAvatarDistrict',
+                    OTP_DO_ID_TOONTOWN_GAME_SERVICES_MANAGER,
+                    OTP_DO_ID_TOONTOWN_GAME_SERVICES_MANAGER,
+                    self.air.ourChannel,
+                    [self.doId, self.air.districtId],
+                )
+                self.air.send(dg)
 
             # Set a default for slot data to override astron's empty byte tuple thing?
             # If we don't do this, self.slotData will be: (b'',)

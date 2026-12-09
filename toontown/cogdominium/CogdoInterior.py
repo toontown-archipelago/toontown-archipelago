@@ -15,7 +15,7 @@ class CogdoInterior(Place.Place):
 
     def __init__(self, loader, parentFSM, doneEvent):
         Place.Place.__init__(self, loader, doneEvent)
-        self.fsm = ClassicFSM.ClassicFSM('CogdoInterior', [State.State('entrance', self.enterEntrance, self.exitEntrance, ['Game', 'walk']),
+        self.fsm = ClassicFSM.ClassicFSM('CogdoInterior', [State.State('entrance', self.enterEntrance, self.exitEntrance, ['Game', 'walk', 'battle', 'stopped']),
          State.State('Elevator', self.enterElevator, self.exitElevator, ['Game',
           'battle',
           'walk',

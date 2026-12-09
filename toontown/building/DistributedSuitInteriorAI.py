@@ -239,6 +239,10 @@ class DistributedSuitInteriorAI(DistributedObjectAI.DistributedObjectAI):
             self.air.writeServerEvent('suspicious', avId, 'DistributedSuitInteriorAI.setAvatarJoined from toon not in %s.' % self.toons)
             self.notify.warning('setAvatarJoined() - av: %d not in list' % avId)
             return
+        if self.fsm.getCurrentState().getName() != 'WaitForAllToonsInside':
+            return
+        if avId not in self.responses or self.responses[avId] > 0:
+            return
         avatar = self.air.doId2do.get(avId)
         if avatar != None:
             self.savedByMap[avId] = (avatar.getName(), avatar.dna.makeNetString(), avatar.isGM())
@@ -375,7 +379,8 @@ class DistributedSuitInteriorAI(DistributedObjectAI.DistributedObjectAI):
             totalMaxHp += suit.maxHP
 
         for suit in deadSuits:
-            self.activeSuits.remove(suit)
+            if suit in self.activeSuits:
+                self.activeSuits.remove(suit)
 
         if len(self.reserveSuits) > 0 and len(self.activeSuits) < 4:
             self.joinedReserves = []

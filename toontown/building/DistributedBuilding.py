@@ -112,6 +112,8 @@ class DistributedBuilding(DistributedObject.DistributedObject):
         zoneIdBlock = zoneId + block
         if dnaStore.isSuitBlock(zoneIdBlock):
             dnaStore.removeSuitBlock(zoneIdBlock)
+        if hasattr(self.cr.playGame, 'cogdoBlocks'):
+            self.cr.playGame.cogdoBlocks.pop(zoneIdBlock, None)
 
     def setSuitData(self, suitTrack, difficulty, numFloors):
         self.track = suitTrack
@@ -327,6 +329,8 @@ class DistributedBuilding(DistributedObject.DistributedObject):
         zoneId = dnaStore.getZoneFromBlockNumber(self.block)
         zoneId = ZoneUtil.getTrueZoneId(zoneId, self.interiorZoneId)
         zoneIdBlock = zoneId + self.block
+        if not cogdo and hasattr(self.cr.playGame, 'cogdoBlocks'):
+            self.cr.playGame.cogdoBlocks.pop(zoneIdBlock, None)
         dnaStore.storeSuitBlockNumFloors(zoneIdBlock, self.numFloors)
         self.elevatorModel.reparentTo(self.elevatorNodePath)
         if self.mode == 'suit':
@@ -453,11 +457,14 @@ class DistributedBuilding(DistributedObject.DistributedObject):
         suitNP = dnaStore.findNode('suit_landmark_' + chr(self.track) + str(level))
         zoneId = dnaStore.getZoneFromBlockNumber(self.block)
         zoneId = ZoneUtil.getTrueZoneId(zoneId, self.interiorZoneId)
+        zoneIdBlock = zoneId + self.block
         newParentNP = base.cr.playGame.hood.loader.zoneDict[zoneId]
         suitBuildingNP = suitNP.copyTo(newParentNP)
         zoneIdBlock = zoneId + self.block
         if not dnaStore.isSuitBlock(zoneIdBlock):
             dnaStore.storeSuitBlock(zoneIdBlock, chr(self.track))
+        if hasattr(self.cr.playGame, 'cogdoBlocks'):
+            self.cr.playGame.cogdoBlocks.pop(zoneIdBlock, None)
         buildingTitle = dnaStore.getTitleFromBlockNumber(self.block)
         if not buildingTitle:
             buildingTitle = TTLocalizer.CogsInc
@@ -557,6 +564,10 @@ class DistributedBuilding(DistributedObject.DistributedObject):
         suitNP = dnaStore.findNode(FO_DICT[chr(self.track)])
         zoneId = dnaStore.getZoneFromBlockNumber(self.block)
         zoneId = ZoneUtil.getTrueZoneId(zoneId, self.interiorZoneId)
+        zoneIdBlock = zoneId + self.block
+        if not hasattr(self.cr.playGame, 'cogdoBlocks'):
+            self.cr.playGame.cogdoBlocks = {}
+        self.cr.playGame.cogdoBlocks[zoneIdBlock] = (chr(self.track), self.numFloors)
         newParentNP = base.cr.playGame.hood.loader.zoneDict[zoneId]
         suitBuildingNP = suitNP.copyTo(newParentNP)
         buildingTitle = dnaStore.getTitleFromBlockNumber(self.block)
@@ -661,6 +672,7 @@ class DistributedBuilding(DistributedObject.DistributedObject):
 
     def animToToonFromCogdo(self, timeStamp):
         self.stopTransition()
+        self.refreshDNAStore(self.block)
         if self.mode != 'cogdo':
             self.setToCogdo()
         self.loadAnimToToonSfx()
