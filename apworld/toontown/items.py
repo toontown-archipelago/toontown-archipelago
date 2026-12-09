@@ -211,7 +211,7 @@ ITEM_DEFINITIONS: List[ToontownItemDefinition] = [
     # endregion
     # region Jellybean Bank Capacity
     ToontownItemDefinition(ToontownItemName.BANK_CAP_1500, ItemClassification.useful, quantity=4),
-    ToontownItemDefinition(ToontownItemName.BANK_CAP_3000, ItemClassification.useful, quantity=1),
+    ToontownItemDefinition(ToontownItemName.BANK_CAP_3000, ItemClassification.useful, quantity=2),
     # endregion
     # region Task Capacity
     # range depends on the starting capacity
