@@ -716,9 +716,8 @@ class ToontownWorld(World):
         trap_weights = {
             ToontownItemName.UBER_TRAP.value: self.options.uber_trap_weight,
             ToontownItemName.DRIP_TRAP.value: self.options.drip_trap_weight,
-            ToontownItemName.BEAN_TAX_TRAP_750.value: (self.options.bean_tax_weight/3),
-            ToontownItemName.BEAN_TAX_TRAP_1000.value: (self.options.bean_tax_weight/3),
-            ToontownItemName.BEAN_TAX_TRAP_1250.value: (self.options.bean_tax_weight/3),
+            ToontownItemName.BEAN_TAX_TRAP_35.value: (self.options.bean_tax_weight/2),
+            ToontownItemName.BEAN_TAX_TRAP_25.value: (self.options.bean_tax_weight/2),
             ToontownItemName.GAG_SHUFFLE_TRAP.value: self.options.gag_shuffle_weight,
             ToontownItemName.DAMAGE_15.value: (self.options.damage_trap_weight/2),
             ToontownItemName.DAMAGE_25.value: (self.options.damage_trap_weight/2),

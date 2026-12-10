@@ -165,9 +165,8 @@ class ToontownItemName(enum.Enum):
 
     ### Traps ###
     UBER_TRAP = "Uber Trap"
-    BEAN_TAX_TRAP_750 = "750 Bean Tax"
-    BEAN_TAX_TRAP_1000 = "1000 Bean Tax"
-    BEAN_TAX_TRAP_1250 = "1250 Bean Tax"
+    BEAN_TAX_TRAP_35 = "35% Bean Tax"
+    BEAN_TAX_TRAP_25 = "25% Bean Tax"
     DRIP_TRAP = "Drip Trap"
     GAG_SHUFFLE_TRAP = "Gag Shuffle Trap"
     DAMAGE_15 = "15% Damage Trap"
@@ -332,14 +331,13 @@ ITEM_DEFINITIONS: List[ToontownItemDefinition] = [
     ToontownItemDefinition(ToontownItemName.HEAL_10,              ItemClassification.filler),
     ToontownItemDefinition(ToontownItemName.HEAL_20,              ItemClassification.filler),
     ToontownItemDefinition(ToontownItemName.FISH,                 ItemClassification.filler),
-    ToontownItemDefinition(ToontownItemName.INTEREST_8,           ItemClassification.filler),
     ToontownItemDefinition(ToontownItemName.INTEREST_4,           ItemClassification.filler),
+    ToontownItemDefinition(ToontownItemName.INTEREST_8,           ItemClassification.filler),
     # endregion
     # region Traps
     ToontownItemDefinition(ToontownItemName.UBER_TRAP,             ItemClassification.trap),
-    ToontownItemDefinition(ToontownItemName.BEAN_TAX_TRAP_750,     ItemClassification.trap),
-    ToontownItemDefinition(ToontownItemName.BEAN_TAX_TRAP_1000,    ItemClassification.trap),
-    ToontownItemDefinition(ToontownItemName.BEAN_TAX_TRAP_1250,    ItemClassification.trap),
+    ToontownItemDefinition(ToontownItemName.BEAN_TAX_TRAP_25,      ItemClassification.trap),
+    ToontownItemDefinition(ToontownItemName.BEAN_TAX_TRAP_35,      ItemClassification.trap),
     ToontownItemDefinition(ToontownItemName.DRIP_TRAP,             ItemClassification.trap),
     ToontownItemDefinition(ToontownItemName.GAG_SHUFFLE_TRAP,      ItemClassification.trap),
     ToontownItemDefinition(ToontownItemName.DAMAGE_15,             ItemClassification.trap),
@@ -520,9 +518,8 @@ def get_item_groups():
     TRAPS = (
         ToontownItemName.DRIP_TRAP,
         ToontownItemName.UBER_TRAP,
-        ToontownItemName.BEAN_TAX_TRAP_1000,
-        ToontownItemName.BEAN_TAX_TRAP_1250,
-        ToontownItemName.BEAN_TAX_TRAP_750,
+        ToontownItemName.BEAN_TAX_TRAP_35,
+        ToontownItemName.BEAN_TAX_TRAP_25,
         ToontownItemName.GAG_SHUFFLE_TRAP,
         ToontownItemName.DAMAGE_15,
         ToontownItemName.DAMAGE_25,
