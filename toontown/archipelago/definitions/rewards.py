@@ -695,6 +695,19 @@ class InterestAward(APReward):
         av.addBankInterest(self.percent)
 
 
+class YapAward(APReward):
+
+    def formatted_header(self) -> str:
+        return global_text_properties.get_raw_formatted_string([
+            MinimalJsonMessagePart("Bro are you really\n"),
+            MinimalJsonMessagePart("yapping", color='cyan'),
+            MinimalJsonMessagePart(" right now?"),
+        ])
+
+    def apply(self, av: "DistributedToonAI"):
+        av.sayRandomYaps()
+
+
 class JumpReward(APReward):
 
     def formatted_header(self) -> str:
@@ -1234,6 +1247,7 @@ ITEM_NAME_TO_AP_REWARD: [str, APReward] = {
     ToontownItemName.HEAL_20.value: HealAward(20),
     ToontownItemName.INTEREST_8.value: InterestAward(8),
     ToontownItemName.INTEREST_4.value: InterestAward(4),
+    ToontownItemName.RANDOM_YAP.value: YapAward(),
     ToontownItemName.UBER_TRAP.value: UberTrapAward(),
     ToontownItemName.BEAN_TAX_TRAP_35.value: BeanTaxTrapAward(35),
     ToontownItemName.BEAN_TAX_TRAP_25.value: BeanTaxTrapAward(25),

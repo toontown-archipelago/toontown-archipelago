@@ -1906,6 +1906,9 @@ class DistributedToonAI(DistributedPlayerAI.DistributedPlayerAI, DistributedSmoo
     def playSound(self, sound):
         self.sendUpdate('playSound', [sound])
 
+    def sayRandomYaps(self):
+        self.sendUpdate('sayRandomYaps', [])
+
     def enableAPJump(self):
         self.sendUpdate('enableAPJump', [])
 

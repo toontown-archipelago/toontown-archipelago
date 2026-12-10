@@ -129,6 +129,9 @@ class ToontownItemName(enum.Enum):
     INTEREST_8 = "8% Bank Interest"
     INTEREST_4 = "4% Bank Interest"
 
+    ### Funny Junk Items ###
+    RANDOM_YAP = "Randomized Yapping"
+
     ### Gag XP Bundles ###
     XP_10 = "10% Gag XP Bundle"
     XP_15 = "15% Gag XP Bundle"
@@ -333,6 +336,7 @@ ITEM_DEFINITIONS: List[ToontownItemDefinition] = [
     ToontownItemDefinition(ToontownItemName.FISH,                 ItemClassification.filler),
     ToontownItemDefinition(ToontownItemName.INTEREST_4,           ItemClassification.filler),
     ToontownItemDefinition(ToontownItemName.INTEREST_8,           ItemClassification.filler),
+    ToontownItemDefinition(ToontownItemName.RANDOM_YAP,           ItemClassification.filler),
     # endregion
     # region Traps
     ToontownItemDefinition(ToontownItemName.UBER_TRAP,             ItemClassification.trap),

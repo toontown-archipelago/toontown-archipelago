@@ -1081,6 +1081,7 @@ dclass DistributedToon : DistributedPlayer {
   setCheesyEffect(int16 = 0, uint32 = 0, uint32 = 0) required broadcast ownrecv db;
   setGhostMode(uint8) broadcast ownrecv ram;
   playSound(char [0-1024]) ownrecv;
+  sayRandomYaps() ownrecv;
   enableAPJump() ownrecv;
   disableJump() ownrecv;
   checkWinCondition() ownrecv;

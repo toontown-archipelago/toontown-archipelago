@@ -1023,6 +1023,17 @@ class SummonWeightOption(Range):
     default = 60
 
 
+class RandomYapWeightOption(Range):
+    """
+    Weight of random yap items in the junk pool.
+    """
+
+    display_name = "Random Yap Junk Weight"
+    range_start = 0
+    range_end = 100
+    default = 50
+
+
 class InterestWeightOption(Range):
     """
     Weight of bank interest items in the junk pool.
@@ -1170,6 +1181,7 @@ class ToontownOptions(PerGameCommonOptions):
     summon_weight: SummonWeightOption
     heal_weight: HealWeightOption
     bank_interest_weight: InterestWeightOption
+    random_yap_weight: RandomYapWeightOption
     fish_weight: FishWeightOption
     death_link: DeathLinkOption
     ring_link: RingLinkOption

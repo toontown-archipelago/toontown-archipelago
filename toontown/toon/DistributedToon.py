@@ -61,6 +61,7 @@ from toontown.distributed import DelayDelete
 from otp.otpbase import OTPLocalizer
 from toontown.toontowngui import TeleportGUI
 from direct.showbase.InputStateGlobal import inputState
+from otp.otpbase.OTPLocalizer import CustomSCStrings
 import json
 import random
 import copy
@@ -235,6 +236,7 @@ class DistributedToon(DistributedPlayer.DistributedPlayer, Toon.Toon, Distribute
         self.rewardTier = 0
         self.alreadyNotified = False
         self.seed = random.randint(1, 2**32)  # Seed to use for various rng elements
+        self.wantedYaps = 0
         self.fishCollection = FishCollection.FishCollection()
         # empty collection
         self.setFishCollection([], [], [])
@@ -1245,6 +1247,23 @@ class DistributedToon(DistributedPlayer.DistributedPlayer, Toon.Toon, Distribute
         if base.apSounds:
             soundEffect = base.loader.loadSfx(sound)
             base.playSfx(soundEffect)
+
+    def sayRandomYaps(self):
+        if base.localAvatar == self:
+            taskMgr.remove(self.uniqueName('randomYap'))
+            yapAmount = random.randint(1,3)
+            self.wantedYaps += yapAmount
+            self.sayYap()
+
+    def sayYap(self, task=None):
+        randYapTime = random.randint(1,3)
+        if base.localAvatar == self:
+            yapKey = random.choice(list(CustomSCStrings.keys()))
+            base.talkAssistant.sendOpenTalk(CustomSCStrings[yapKey])
+            self.wantedYaps -= 1
+            if self.wantedYaps > 0:
+                randYapTime = random.randint(3, 5)
+                taskMgr.doMethodLater(randYapTime, self.sayYap, self.uniqueName('randomYap'))
 
     def enableAPJump(self):
         if base.localAvatar == self:
