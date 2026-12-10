@@ -679,6 +679,35 @@ class JellybeanReward(APReward):
         av.addMoney(self.amount)
 
 
+class InterestAward(APReward):
+
+    def __init__(self, percent: int):
+        self.percent: int = percent
+
+    def formatted_header(self) -> str:
+        return global_text_properties.get_raw_formatted_string([
+            MinimalJsonMessagePart("You accrued "),
+            MinimalJsonMessagePart(f"{self.percent}% interest", color='cyan'),
+            MinimalJsonMessagePart("\nin your bank!"),
+        ])
+
+    def apply(self, av: "DistributedToonAI"):
+        av.addBankInterest(self.percent)
+
+
+class YapAward(APReward):
+
+    def formatted_header(self) -> str:
+        return global_text_properties.get_raw_formatted_string([
+            MinimalJsonMessagePart("Bro are you really\n"),
+            MinimalJsonMessagePart("yapping", color='cyan'),
+            MinimalJsonMessagePart(" right now?"),
+        ])
+
+    def apply(self, av: "DistributedToonAI"):
+        av.sayRandomYaps()
+
+
 class JumpReward(APReward):
 
     def formatted_header(self) -> str:
@@ -766,43 +795,44 @@ class UberTrapAward(APReward):
 
 
 class BeanTaxTrapAward(APReward):
-    def __init__(self, tax: int):
-        self.tax: int = tax
+    def __init__(self, tax_percent: int):
+        self.tax_percent: int = tax_percent
 
     def formatted_header(self) -> str:
+        tax_to_pay = math.ceil(base.localAvatar.getMaxMoney() * (self.tax_percent / 100))
         if base.localAvatar.getHasPaidTaxes():
             return global_text_properties.get_raw_formatted_string([
                 MinimalJsonMessagePart("BEAN TAX PAID\n", color='salmon'),
                 MinimalJsonMessagePart("You paid the tax for "),
-                MinimalJsonMessagePart(f"{self.tax} beans.", color='cyan'),
+                MinimalJsonMessagePart(f"{tax_to_pay} beans.", color='cyan'),
             ])
-
         else:
             return global_text_properties.get_raw_formatted_string([
                 MinimalJsonMessagePart("BEAN TAX FAILED\n", color='salmon'),
                 MinimalJsonMessagePart("You tried evading the tax for "),
-                MinimalJsonMessagePart(f"{self.tax} beans.", color='cyan'),
+                MinimalJsonMessagePart(f"{tax_to_pay} beans.", color='cyan'),
             ])
 
-    def getPassed(self, avMoney):
-        if avMoney >= self.tax:
+    def getPassed(self, avMoney, tax_to_pay):
+        if avMoney >= tax_to_pay:
             return True
         else:
             return False
 
     def apply(self, av: "DistributedToonAI"):
         avMoney = av.getMoney()
+        tax_to_pay = math.ceil(av.getMaxMoney() * (self.tax_percent / 100))
 
-        if self.getPassed(avMoney):
+        if self.getPassed(avMoney, tax_to_pay):
             av.b_setHasPaidTaxes(True)
-            av.takeMoney(self.tax)
+            av.takeMoney(tax_to_pay)
             av.playSound('phase_4/audio/sfx/tax_paid.ogg')
             av.d_broadcastHpString("TAXES PAID!", (.35, .7, .35))
             av.d_playEmote(EmoteFuncDict['Happy'], 1)
         else:
             av.b_setHasPaidTaxes(False)
             if av.getMoney() >= 100:
-                av.takeMoney(self.tax)
+                av.takeMoney(avMoney)
                 av.addMoney(100)
             damage = av.getHp() - 1
             if av.getHp() > 0:
@@ -1215,10 +1245,12 @@ ITEM_NAME_TO_AP_REWARD: [str, APReward] = {
     ToontownItemName.SUMMON_REWARD.value: BossRewardAward(BossRewardAward.SUMMON, 0),
     ToontownItemName.HEAL_10.value: HealAward(10),
     ToontownItemName.HEAL_20.value: HealAward(20),
+    ToontownItemName.INTEREST_8.value: InterestAward(8),
+    ToontownItemName.INTEREST_4.value: InterestAward(4),
+    ToontownItemName.RANDOM_YAP.value: YapAward(),
     ToontownItemName.UBER_TRAP.value: UberTrapAward(),
-    ToontownItemName.BEAN_TAX_TRAP_750.value: BeanTaxTrapAward(750),
-    ToontownItemName.BEAN_TAX_TRAP_1000.value: BeanTaxTrapAward(1000),
-    ToontownItemName.BEAN_TAX_TRAP_1250.value: BeanTaxTrapAward(1250),
+    ToontownItemName.BEAN_TAX_TRAP_35.value: BeanTaxTrapAward(35),
+    ToontownItemName.BEAN_TAX_TRAP_25.value: BeanTaxTrapAward(25),
     ToontownItemName.DRIP_TRAP.value: DripTrapAward(),
     ToontownItemName.GAG_SHUFFLE_TRAP.value: GagShuffleAward(),
     ToontownItemName.DAMAGE_15.value: DamageTrapAward(15),

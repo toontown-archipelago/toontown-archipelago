@@ -388,6 +388,8 @@ Toontown:
   # At least 1 junk must have a value greater than 0.
   bean_weight: 100
   exp_weight: 100
+  bank_interest_weight: 100
+  random_yap_weight: 50
   sos_weight: 50
   unite_weight: 65
   fire_weight: 50

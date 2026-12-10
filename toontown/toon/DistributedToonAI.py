@@ -1906,6 +1906,9 @@ class DistributedToonAI(DistributedPlayerAI.DistributedPlayerAI, DistributedSmoo
     def playSound(self, sound):
         self.sendUpdate('playSound', [sound])
 
+    def sayRandomYaps(self):
+        self.sendUpdate('sayRandomYaps', [])
+
     def enableAPJump(self):
         self.sendUpdate('enableAPJump', [])
 
@@ -2542,6 +2545,12 @@ class DistributedToonAI(DistributedPlayerAI.DistributedPlayerAI, DistributedSmoo
         self.b_setBankMoney(self.getBankMoney() - moneyPulled)
         # Setting isLocalChange to false here prevents the refill from giving a positive ringlink
         self.addMoney(moneyPulled, isLocalChange=False)
+
+    def addBankInterest(self, percent):
+        currentBank = self.getBankMoney()
+        interestEarned = math.ceil(currentBank * (percent / 100))
+        newBank = min((currentBank + interestEarned), self.getMaxBankMoney())
+        self.b_setBankMoney(newBank)
 
     def b_setMoney(self, money):
         if bboard.get('autoRich-%s' % self.doId, False):
@@ -4865,7 +4874,7 @@ class DistributedToonAI(DistributedPlayerAI.DistributedPlayerAI, DistributedSmoo
         self.b_setMaxMoney(1000)
         self.b_setMoney(100)
         self.b_setBankMoney(0)
-        self.b_setMaxBankMoney(1000)
+        self.b_setMaxBankMoney(2500)
 
         # Activities
         self.b_setTickets(0)

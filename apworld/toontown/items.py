@@ -125,6 +125,13 @@ class ToontownItemName(enum.Enum):
     MONEY_700 = "700 Jellybeans"
     MONEY_1000 = "1000 Jellybeans"
 
+    ### Bank Interest Items ###
+    INTEREST_8 = "8% Bank Interest"
+    INTEREST_4 = "4% Bank Interest"
+
+    ### Funny Junk Items ###
+    RANDOM_YAP = "Randomized Yapping"
+
     ### Gag XP Bundles ###
     XP_10 = "10% Gag XP Bundle"
     XP_15 = "15% Gag XP Bundle"
@@ -161,9 +168,8 @@ class ToontownItemName(enum.Enum):
 
     ### Traps ###
     UBER_TRAP = "Uber Trap"
-    BEAN_TAX_TRAP_750 = "750 Bean Tax"
-    BEAN_TAX_TRAP_1000 = "1000 Bean Tax"
-    BEAN_TAX_TRAP_1250 = "1250 Bean Tax"
+    BEAN_TAX_TRAP_35 = "35% Bean Tax"
+    BEAN_TAX_TRAP_25 = "25% Bean Tax"
     DRIP_TRAP = "Drip Trap"
     GAG_SHUFFLE_TRAP = "Gag Shuffle Trap"
     DAMAGE_15 = "15% Damage Trap"
@@ -211,7 +217,7 @@ ITEM_DEFINITIONS: List[ToontownItemDefinition] = [
     # endregion
     # region Jellybean Bank Capacity
     ToontownItemDefinition(ToontownItemName.BANK_CAP_1500, ItemClassification.useful, quantity=4),
-    ToontownItemDefinition(ToontownItemName.BANK_CAP_3000, ItemClassification.useful, quantity=1),
+    ToontownItemDefinition(ToontownItemName.BANK_CAP_3000, ItemClassification.useful, quantity=2),
     # endregion
     # region Task Capacity
     # range depends on the starting capacity
@@ -328,12 +334,14 @@ ITEM_DEFINITIONS: List[ToontownItemDefinition] = [
     ToontownItemDefinition(ToontownItemName.HEAL_10,              ItemClassification.filler),
     ToontownItemDefinition(ToontownItemName.HEAL_20,              ItemClassification.filler),
     ToontownItemDefinition(ToontownItemName.FISH,                 ItemClassification.filler),
+    ToontownItemDefinition(ToontownItemName.INTEREST_4,           ItemClassification.filler),
+    ToontownItemDefinition(ToontownItemName.INTEREST_8,           ItemClassification.filler),
+    ToontownItemDefinition(ToontownItemName.RANDOM_YAP,           ItemClassification.filler),
     # endregion
     # region Traps
     ToontownItemDefinition(ToontownItemName.UBER_TRAP,             ItemClassification.trap),
-    ToontownItemDefinition(ToontownItemName.BEAN_TAX_TRAP_750,     ItemClassification.trap),
-    ToontownItemDefinition(ToontownItemName.BEAN_TAX_TRAP_1000,    ItemClassification.trap),
-    ToontownItemDefinition(ToontownItemName.BEAN_TAX_TRAP_1250,    ItemClassification.trap),
+    ToontownItemDefinition(ToontownItemName.BEAN_TAX_TRAP_25,      ItemClassification.trap),
+    ToontownItemDefinition(ToontownItemName.BEAN_TAX_TRAP_35,      ItemClassification.trap),
     ToontownItemDefinition(ToontownItemName.DRIP_TRAP,             ItemClassification.trap),
     ToontownItemDefinition(ToontownItemName.GAG_SHUFFLE_TRAP,      ItemClassification.trap),
     ToontownItemDefinition(ToontownItemName.DAMAGE_15,             ItemClassification.trap),
@@ -450,6 +458,7 @@ GAG_TRAINING_FRAMES = (
     ToontownItemName.SQUIRT_FRAME,
     ToontownItemName.DROP_FRAME
 )
+
 GAG_UPGRADES = (
     ToontownItemName.TOONUP_UPGRADE,
     ToontownItemName.TRAP_UPGRADE,
@@ -513,9 +522,8 @@ def get_item_groups():
     TRAPS = (
         ToontownItemName.DRIP_TRAP,
         ToontownItemName.UBER_TRAP,
-        ToontownItemName.BEAN_TAX_TRAP_1000,
-        ToontownItemName.BEAN_TAX_TRAP_1250,
-        ToontownItemName.BEAN_TAX_TRAP_750,
+        ToontownItemName.BEAN_TAX_TRAP_35,
+        ToontownItemName.BEAN_TAX_TRAP_25,
         ToontownItemName.GAG_SHUFFLE_TRAP,
         ToontownItemName.DAMAGE_15,
         ToontownItemName.DAMAGE_25,
@@ -536,6 +544,11 @@ def get_item_groups():
         ToontownItemName.XP_10,
         ToontownItemName.XP_15,
         ToontownItemName.XP_20
+    )
+
+    BANK_INTEREST = (
+        ToontownItemName.INTEREST_8,
+        ToontownItemName.INTEREST_4
     )
 
     JELLYBEANS = (
@@ -601,7 +614,8 @@ def get_item_groups():
         "Jellybeans": JELLYBEANS,
         "Gag Exp Reward": GAG_EXP,
         "Traps": TRAPS,
-        "Joke Books": JOKE_BOOKS
+        "Joke Books": JOKE_BOOKS,
+        "Jellybean Bank Interest": BANK_INTEREST
     }
 
     return {k:[i.value for i in v] for k,v in ITEM_NAME_GROUPS_OBJECT.items()}
