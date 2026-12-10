@@ -1,6 +1,6 @@
 from panda3d.core import *
-CollectionTime = 30
-BarrelRoomIntroTimeout = 11.0
+CollectionTime = 15
+BarrelRoomIntroTimeout = 8.0
 RewardUiTime = 5.0
 EndWithAllBarrelsCollected = False
 ShowRewardUI = True
