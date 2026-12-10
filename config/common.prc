@@ -1,5 +1,5 @@
 # Server settings
-version v0.21.1 Alpha
+version v0.22.0 Alpha
 
 
 server-version tt-ap-edition
