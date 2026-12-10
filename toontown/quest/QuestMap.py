@@ -131,8 +131,9 @@ class QuestMap(DirectFrame):
             # Set the frameSize of the marker to match the bounds of the iconNP
             marker['frameSize'] = (min_bound[0], max_bound[0], min_bound[2], max_bound[2])
             floorCounter.hide()
-            marker.bind(DGG.WITHIN, lambda x: floorCounter.show())
-            marker.bind(DGG.WITHOUT, lambda x: floorCounter.hide())
+            if not isCogdo:
+                marker.bind(DGG.WITHIN, lambda x: floorCounter.show())
+                marker.bind(DGG.WITHOUT, lambda x: floorCounter.hide())
             
             relX, relY = self.transformAvPos(pos)
             marker.setPos(relX, 0, relY)
