@@ -125,6 +125,10 @@ class ToontownItemName(enum.Enum):
     MONEY_700 = "700 Jellybeans"
     MONEY_1000 = "1000 Jellybeans"
 
+    ### Bank Interest Items ###
+    INTEREST_8 = "8% Bank Interest"
+    INTEREST_4 = "4% Bank Interest"
+
     ### Gag XP Bundles ###
     XP_10 = "10% Gag XP Bundle"
     XP_15 = "15% Gag XP Bundle"
@@ -328,6 +332,8 @@ ITEM_DEFINITIONS: List[ToontownItemDefinition] = [
     ToontownItemDefinition(ToontownItemName.HEAL_10,              ItemClassification.filler),
     ToontownItemDefinition(ToontownItemName.HEAL_20,              ItemClassification.filler),
     ToontownItemDefinition(ToontownItemName.FISH,                 ItemClassification.filler),
+    ToontownItemDefinition(ToontownItemName.INTEREST_8,           ItemClassification.filler),
+    ToontownItemDefinition(ToontownItemName.INTEREST_4,           ItemClassification.filler),
     # endregion
     # region Traps
     ToontownItemDefinition(ToontownItemName.UBER_TRAP,             ItemClassification.trap),
@@ -450,6 +456,7 @@ GAG_TRAINING_FRAMES = (
     ToontownItemName.SQUIRT_FRAME,
     ToontownItemName.DROP_FRAME
 )
+
 GAG_UPGRADES = (
     ToontownItemName.TOONUP_UPGRADE,
     ToontownItemName.TRAP_UPGRADE,
@@ -538,6 +545,11 @@ def get_item_groups():
         ToontownItemName.XP_20
     )
 
+    BANK_INTEREST = (
+        ToontownItemName.INTEREST_8,
+        ToontownItemName.INTEREST_4
+    )
+
     JELLYBEANS = (
         ToontownItemName.MONEY_150,
         ToontownItemName.MONEY_400,
@@ -601,7 +613,8 @@ def get_item_groups():
         "Jellybeans": JELLYBEANS,
         "Gag Exp Reward": GAG_EXP,
         "Traps": TRAPS,
-        "Joke Books": JOKE_BOOKS
+        "Joke Books": JOKE_BOOKS,
+        "Jellybean Bank Interest": BANK_INTEREST
     }
 
     return {k:[i.value for i in v] for k,v in ITEM_NAME_GROUPS_OBJECT.items()}

@@ -746,6 +746,8 @@ class ToontownWorld(World):
             ToontownItemName.SUMMON_REWARD.value: self.options.summon_weight,
             ToontownItemName.HEAL_10.value: (self.options.heal_weight/2),
             ToontownItemName.HEAL_20.value: (self.options.heal_weight/2),
+            ToontownItemName.INTEREST_8.value: (self.options.bank_interest_weight/2),
+            ToontownItemName.INTEREST_4.value: (self.options.bank_interest_weight/2),
             ToontownItemName.FISH.value: self.options.fish_weight,
         }
         junk_items = list(junk_weights.keys())
@@ -867,6 +869,7 @@ class ToontownWorld(World):
             "max_gag_xp": self.options.max_global_gag_xp.value,
             "damage_trap_weight": self.options.damage_trap_weight.value,
             "heal_weight": self.options.heal_weight.value,
+            "bank_interest_weight": self.options.bank_interest_weight.value,
             "fish_weight": self.options.fish_weight.value,
             "doodle_price_rando": self.options.doodle_price_rando.value,
             "catalog_price_rando": self.options.catalog_price_rando.value,

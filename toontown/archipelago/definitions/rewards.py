@@ -679,6 +679,22 @@ class JellybeanReward(APReward):
         av.addMoney(self.amount)
 
 
+class InterestAward(APReward):
+
+    def __init__(self, percent: int):
+        self.percent: int = percent
+
+    def formatted_header(self) -> str:
+        return global_text_properties.get_raw_formatted_string([
+            MinimalJsonMessagePart("You accrued "),
+            MinimalJsonMessagePart(f"{self.percent}% interest", color='cyan'),
+            MinimalJsonMessagePart("\nin your bank!"),
+        ])
+
+    def apply(self, av: "DistributedToonAI"):
+        av.addBankInterest(self.percent)
+
+
 class JumpReward(APReward):
 
     def formatted_header(self) -> str:
@@ -1215,6 +1231,8 @@ ITEM_NAME_TO_AP_REWARD: [str, APReward] = {
     ToontownItemName.SUMMON_REWARD.value: BossRewardAward(BossRewardAward.SUMMON, 0),
     ToontownItemName.HEAL_10.value: HealAward(10),
     ToontownItemName.HEAL_20.value: HealAward(20),
+    ToontownItemName.INTEREST_8.value: InterestAward(8),
+    ToontownItemName.INTEREST_4.value: InterestAward(4),
     ToontownItemName.UBER_TRAP.value: UberTrapAward(),
     ToontownItemName.BEAN_TAX_TRAP_750.value: BeanTaxTrapAward(750),
     ToontownItemName.BEAN_TAX_TRAP_1000.value: BeanTaxTrapAward(1000),

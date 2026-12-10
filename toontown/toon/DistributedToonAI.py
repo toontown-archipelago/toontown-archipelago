@@ -2543,6 +2543,12 @@ class DistributedToonAI(DistributedPlayerAI.DistributedPlayerAI, DistributedSmoo
         # Setting isLocalChange to false here prevents the refill from giving a positive ringlink
         self.addMoney(moneyPulled, isLocalChange=False)
 
+    def addBankInterest(self, percent):
+        currentBank = self.getBankMoney()
+        interestEarned = math.ceil(currentBank * (percent / 100))
+        newBank = min((currentBank + interestEarned), self.getMaxBankMoney())
+        self.b_setBankMoney(newBank)
+
     def b_setMoney(self, money):
         if bboard.get('autoRich-%s' % self.doId, False):
             money = self.getMaxMoney()
