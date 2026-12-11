@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 if [ ! -t 0 ] && [ -z $SCRIPT_RELAUNCHED ]; then
     export SCRIPT_RELAUNCHED=1
-    script_path="$(realpath "$0")"
     if command -v xdg-terminal-exec >/dev/null 2>&1; then
         xdg-terminal-exec "$(realpath "$0")" "$@" &
         exit 0
