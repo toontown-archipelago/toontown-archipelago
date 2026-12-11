@@ -354,7 +354,8 @@ class ArchipelagoClient(DirectObject):
         assert packet.valid()
 
         # DEBUG
-        self.__debug_dump_raw_packet_contents(packet.raw_data)
+        if self.av.debug_ap_logs:
+            self.__debug_dump_raw_packet_contents(packet.raw_data)
 
         # Handle the packet
         packet.handle(self)
