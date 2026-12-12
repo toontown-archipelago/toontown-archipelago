@@ -99,7 +99,7 @@ class CogdoGameAudioManager:
     def _createSoundIval(self, audioSound, volume = 1.0, duration = 0.0, startTime = 0.0, source = None, register = False, cutoff = None):
         if cutoff == None:
             cutoff = self._cutoff
-        ival = SoundInterval(audioSound, node=source, duration=duration, startTime=startTime, cutOff=cutoff, seamlessLoop=True, listenerNode=self._listener)
+        ival = SoundInterval(audioSound, node=source, volume=volume, duration=duration, startTime=startTime, cutOff=cutoff, seamlessLoop=True, listenerNode=self._listener)
         return ival
 
     def playSound(self, audioSound, loop = False, source = None, playRate = 1.0, volume = 1.0):
