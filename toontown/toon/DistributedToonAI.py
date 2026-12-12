@@ -46,6 +46,7 @@ from toontown.toonbase import ToontownAccessAI
 from toontown.catalog import CatalogAccessoryItem
 from . import ModuleListAI
 
+from toontown.archipelago.apclient.ap_client_enums import APClientEnums
 from toontown.archipelago.apclient.archipelago_session import ArchipelagoSession
 from ..archipelago.apclient.distributed_toon_apmessage_queue import DistributedToonAPMessageQueue
 from ..archipelago.apclient.distributed_toon_reward_queue import DistributedToonRewardQueue
@@ -101,6 +102,7 @@ class DistributedToonAI(DistributedPlayerAI.DistributedPlayerAI, DistributedSmoo
         self.currentInstanceInfo = None
         self.lastClearedInstanceZone = None
         self.pendingReconnectChecks = []
+        self.reconnectArchipelagoOnRejoin = False
         self.dna = ToonDNA.ToonDNA()
         self.inventory = None
         self.fishCollection = None
@@ -5217,6 +5219,14 @@ class DistributedToonAI(DistributedPlayerAI.DistributedPlayerAI, DistributedSmoo
             self.savedPosHpr = [pos.getX(), pos.getY(), pos.getZ(), hpr.getX(), hpr.getY(), hpr.getZ()]
             self.b_setAnimState('Sleep', 1)
             self.updateResumeContext()
+            if self.isPlayerControlled() and self.archipelago_session and self.archipelago_session.client.state != APClientEnums.DISCONNECTED:
+                self.reconnectArchipelagoOnRejoin = True
+                self.archipelago_session.client.team = 999
+                self.archipelago_session.cleanup()
+                if self.air.archipelagoManager:
+                    self.air.archipelagoManager.updateToonInfo(self.doId, -1, 999)
+            else:
+                self.reconnectArchipelagoOnRejoin = False
             messenger.send('avatarDisconnected-%d' % self.doId, [self.doId])
         else:
             self.graceTimedOut = 0
@@ -5224,6 +5234,12 @@ class DistributedToonAI(DistributedPlayerAI.DistributedPlayerAI, DistributedSmoo
             self._announceArrival()
             messenger.send('avatarReconnected-%d' % self.doId, [self.doId])
             self.b_setAnimState('neutral', 1)
+            if self.reconnectArchipelagoOnRejoin and self.archipelago_session:
+                self.reconnectArchipelagoOnRejoin = False
+                lastSlot = self.archipelago_session.client.slot_name
+                lastAddress = self.archipelago_session.client.address
+                self.d_sendArchipelagoMessage(f"Trying to reconnect to {lastAddress} with slot name {lastSlot}...")
+                self.archipelago_session.handle_connect()
             if self.pendingReconnectChecks:
                 taskMgr.remove(self.uniqueName('flush-reconnect-checks'))
                 taskMgr.doMethodLater(2.0, self.flushReconnectChecks, self.uniqueName('flush-reconnect-checks'))

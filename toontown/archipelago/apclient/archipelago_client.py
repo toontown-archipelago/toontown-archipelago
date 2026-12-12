@@ -51,6 +51,7 @@ class ArchipelagoClient(DirectObject):
     def __init__(self, av, slot_name: str = '', password: str = ''):
 
         self.state = APClientEnums.DISCONNECTED
+        self._connection_id = 0
 
         # Address to connect to (IP of archipelago server)
         # Given from the client to be attempt address
@@ -157,9 +158,13 @@ class ArchipelagoClient(DirectObject):
         if self.state != APClientEnums.DISCONNECTED:
             raise Exception("You are already connected!")
 
+        self._connection_id += 1
+        conn_id = self._connection_id
+        self.state = APClientEnums.CONNECTING
+
         # Run the socket thread and let it do whatever
         self.accept(self.__get_packet_handle_event_name(), self.handle_message_from_server)
-        thread = threading.Thread(target=self.__socket_thread, daemon=True)
+        thread = threading.Thread(target=self.__socket_thread, args=(conn_id,), daemon=True)
         thread.start()
 
     def is_connected(self):
@@ -186,11 +191,12 @@ class ArchipelagoClient(DirectObject):
 
     # Stops the socket thread and disconnects the connection
     def stop(self):
+        self._connection_id += 1
         # If there is a socket connection, break it
         if self.socket:
             self.socket.close()
             self.socket = None
-            self.state = APClientEnums.DISCONNECTED
+        self.state = APClientEnums.DISCONNECTED
         self.ignore(self.__get_packet_handle_event_name())
 
     # Parses a url given (basically the archipelago server address)
@@ -232,21 +238,21 @@ class ArchipelagoClient(DirectObject):
     # whether we should continue executing this thread
     # We should only kill this loop when either the toon logs out, or either endpoint loses internet connection
     # A toon should then be able to reconnect using !connect once more if the latter happens
-    def __socket_thread(self):
+    def __socket_thread(self, conn_id):
 
-        # Kill if we aren't disconnected
-        if self.state != APClientEnums.DISCONNECTED:
-            self.av.d_sendArchipelagoMessage("Attempted to start server client but one is already active!")
+        if conn_id != self._connection_id:
             return
 
-        self.state = APClientEnums.CONNECTING
         self.av.d_sendArchipelagoMessage("[AP Client Thread] Starting server loop")
 
         # Parse the URL to the archipelago server, use whatever URL we defined previously
         try:
             address = self.parse_url(self.address)
         except ValueError as e:
-            self.av.d_sendArchipelagoMessage(f"Error parsing url! {e}")
+            if conn_id == self._connection_id:
+                self.state = APClientEnums.DISCONNECTED
+                self.ignore(self.__get_packet_handle_event_name())
+                self.av.d_sendArchipelagoMessage(f"Error parsing url! {e}")
             return
 
         self.av.d_sendArchipelagoMessage(f"[AP Client Thread] Attempting connection with archipelago server at {address}...")
@@ -254,6 +260,8 @@ class ArchipelagoClient(DirectObject):
         # Attempt to connect to the server, if we get refused then !connect must be run to try again
         try:
             with connect(address, ssl_context=get_ssl_context() if address.startswith("wss://") else None, max_size=16*1024*1024) as socket:
+                if conn_id != self._connection_id:
+                    return
 
                 self.av.d_sendArchipelagoMessage(f"[AP Client Thread] Estabilished socket connection with archipelago server at {address}")
                 self.socket = socket
@@ -264,35 +272,44 @@ class ArchipelagoClient(DirectObject):
                     try:
                         # Read the raw data receieved, format is a string repr of a list of json objects
                         msg = socket.recv()
+                        if conn_id != self._connection_id:
+                            break
                         # Decode will flatten the msg into a list of raw json packets
                         for raw_packet in decode(msg):
-                            messenger.send(self.__get_packet_handle_event_name(), sentArgs=[raw_packet], taskChain='default')
+                            messenger.send(self.__get_packet_handle_event_name(), sentArgs=[raw_packet, conn_id], taskChain='default')
 
                     # We timeout when we have a timeout=x parameter set in recv(), usually we ignore
                     except TimeoutError:
                         pass  # Do nothing
                     # ConnectionClosed happens either when the server shuts down or when the toon logs out
                     except ConnectionClosed:
-                        self.av.d_sendArchipelagoMessage("[AP Client Thread] Socket connection to archipelago server closed")
+                        if conn_id == self._connection_id:
+                            self.av.d_sendArchipelagoMessage("[AP Client Thread] Socket connection to archipelago server closed")
                         break
 
         # This will happen when we were given a bad archipelago server IP or when it just is not running
         except ConnectionRefusedError:
-            self.av.d_sendArchipelagoMessage(f"[AP Client Thread] Socket connection to archipelago server {address} failed, either wrong address or server is not running")
+            if conn_id == self._connection_id:
+                self.av.d_sendArchipelagoMessage(f"[AP Client Thread] Socket connection to archipelago server {address} failed, either wrong address or server is not running")
         except gaierror:
-            self.av.d_sendArchipelagoMessage(get_raw_formatted_string([MinimalJsonMessagePart(f"Server address {address} failed to parse! Please check the address given and try again.", color='red')]))
+            if conn_id == self._connection_id:
+                self.av.d_sendArchipelagoMessage(get_raw_formatted_string([MinimalJsonMessagePart(f"Server address {address} failed to parse! Please check the address given and try again.", color='red')]))
         except InvalidURI:
-            self.av.d_sendArchipelagoMessage(get_raw_formatted_string([MinimalJsonMessagePart(f"Server address {address} is not a valid server.", color='red')]))
+            if conn_id == self._connection_id:
+                self.av.d_sendArchipelagoMessage(get_raw_formatted_string([MinimalJsonMessagePart(f"Server address {address} is not a valid server.", color='red')]))
         except InvalidMessage or ConnectionError:
-            self.av.d_sendArchipelagoMessage(get_raw_formatted_string([MinimalJsonMessagePart(f"Failed to connect to {address}.", color='red')]))
+            if conn_id == self._connection_id:
+                self.av.d_sendArchipelagoMessage(get_raw_formatted_string([MinimalJsonMessagePart(f"Failed to connect to {address}.", color='red')]))
 
         except Exception as e:
+            if conn_id != self._connection_id:
+                return
             # Attempt encryption pass
             if address.startswith("ws://"):
                 # try wss
                 self.address = f"ws{address[1:]}"
-                self.state = APClientEnums.DISCONNECTED
-                self.__socket_thread()
+                self.state = APClientEnums.CONNECTING
+                self.__socket_thread(conn_id)
                 return
 
             self.av.d_sendArchipelagoMessage(get_raw_formatted_string([MinimalJsonMessagePart(f"Archipelago connection killed to prevent a district reset.", color='red')]))
@@ -300,6 +317,9 @@ class ArchipelagoClient(DirectObject):
             self.av.d_sendArchipelagoMessage(get_raw_formatted_string([MinimalJsonMessagePart(f"Check district(ai) logs for full traceback.", color='red')]))
             self.av.d_sendArchipelagoMessage('You may use !connect to reconnect!')
             traceback.print_exc()
+
+        if conn_id != self._connection_id:
+            return
 
         if self.socket:
             self.socket.close()
@@ -338,10 +358,12 @@ class ArchipelagoClient(DirectObject):
         connect_packet.slot_data = True
         self.send_packet(connect_packet)
 
-    def handle_message_from_server(self, message):
+    def handle_message_from_server(self, message, conn_id=None):
         """
         Handles incoming packets and sends them off to be handled by the packet definition.
         """
+        if conn_id is not None and conn_id != self._connection_id:
+            return
 
         # self.notify.info(f"{message}")
         # Retrieve the type of packet receieved from the server
@@ -377,7 +399,7 @@ class ArchipelagoClient(DirectObject):
         """
         Send a list of constructed packets to Archipelago.
         """
-        if self.state == APClientEnums.DISCONNECTED:
+        if self.state == APClientEnums.DISCONNECTED or not self.socket:
             self.av.d_sendArchipelagoMessage("You cannot send packets unless you are connected to archipelago!")
             return
 
