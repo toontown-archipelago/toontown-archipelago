@@ -25,7 +25,7 @@ class DistCogdoGame(DistCogdoGameBase, DistributedObject):
         self.loadFSM = ClassicFSM.ClassicFSM('DistCogdoGame.loaded', [State.State('NotLoaded', self.enterNotLoaded, self.exitNotLoaded, ['Loaded']), State.State('Loaded', self.enterLoaded, self.exitLoaded, ['NotLoaded'])], 'NotLoaded', 'NotLoaded')
         self.loadFSM.enterInitialState()
         self.fsm = ClassicFSM.ClassicFSM('DistCogdoGame', [State.State('Visible', self.enterVisible, self.exitVisible, ['Intro', 'Game', 'Finish']),
-         State.State('Intro', self.enterIntro, self.exitIntro, ['WaitServerStart']),
+         State.State('Intro', self.enterIntro, self.exitIntro, ['WaitServerStart', 'Game']),
          State.State('WaitServerStart', self.enterWaitServerStart, self.exitWaitServerStart, ['Game']),
          State.State('Game', self.enterGame, self.exitGame, ['Finish']),
          State.State('Finish', self.enterFinish, self.exitFinish, ['Off']),
@@ -134,6 +134,7 @@ class DistCogdoGame(DistCogdoGameBase, DistributedObject):
             self._prepareResumeIntoGame()
             self.fsm.request('Game')
             self._postResumeIntoGame()
+            self._handleSadToons()
         elif state == 'Finish':
             self._finishTime = globalClockDelta.networkToLocalTime(timestamp)
             self.fsm.request('Visible')
@@ -267,6 +268,13 @@ class DistCogdoGame(DistCogdoGameBase, DistributedObject):
     def setGameStart(self, timestamp):
         self._startTime = globalClockDelta.networkToLocalTime(timestamp)
         self.fsm.request('Game')
+        self._handleSadToons()
+
+    def _handleSadToons(self):
+        for toonId in self.getToonIds():
+            toon = self.getToon(toonId)
+            if toon and toon.hp <= 0:
+                self.setToonSad(toonId)
 
     def getStartTime(self):
         return self._startTime

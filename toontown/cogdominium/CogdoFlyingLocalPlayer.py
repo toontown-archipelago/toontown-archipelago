@@ -331,7 +331,7 @@ class CogdoFlyingLocalPlayer(CogdoFlyingPlayer):
         return Task.done
 
     def handleTimerExpired(self):
-        if self.state not in ['WaitingForWin', 'Win']:
+        if self.state not in ['Inactive', 'WaitingForWin', 'Win']:
             self.setCheckpointPlatform(self._level.endPlatform)
             self.postSpawnState = 'WaitingForWin'
             self.didTimeRunOut = True
@@ -358,8 +358,19 @@ class CogdoFlyingLocalPlayer(CogdoFlyingPlayer):
         self._cameraMgr.disable()
         self.flyerCollisions.setCollisionsActive(0)
         self.flyerCollisions.setAvatar(None)
-        taskMgr.remove('delayedLandOnFuelPlatform')
+        taskMgr.remove('delayedLandOnPlatform')
         taskMgr.remove('delayedLandOnWinPlatform')
+        for ivalName in ('introGuiSeq', 'coolDownAfterHitInterval', 'deathInterval', 'spawnInterval', 'outOfTimeInterval', 'winInterval', 'waitingForWinInterval', 'waitingForWinSeq'):
+            ival = getattr(self, ivalName, None)
+            if ival:
+                ival.clearToInitial()
+        self._destroyEventIval()
+        self._destroyEnemyHitIval()
+        self.resetVelocities()
+        del self.activeFans[:]
+        del self.fansStillHavingEffect[:]
+        self.fanIndex2ToonVelocity.clear()
+        self._fanSfx.stop()
         self.ignoreAll()
         return
 
@@ -690,6 +701,8 @@ class CogdoFlyingLocalPlayer(CogdoFlyingPlayer):
             self.setFuel(0.0)
 
     def update(self, dt = 0.0):
+        if self.state == 'Inactive':
+            return
         self.instantaneousVelocity = (self.toon.getPos() - self.oldPos) / dt
         self.oldPos = self.toon.getPos()
         self.updateFuel(dt)

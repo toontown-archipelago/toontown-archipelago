@@ -103,8 +103,9 @@ class CogdoBarrelRoomAI:
 
     def __toonIdNeedsLaff(self, toonId):
         toon = self.cogdoInteriorAI.air.doId2do.get(toonId)
-        if toon != None:
+        if toon is not None and not getattr(toon, 'isDisconnected', 0):
             return not toon.isToonedUp()
+        return False
 
     def __allBarrelsCollected(self):
         toonsNeedingLaff = set([toon for toon in self.cogdoInteriorAI.toons if self.__toonIdNeedsLaff(toon)])

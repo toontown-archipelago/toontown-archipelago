@@ -447,6 +447,8 @@ class CogdoMazeGame(DirectObject):
         player.equipGag()
 
     def handleLocalToonMeetsWaterCooler(self, collEntry):
+        if self.localPlayer.state != 'Normal':
+            return
         if self.localPlayer.equippedGag != None:
             return
         if self.lastBalloonTimestamp and globalClock.getFrameTime() - self.lastBalloonTimestamp < Globals.BalloonDelay:
@@ -530,6 +532,8 @@ class CogdoMazeGame(DirectObject):
         pickup.enable()
 
     def handleLocalToonMeetsPickup(self, pickup):
+        if self.localPlayer.state != 'Normal':
+            return
         pickup.disable()
         self.distGame.d_sendRequestPickUp(pickup.serialNum)
 
@@ -556,6 +560,8 @@ class CogdoMazeGame(DirectObject):
         self.guiMgr.mazeMapGui.addToon(player.toon, x, y)
 
     def handleLocalToonEntersDoor(self, door):
+        if self.localPlayer.state != 'Normal':
+            return
         localToonId = self.localPlayer.toon.doId
         if self._exit.isOpen():
             self.distGame.d_sendRequestAction(Globals.GameActions.EnterDoor, 0)
@@ -568,15 +574,18 @@ class CogdoMazeGame(DirectObject):
                 self.distGame.d_sendRequestAction(Globals.GameActions.RevealDoor, 0)
 
     def handleToonWentSad(self, toonId):
-        if toonId == self.localPlayer.toon.doId:
-            for player in self.players:
-                player.removeGag()
-
-        elif toonId in list(self.toonId2Player.keys()):
-            player = self.toonId2Player[toonId]
+        if not hasattr(self, 'localPlayer'):
+            return
+        player = self.toonId2Player.get(toonId)
+        if player:
             player.removeGag()
+            if player.state in ('Normal', 'Hit'):
+                player.request('Done')
+            player.toon.setAnimState('Sad')
 
     def handleToonDisconnected(self, toonId):
+        if not hasattr(self, 'localPlayer'):
+            return
         if toonId == self.localPlayer.toon.doId:
             pass
         elif toonId in list(self.toonId2Player.keys()):

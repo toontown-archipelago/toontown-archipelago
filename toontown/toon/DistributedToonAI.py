@@ -99,6 +99,7 @@ class DistributedToonAI(DistributedPlayerAI.DistributedPlayerAI, DistributedSmoo
         self.resumeContext = ''
         self.savedPosHpr = None
         self.currentInstanceInfo = None
+        self.lastClearedInstanceZone = None
         self.pendingReconnectChecks = []
         self.dna = ToonDNA.ToonDNA()
         self.inventory = None
@@ -394,6 +395,11 @@ class DistributedToonAI(DistributedPlayerAI.DistributedPlayerAI, DistributedSmoo
         if self.locationTaskName:
             taskMgr.remove(self.locationTaskName)
             self.locationTaskName = None
+        if self.pendingReconnectChecks:
+            for checkId in self.pendingReconnectChecks:
+                if not self.hasCheckedLocation(checkId) and checkId not in self.locationsToSend:
+                    self.locationsToSend.append(checkId)
+            self.pendingReconnectChecks = []
         if self.locationsToSend:
             self.sendCheckedLocations(self.locationsToSend)
         taskName = self.uniqueName('cheesy-expires')
@@ -5252,6 +5258,7 @@ class DistributedToonAI(DistributedPlayerAI.DistributedPlayerAI, DistributedSmoo
 
     def setInstanceInfo(self, info):
         self.currentInstanceInfo = info
+        self.lastClearedInstanceZone = None
         if self.isDisconnected:
             self.updateResumeContext()
 
@@ -5259,6 +5266,8 @@ class DistributedToonAI(DistributedPlayerAI.DistributedPlayerAI, DistributedSmoo
         if instanceDoId is not None and self.currentInstanceInfo:
             if self.currentInstanceInfo.get('doId') != instanceDoId:
                 return
+        if self.currentInstanceInfo:
+            self.lastClearedInstanceZone = self.currentInstanceInfo.get('zoneId')
         self.currentInstanceInfo = None
         if self.isDisconnected:
             self.b_setResumeContext('')
@@ -5282,6 +5291,9 @@ class DistributedToonAI(DistributedPlayerAI.DistributedPlayerAI, DistributedSmoo
             hoodId = ZoneUtil.getHoodId(self.zoneId)
             loaderName = ZoneUtil.getLoaderName(self.zoneId)
             whereName = ZoneUtil.getToonWhereName(self.zoneId)
+            if whereName == 'toonInterior' and (self.zoneId == self.lastClearedInstanceZone or self.hp <= 0):
+                self.b_setResumeContext('')
+                return
             ctx = {
                 'shardId': self.air.districtId,
                 'hoodId': hoodId,

@@ -134,7 +134,7 @@ class CogdoMazeLocalPlayer(CogdoMazePlayer):
         self._guiMgr.hideQuestArrow()
         self.ignore(base.controls.JUMP)
         self._guiMgr.setMessage('')
-        if self.exited == False:
+        if self.exited == False and self.toon.hp > 0:
             self.lostMemos()
 
     def exitDone(self):

@@ -84,6 +84,22 @@ class DistCogdoGameAI(DistCogdoGameBase, DistributedObjectAI):
     def getNumPlayers(self):
         return len(self.getToonIds())
 
+    def getActiveToonIds(self):
+        toonIds = []
+        for toonId in self.getToonIds():
+            toon = self.air.doId2do.get(toonId)
+            if toon and toon.getHp() > 0:
+                toonIds.append(toonId)
+        return toonIds
+
+    def getConnectedActiveToonIds(self):
+        toonIds = []
+        for toonId in self.getActiveToonIds():
+            toon = self.air.doId2do.get(toonId)
+            if toon and not getattr(toon, 'isDisconnected', 0):
+                toonIds.append(toonId)
+        return toonIds
+
     def requestDelete(self):
         self.fsm.requestFinalState()
         self.loadFSM.requestFinalState()
@@ -156,7 +172,7 @@ class DistCogdoGameAI(DistCogdoGameBase, DistributedObjectAI):
 
     def _validateSenderId(self, senderId):
         if senderId in self.getToonIds():
-            return True
+            return senderId in self.getActiveToonIds()
 
         self._reportSuspiciousEvent(senderId, 'Not currently playing CogDo Game.')
         return False
@@ -168,6 +184,9 @@ class DistCogdoGameAI(DistCogdoGameBase, DistributedObjectAI):
         self.notify.debug('handleToonDisconnected: %s' % toonId)
         self.sendUpdate('setToonDisconnect', [
             toonId])
+
+    def handleToonTemporarilyDisconnected(self, toonId):
+        pass
 
     def handleToonWentSad(self, toonId):
         self.notify.debug('handleToonWentSad: %s' % toonId)
@@ -246,7 +265,8 @@ class DistCogdoGameAI(DistCogdoGameBase, DistributedObjectAI):
             self._introBarrier.clear(toonId)
 
     def _handleSadToonDuringIntro(self, toonId):
-        self._introBarrier.clear(toonId)
+        if self.getActiveToonIds() and getattr(self, '_introBarrier', None):
+            self._introBarrier.clear(toonId)
 
     def setAvatarReady(self):
         senderId = self.air.getAvatarIdFromSender()

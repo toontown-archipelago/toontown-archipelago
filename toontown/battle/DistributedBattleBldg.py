@@ -22,7 +22,13 @@ class DistributedBattleBldg(DistributedBattleBase.DistributedBattleBase):
     camFOPos = Point3(0, -10, 4)
 
     def __init__(self, cr):
-        townBattle = cr.playGame.getPlace().townBattle
+        place = cr.playGame.getPlace()
+        if place and hasattr(place, 'townBattle'):
+            townBattle = place.townBattle
+        else:
+            hood = getattr(cr.playGame, 'hood', None)
+            hoodLoader = getattr(hood, 'loader', None)
+            townBattle = getattr(hoodLoader, 'townBattle', None)
         DistributedBattleBase.DistributedBattleBase.__init__(self, cr, townBattle)
         self.streetBattle = 0
         self.fsm.addState(State.State('BuildingReward', self.enterBuildingReward, self.exitBuildingReward, ['Resume']))

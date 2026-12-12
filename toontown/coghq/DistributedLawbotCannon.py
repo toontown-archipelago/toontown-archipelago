@@ -69,13 +69,14 @@ class DistributedLawbotCannon(DistributedObject.DistributedObject):
         self.__stopFlyTask(self.avId)
         taskMgr.remove(self.uniqueName('flyTask'))
         self.ignoreAll()
+        if self.hitTrack:
+            self.hitTrack.pause()
+            self.hitTrack = None
         self.setMovie(CannonGlobals.CANNON_MOVIE_CLEAR, 0, 0)
         self.nodePath.detachNode()
         self.__unmakeGui()
-        if self.hitTrack:
-            self.hitTrack.finish()
-            del self.hitTrack
-            self.hitTrack = None
+        if getattr(self, 'boss', None) and self.boss.cannons.get(self.index) is self:
+            del self.boss.cannons[self.index]
         DistributedObject.DistributedObject.disable(self)
         return
 
@@ -559,7 +560,7 @@ class DistributedLawbotCannon(DistributedObject.DistributedObject):
 
     def exitCannon(self, avId):
         self.__unmakeGui()
-        if self.avId == avId:
+        if self.avId == avId and self.av and not self.av.isEmpty() and not self.av.isDeleted():
             self.av.reparentTo(render)
             self.__resetToonToCannon(self.av)
 
@@ -593,11 +594,12 @@ class DistributedLawbotCannon(DistributedObject.DistributedObject):
 
     def __stopCollisionHandler(self, avatar):
         if avatar:
-            avatar.loop('neutral')
+            if not avatar.isEmpty() and not avatar.isDeleted():
+                avatar.loop('neutral')
+                if avatar == base.localAvatar:
+                    avatar.collisionsOn()
             if self.flyColNode:
                 self.flyColNode = None
-            if avatar == base.localAvatar:
-                avatar.collisionsOn()
             self.flyColSphere = None
             if self.flyColNodePath:
                 base.cTrav.removeCollider(self.flyColNodePath)
@@ -624,29 +626,43 @@ class DistributedLawbotCannon(DistributedObject.DistributedObject):
         self.removeAvFromCannon()
 
     def removeAvFromCannon(self):
+        self.__unmakeGui()
+        taskMgr.remove(self.uniqueName('fireCannon'))
+        if self.hitTrack:
+            self.hitTrack.pause()
+            self.hitTrack = None
         if self.av != None:
+            self.__stopFlyTask(self.av.doId)
             self.__stopCollisionHandler(self.av)
             if self.av.isEmpty() or self.av.isDeleted():
                 self.ignore(self.av.uniqueName('disable'))
                 self.__destroyToonModels()
+                self.av = None
+                self.avId = 0
+                self.localToonShooting = 0
                 return
             if self.av.getLODNode() is not None:
                 self.av.resetLOD()
             place = base.cr.playGame.getPlace()
             if self.av == base.localAvatar:
-                if place:
+                camera.reparentTo(self.av)
+                camera.setPos(self.av.getOldCameraPos())
+                camera.setHpr(0, 0, 0)
+                if place and place.fsm.getCurrentState().getName() == 'crane':
                     place.setState('finalBattle')
             self.av.loop('neutral')
             self.av.setPlayRate(1.0, 'run')
-            if self.av.getParent().getName() == 'toonOriginChange':
-                self.av.wrtReparentTo(render)
-                self.__setToonUpright(self.av)
+            self.av.wrtReparentTo(render)
+            self.__setToonUpright(self.av)
             if self.av == base.localAvatar:
                 self.av.startPosHprBroadcast()
             self.av.startSmooth()
             self.av.setScale(1, 1, 1)
             self.ignore(self.av.uniqueName('disable'))
             self.__destroyToonModels()
+        self.av = None
+        self.avId = 0
+        self.localToonShooting = 0
         return
 
     def setCannonWillFire(self, avId, fireTime, zRot, angle, timestamp):

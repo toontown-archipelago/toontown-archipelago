@@ -97,6 +97,8 @@ class CogdoFlyingCameraManager:
         self._enabled = False
 
     def update(self, dt = 0.0):
+        if not self._enabled:
+            return
         self._updateCam(dt)
         self._updateCollisions()
 

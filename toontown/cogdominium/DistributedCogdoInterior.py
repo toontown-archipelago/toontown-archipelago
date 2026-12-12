@@ -87,8 +87,8 @@ class DistributedCogdoInterior(DistributedObject.DistributedObject):
         self.battleMusic = "fo-battle"
         self.bossMusic = "fo-boss"
         self.fsm = ClassicFSM.ClassicFSM('DistributedCogdoInterior', [State.State('WaitForAllToonsInside', self.enterWaitForAllToonsInside, self.exitWaitForAllToonsInside, ['Elevator']),
-         State.State('Elevator', self.enterElevator, self.exitElevator, ['Game']),
-         State.State('Game', self.enterGame, self.exitGame, ['Resting', 'Failed', 'BattleIntro']),
+         State.State('Elevator', self.enterElevator, self.exitElevator, ['Game', 'Defeat']),
+         State.State('Game', self.enterGame, self.exitGame, ['Resting', 'Failed', 'BattleIntro', 'Defeat']),
          State.State('BarrelRoomIntro', self.enterBarrelRoomIntro, self.exitBarrelRoomIntro, ['CollectBarrels', 'Off']),
          State.State('CollectBarrels', self.enterCollectBarrels, self.exitCollectBarrels, ['BarrelRoomReward', 'Off']),
          State.State('BarrelRoomReward', self.enterBarrelRoomReward, self.exitBarrelRoomReward, ['Battle',
@@ -101,7 +101,8 @@ class DistributedCogdoInterior(DistributedObject.DistributedObject):
          State.State('Resting', self.enterResting, self.exitResting, ['Elevator', 'BarrelRoomIntro']),
          State.State('Reward', self.enterReward, self.exitReward, ['Off']),
          State.State('Failed', self.enterFailed, self.exitFailed, ['Off']),
-         State.State('Off', self.enterOff, self.exitOff, ['Elevator', 'WaitForAllToonsInside', 'Battle', 'Resting', 'Game', 'BattleIntro', 'ReservesJoining', 'BarrelRoomIntro', 'CollectBarrels', 'BarrelRoomReward', 'Reward', 'Failed'])], 'Off', 'Off')
+         State.State('Defeat', self.enterDefeat, self.exitDefeat, ['Off']),
+         State.State('Off', self.enterOff, self.exitOff, ['Elevator', 'WaitForAllToonsInside', 'Battle', 'Resting', 'Game', 'BattleIntro', 'ReservesJoining', 'BarrelRoomIntro', 'CollectBarrels', 'BarrelRoomReward', 'Reward', 'Failed', 'Defeat'])], 'Off', 'Off')
         self.fsm.enterInitialState()
         self._haveEntranceElevator = StateVar(False)
         self._stashEntranceElevator = StateVar(False)
@@ -815,12 +816,40 @@ class DistributedCogdoInterior(DistributedObject.DistributedObject):
         return
 
     def enterFailed(self, ts = 0):
+        if base.localAvatar.hp <= 0:
+            self.enterDefeat(ts)
+            return None
         self.exitCogdoBuilding()
         return None
 
     def exitFailed(self):
         self.notify.debug('exitFailed()')
-        self.exitCogdoBuilding()
+        if base.localAvatar.hp > 0:
+            self.exitCogdoBuilding()
+        return None
+
+    def enterDefeat(self, ts = 0):
+        game = getattr(base, 'cogdoGame', None)
+        if game and game.fsm:
+            game.fsm.requestFinalState()
+        base.localAvatar.wrtReparentTo(render)
+        base.localAvatar.unstash()
+        base.localAvatar.show()
+        base.transitions.noTransitions()
+        targetZone = ZoneUtil.getSafeZoneId(base.localAvatar.defaultZone)
+        place = base.cr.playGame.getPlace()
+        if place:
+            place.fsm.request('died', [{
+                'loader': ZoneUtil.getLoaderName(targetZone),
+                'where': ZoneUtil.getToonWhereName(targetZone),
+                'how': 'teleportIn',
+                'hoodId': targetZone,
+                'zoneId': targetZone,
+                'shardId': None,
+                'avId': -1,
+                'battle': 1}])
+
+    def exitDefeat(self):
         return None
 
     def exitCogdoBuilding(self):

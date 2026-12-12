@@ -230,11 +230,12 @@ class CogdoFlyingGame(DirectObject):
             return
         player = self.toonId2Player[toonId]
         self.forceClearLegalEagleInterestInToon(toonId)
-        if player == self.localPlayer:
-            player.goSad()
-            self.exit()
-        else:
-            player.exit()
+        player.exit()
+        if hasattr(self, 'localPlayer') and player == self.localPlayer:
+            player.toon.unstash()
+            player.toon.show()
+            base.transitions.noTransitions()
+        player.toon.setAnimState('Sad')
 
     def setToonDisconnect(self, toonId):
         if toonId not in self.toonId2Player:
@@ -470,8 +471,9 @@ class CogdoFlyingGame(DirectObject):
         dt = globalClock.getDt()
         self.localPlayer.update(dt)
         self.level.update(dt)
-        for eagle in self.legalEagles:
-            eagle.update(dt, self.localPlayer)
+        if self.localPlayer.state != 'Inactive':
+            for eagle in self.legalEagles:
+                eagle.update(dt, self.localPlayer)
 
         self.guiMgr.update()
         return Task.cont
