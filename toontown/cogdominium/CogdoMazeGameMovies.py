@@ -49,6 +49,7 @@ class CogdoMazeGameIntro(CogdoGameMovie):
         suit.reparentTo(self.toonHead)
         for part in suit.getHeadParts():
             part.hide()
+        self._suits.append(suit)
 
     def load(self):
         CogdoGameMovie.load(self)
@@ -153,23 +154,27 @@ class CogdoMazeGameIntro(CogdoGameMovie):
         self._camHelperNode.removeNode()
         del self._camHelperNode
         for suit in self._suits:
-            suit.cleanup()
-            suit.removeNode()
             suit.delete()
 
         self._suits = []
         CogdoGameMovie.unload(self)
+        self._cogDialogueSfx.destroy()
         del self._cogDialogueSfx
+        self._toonDialogueSfx.destroy()
         del self._toonDialogueSfx
+        self.toonHead.clearClipPlane()
+        self.cogHead.clearClipPlane()
+        self.clipPlane.removeNode()
+        del self.clipPlane
         self.toonHead.stopBlink()
         self.toonHead.stop()
-        self.toonHead.removeNode()
         self.toonHead.delete()
         del self.toonHead
         self.cogHead.stop()
-        self.cogHead.removeNode()
         self.cogHead.delete()
         del self.cogHead
+        del self.toonDNA
+        del self.cogDNA
         return
 
 
@@ -179,14 +184,20 @@ class CogdoMazeGameFinish(CogdoGameMovie):
         CogdoGameMovie.__init__(self)
         self._localPlayer = localPlayer
         self._exit = exit
+        self._loseSfx = None
 
     def load(self):
         CogdoGameMovie.load(self)
         self._ival = Sequence()
         if not self._exit.hasPlayer(self._localPlayer):
-            loseSfx = base.cogdoGameAudioMgr.createSfx('lose')
-            self._ival.append(Sequence(Func(loseSfx.play), Func(self._localPlayer.toon.setAnimState, 'Sad')))
+            self._loseSfx = base.cogdoGameAudioMgr.createSfx('lose')
+            self._ival.append(Sequence(Func(self._loseSfx.play), Func(self._localPlayer.toon.setAnimState, 'Sad')))
         self._ival.append(Sequence(Wait(Globals.FinishDurationSeconds - 1.0), Func(base.transitions.irisOut), Wait(1.0)))
 
     def unload(self):
         CogdoGameMovie.unload(self)
+        if self._loseSfx is not None:
+            self._loseSfx.destroy()
+            self._loseSfx = None
+        self._localPlayer = None
+        self._exit = None

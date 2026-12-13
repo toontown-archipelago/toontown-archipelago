@@ -8,7 +8,6 @@ from toontown.toonbase import TTLocalizer
 from toontown.minigame import MinigameGlobals
 
 class CogdoGameRulesPanel(StateData.StateData):
-    hiddenNode = NodePath('hiddenNode')
 
     def __init__(self, panelName, gameTitle, instructions, doneEvent, timeout = MinigameGlobals.rulesDuration):
         StateData.StateData.__init__(self, doneEvent)
@@ -39,17 +38,17 @@ class CogdoGameRulesPanel(StateData.StateData):
         return
 
     def unload(self):
+        self.ignoreAll()
         self.frame.destroy()
         self.timer.destroy()
         del self.frame
         del self.gameTitleText
         del self.instructionsText
-        self.playButton.destroy()
         del self.playButton
         del self.timer
-        self.bg.reparentTo(self.hiddenNode)
+        self.bg.removeNode()
         del self.bg
-        self.chatBubble.reparentTo(self.hiddenNode)
+        self.chatBubble.removeNode()
         del self.chatBubble
 
     def enter(self):

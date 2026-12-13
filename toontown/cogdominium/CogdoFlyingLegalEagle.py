@@ -27,6 +27,7 @@ class CogdoFlyingLegalEagle(FSM, DirectObject):
     ChargingToAttackEventName = 'LegalEagleChargingToAttack'
     LockOnToonEventName = 'LegalEagleLockOnToon'
     CooldownEventName = 'LegalEagleCooldown'
+    ViewForwardVec = Vec3(0, -1, 0)
     notify = DirectNotifyGlobal.directNotify.newCategory('CogdoFlyingLegalEagle')
 
     def __init__(self, nest, index, suitDnaName = 'le'):
@@ -46,12 +47,15 @@ class CogdoFlyingLegalEagle(FSM, DirectObject):
         self.target = None
         self.isEagleInterested = False
         self.collSphere = None
+        self.collNode = None
+        self.collNodePath = None
         self.suit = Suit.Suit()
         d = SuitDNA.SuitDNA()
         d.newSuit(suitDnaName)
         self.suit.setDNA(d)
         self.suit.reparentTo(render)
         swapAvatarShadowPlacer(self.suit, 'legalEagle-%sShadowPlacer' % index)
+        self.suit.setActiveShadow(0)
         self.suit.setPos(self.nest.getPos(render))
         self.suit.setHpr(-180, 0, 0)
         self.suit.stash()
@@ -67,6 +71,7 @@ class CogdoFlyingLegalEagle(FSM, DirectObject):
         self.chargeUpMotionPath.loadNodePath(pathModel.find('**/charge_path'))
         self.retreatToSkyMotionPath = Mopath.Mopath(name='retreatToSkyMotionPath-%i' % self.index)
         self.retreatToSkyMotionPath.loadNodePath(pathModel.find('**/retreat_path'))
+        pathModel.removeNode()
         audioMgr = base.cogdoGameAudioMgr
         self._screamSfx = audioMgr.createSfx('legalEagleScream', self.suit)
         self.initIntervals()
@@ -149,8 +154,7 @@ class CogdoFlyingLegalEagle(FSM, DirectObject):
             return False
         a = toon.getPos(render) - self.interestConeOrigin.getPos(render)
         a.normalize()
-        b = Vec3(0, -1, 0)
-        dotProduct = a.dot(b)
+        dotProduct = a.dot(self.ViewForwardVec)
         angle = math.degrees(math.acos(dotProduct))
         if angle <= angleThreshold / 2.0:
             return True
@@ -281,10 +285,13 @@ class CogdoFlyingLegalEagle(FSM, DirectObject):
 
     def onstage(self):
         self.suit.unstash()
+        self.suit.setActiveShadow(1)
         self.request('Roost')
 
     def offstage(self):
         self.suit.stash()
+        self.suit.setActiveShadow(0)
+        self.propTrack.pause()
         self.request('Off')
 
     def gameStart(self, gameStartTime):
@@ -310,19 +317,21 @@ class CogdoFlyingLegalEagle(FSM, DirectObject):
 
     def destroy(self):
         self.request('Off')
+        self.shutdownCollisions()
+        self.propTrack.clearToInitial()
+        del self.propTrack
         self.detachPropeller()
+        self._screamSfx.stop()
+        self._screamSfx.destroy()
         del self._screamSfx
-        self.suit.cleanup()
-        self.suit.removeNode()
         self.suit.delete()
+        del self.suit
         self.interestConeOrigin.removeNode()
         del self.interestConeOrigin
         self.nest = None
         self.target = None
         taskMgr.remove('updateLockOnTask-%i' % self.index)
         taskMgr.remove('exitLockOnToon-%i' % self.index)
-        self.propTrack.clearToInitial()
-        del self.propTrack
         del self.chargeUpMotionPath
         del self.retreatToSkyMotionPath
         self.takeOffSeq.clearToInitial()
@@ -530,6 +539,7 @@ class CogdoFlyingLegalEagle(FSM, DirectObject):
         if self.target != None:
             messenger.send(CogdoFlyingLegalEagle.CooldownEventName, [self.target.doId])
         self.suit.stash()
+        self.suit.setActiveShadow(0)
         self.notify.debug("enter%s: '%s' -> '%s'" % (self.newState, self.oldState, self.newState))
         return
 
@@ -549,6 +559,8 @@ class CogdoFlyingLegalEagle(FSM, DirectObject):
     def exitCooldown(self):
         self.notify.debug("exit%s: '%s' -> '%s'" % (self.oldState, self.oldState, self.newState))
         self.suit.unstash()
+        if self.newState != 'Off':
+            self.suit.setActiveShadow(1)
         self.cooldownSeq.clearToInitial()
         if self.newState != 'Off':
             heightOffNest = Globals.LegalEagle.PostCooldownHeightOffNest

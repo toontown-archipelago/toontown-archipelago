@@ -295,6 +295,9 @@ class CogdoFlyingPlayer(FSM):
         self.ignoreAll()
         if self.toon:
             self.toon.showName()
+            self.toon.setForceJumpIdle(False)
+            self.toon.setScale(1.0)
+            self.toon.unstash()
         self.backpackTextureCard.removeNode()
         del self.backpackTextureCard
         self.refuelSeq.clearToInitial()
@@ -327,6 +330,8 @@ class CogdoFlyingPlayer(FSM):
             prop.removeNode()
 
         del self.propInstances[:]
+        del self.blades[:]
+        del self.activeBlades[:]
         self.propeller.removeNode()
         del self.propeller
         for backpack in self.backpackInstances:
@@ -352,10 +357,23 @@ class CogdoFlyingPlayer(FSM):
         self.toon.startSmooth()
 
     def exit(self):
-        self.toon.setForceJumpIdle(False)
+        self.propellerSpinLerp.clearToInitial()
+        self.refuelSeq.clearToInitial()
+        self.blinkWarningSeq.clearToInitial()
+        self.blinkLoop.clearToInitial()
+        self.pulseBubbleSeq.clearToInitial()
+        self.popUpBubbleSeq.clearToInitial()
+        self.removeBubbleSeq.clearToInitial()
+        self.blinkBubbleSeq.clearToInitial()
+        self.blinkBubbleLoop.clearToInitial()
+        if self.deathInterval:
+            self.deathInterval.clearToInitial()
+        if self.spawnInterval:
+            self.spawnInterval.clearToInitial()
         self.propellerSmoke.reparentTo(hidden)
         self.propellerSmoke.stop()
         if self.toon:
+            self.toon.setForceJumpIdle(False)
             CogdoFlyingPlayer.resetToon(self)
             self.toon.setActiveShadow(0)
             self.toon.deleteDropShadow()

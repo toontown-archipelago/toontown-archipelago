@@ -27,13 +27,16 @@ class CogdoGameMessageDisplay:
 
     def destroy(self):
         taskMgr.remove(CogdoGameMessageDisplay.UpdateMessageTaskName)
-        self.transitionInterval.finish()
+        self.transitionInterval.clearToInitial()
         self.transitionInterval.clearIntervals()
         del self.transitionInterval.pythonIvals[:]
         del self.transitionInterval[:]
+        del self.transitionInterval
         self.messageLabel.removeNode()
         del self.messageLabel
         if self._displaySfx != None:
+            if hasattr(self._displaySfx, 'destroy'):
+                self._displaySfx.destroy()
             del self._displaySfx
         return
 

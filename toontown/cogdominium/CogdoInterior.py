@@ -88,13 +88,13 @@ class CogdoInterior(Place.Place):
         del self.parentFSM
         del self.fsm
         self.ignoreAll()
-        ModelPool.garbageCollect()
-        TexturePool.garbageCollect()
         self.townBattle.unload()
         self.townBattle.cleanup()
         del self.townBattle
         for i in range(1, 3):
             Suit.unloadSuits(i)
+        ModelPool.garbageCollect()
+        TexturePool.garbageCollect()
 
     def setState(self, state, battleEvent = None):
         if battleEvent:

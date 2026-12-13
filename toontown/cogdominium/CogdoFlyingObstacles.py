@@ -31,10 +31,6 @@ class CogdoFlyingObstacleFactory:
         del self._whirlwindModel
         self._fanModel.removeNode()
         del self._fanModel
-        if Globals.Level.AddParticlesToStreamers:
-            if hasattr(self, 'f'):
-                self.f.cleanup()
-                del self.f
 
     def createFan(self):
         self._index += 1
@@ -53,7 +49,7 @@ class CogdoFlyingObstacleFactory:
         return CogdoFlyingWhirlwind(self._index, self._whirlwindModel, motionPath=motionPath)
 
     def createStreamerParticles(self, color1, color2, amp):
-        self.f = ParticleEffect.ParticleEffect('streamer_particles')
+        f = ParticleEffect.ParticleEffect('streamer_particles')
         p0 = Particles.Particles('particles-1')
         p0.setFactory('PointParticleFactory')
         p0.setRenderer('SparkleParticleRenderer')
@@ -83,12 +79,12 @@ class CogdoFlyingObstacleFactory:
         force0.setVectorMasks(1, 1, 1)
         force0.setActive(1)
         f0.addForce(force0)
-        self.f.addForceGroup(f0)
+        f.addForceGroup(f0)
         p0.emitter.setRadius(5.0)
-        self.f.addParticles(p0)
-        self.f.setPos(0, 0, 0)
-        self.f.setHpr(0, 0, 0)
-        return self.f
+        f.addParticles(p0)
+        f.setPos(0, 0, 0)
+        f.setHpr(0, 0, 0)
+        return f
 
 
 class CogdoFlyingObstacle(DirectObject):
@@ -217,10 +213,8 @@ class CogdoFlyingWhirlwind(CogdoFlyingObstacle):
         self._soundIval.loop()
 
     def update(self, dt):
-        self.t += dt
-        trans = TransformState.makePos((self.t, -self.t, 0))
-        self.model.setTexTransform(self._texStage, trans)
-        trans = TransformState.makePos((self.t * 2.0, -self.t * 2.0, 0))
+        self.t = (self.t + dt) % 1.0
+        self.model.setTexOffset(self._texStage, self.t, -self.t)
 
     def stopMoving(self):
         CogdoFlyingObstacle.stopMoving(self)
@@ -228,7 +222,10 @@ class CogdoFlyingWhirlwind(CogdoFlyingObstacle):
 
     def destroy(self):
         self._soundIval.clearToInitial()
+        if hasattr(base, 'cogdoGameAudioMgr') and self._soundIval.sound in base.cogdoGameAudioMgr._audioSounds:
+            base.cogdoGameAudioMgr.removeSound(self._soundIval.sound)
         del self._soundIval
+        del self._texStage
         CogdoFlyingObstacle.destroy(self)
 
 
@@ -242,6 +239,7 @@ class CogdoFlyingMinion(CogdoFlyingObstacle):
         self.suit.setDNA(d)
         self.suit.setScale(Globals.Gameplay.MinionScale)
         swapAvatarShadowPlacer(self.suit, 'minion-%sShadowPlacer' % index)
+        self.suit.setActiveShadow(0)
         self.mopathNodePath = NodePath('mopathNodePath')
         self.suit.reparentTo(self.mopathNodePath)
         CogdoFlyingObstacle.__init__(self, Globals.Level.ObstacleTypes.Minion, index, self.mopathNodePath, collSolid, motionPath=motionPath, motionPattern=CogdoFlyingObstacle.MotionTypes.Loop, blendMotion=False, instanceModel=False)
@@ -265,9 +263,11 @@ class CogdoFlyingMinion(CogdoFlyingObstacle):
 
     def startMoving(self, elapsedTime):
         CogdoFlyingObstacle.startMoving(self, elapsedTime)
+        self.suit.setActiveShadow(1)
 
     def stopMoving(self):
         CogdoFlyingObstacle.stopMoving(self)
+        self.suit.setActiveShadow(0)
 
     def update(self, dt):
         CogdoFlyingObstacle.update(self, dt)
@@ -280,12 +280,11 @@ class CogdoFlyingMinion(CogdoFlyingObstacle):
         return
 
     def destroy(self):
-        self.mopathNodePath.removeNode()
-        del self.mopathNodePath
-        self.suit.cleanup()
-        self.suit.removeNode()
+        self.detachPropeller()
         self.suit.delete()
+        del self.suit
         CogdoFlyingObstacle.destroy(self)
+        del self.mopathNodePath
 
 
 class CogdoFlyingMinionFlying(CogdoFlyingMinion):
@@ -345,8 +344,14 @@ class CogdoFlyingFan(CogdoFlyingObstacle):
     def __init__(self, index, model, motionPath = None):
         collSolid = CollisionTube(0, 0, 0, 0, 0, Globals.Gameplay.FanCollisionTubeHeight, Globals.Gameplay.FanCollisionTubeRadius)
         CogdoFlyingObstacle.__init__(self, Globals.Level.ObstacleTypes.Fan, index, model, collSolid)
+        self._particles = None
+        self._particlesStarted = False
         self.streamers = self.model.findAllMatches('**/streamer*')
         self._initIntervals()
+
+    def setParticles(self, particles):
+        self._particles = particles
+        self._particles.reparentTo(self.model)
 
     def _initIntervals(self):
         self.streamerIvals = []
@@ -359,6 +364,13 @@ class CogdoFlyingFan(CogdoFlyingObstacle):
 
     def startMoving(self, elapsedTime = 0.0):
         CogdoFlyingObstacle.startMoving(self, elapsedTime)
+        if self._particles is not None:
+            if not self._particlesStarted:
+                self._particles.start(self.model)
+                self._particlesStarted = True
+            else:
+                self._particles.enable()
+                self._particles.show()
         timeDelay = 0.0
         maxDur = Globals.Gameplay.FanStreamerMaxDuration
         for ival in self.streamerIvals:
@@ -368,6 +380,9 @@ class CogdoFlyingFan(CogdoFlyingObstacle):
 
     def stopMoving(self):
         CogdoFlyingObstacle.stopMoving(self)
+        if self._particles is not None and self._particlesStarted:
+            self._particles.disable()
+            self._particles.hide()
         taskMgr.removeTasksMatching('delayedStreamerSpinTask-fan-%i*' % self.index)
         for streamerLerp in self.streamerIvals:
             streamerLerp.pause()
@@ -385,10 +400,14 @@ class CogdoFlyingFan(CogdoFlyingObstacle):
         return Vec3(self.blowVec)
 
     def destroy(self):
+        if self._particles is not None:
+            self._particles.cleanup()
+            self._particles = None
         taskMgr.removeTasksMatching('delayedStreamerSpinTask-fan-%i*' % self.index)
         for streamerLerp in self.streamerIvals:
             streamerLerp.clearToInitial()
 
         del self.streamerIvals[:]
+        del self.streamers
         CogdoFlyingObstacle.destroy(self)
         del self.blowVec
