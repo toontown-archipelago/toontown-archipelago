@@ -77,7 +77,6 @@ class DistributedCogdoInterior(DistributedObject.DistributedObject):
          38]
         self._wantBarrelRoom = config.GetBool('cogdo-want-barrel-room', 1)
         self.barrelRoom = CogdoBarrelRoom.CogdoBarrelRoom()
-        self.brResults = [[], []]
         self.barrelRoomIntroTrack = None
         self.penthouseOutroTrack = None
         self.penthouseOutroChatDoneTrack = None
@@ -90,7 +89,7 @@ class DistributedCogdoInterior(DistributedObject.DistributedObject):
          State.State('Elevator', self.enterElevator, self.exitElevator, ['Game', 'Defeat']),
          State.State('Game', self.enterGame, self.exitGame, ['Resting', 'Failed', 'BattleIntro', 'Defeat']),
          State.State('BarrelRoomIntro', self.enterBarrelRoomIntro, self.exitBarrelRoomIntro, ['CollectBarrels', 'Off']),
-         State.State('CollectBarrels', self.enterCollectBarrels, self.exitCollectBarrels, ['BarrelRoomReward', 'Off']),
+         State.State('CollectBarrels', self.enterCollectBarrels, self.exitCollectBarrels, ['BarrelRoomReward', 'Battle', 'BattleIntro', 'Off']),
          State.State('BarrelRoomReward', self.enterBarrelRoomReward, self.exitBarrelRoomReward, ['Battle',
           'ReservesJoining',
           'BattleIntro',
@@ -678,25 +677,19 @@ class DistributedCogdoInterior(DistributedObject.DistributedObject):
         self.sendUpdate('toonBarrelRoomRewardDone', [])
 
     def setBarrelRoomReward(self, avIds, laffs):
-        self.brResults = [avIds, laffs]
-        self.barrelRoom.setRewardResults(self.brResults)
+        pass
 
     def enterBarrelRoomReward(self, ts = 0):
         self._ensureFloorLoaded()
         base.transitions.noTransitions()
         if self._wantBarrelRoom and not self.isBossFloor(self.currentFloor):
-            base.cr.playGame.getPlace().fsm.request('stopped')
-            self.startAlertElevatorLightIval(self.elevatorModelOut)
-            track, trackName = self.barrelRoom.showRewardUi(self.brResults, callback=self.__brRewardDone)
-            self.activeIntervals[trackName] = track
-            track.start()
+            self.barrelRoom.showBattleAreaLight(False)
             self.barrelRoom.placeToonsNearBattle(self.toons)
+            self.__brRewardDone()
 
     def exitBarrelRoomReward(self):
         if self._wantBarrelRoom and not self.isBossFloor(self.currentFloor):
             base.cr.playGame.getPlace().fsm.request('walk')
-            self.stopAlertElevatorLightIval(self.elevatorModelOut)
-            self.barrelRoom.hideRewardUi()
 
     def enterBattleIntro(self, ts = 0):
         self._ensureFloorLoaded()
@@ -717,6 +710,8 @@ class DistributedCogdoInterior(DistributedObject.DistributedObject):
     def enterBattle(self, ts = 0):
         self._ensureFloorLoaded()
         base.transitions.noTransitions()
+        if self._wantBarrelRoom and not self.isBossFloor(self.currentFloor) and self.barrelRoom and self.barrelRoom.isLoaded():
+            self.barrelRoom.showBattleAreaLight(False)
         if self._wantBarrelRoom and self.elevatorOutOpen == 1:
             self.__playCloseElevatorOut(self.uniqueName('close-out-elevator'), delay=2)
             camera.setPos(0, -15, 6)

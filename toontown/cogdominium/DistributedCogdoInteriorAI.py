@@ -173,6 +173,8 @@ class DistributedCogdoInteriorAI(DistributedObjectAI.DistributedObjectAI):
                 'Off']),
             State.State('CollectBarrels', self.enterCollectBarrels, self.exitCollectBarrels, [
                 'BarrelRoomReward',
+                'Battle',
+                'BattleIntro',
                 'Off']),
             State.State('BarrelRoomReward', self.enterBarrelRoomReward, self.exitBarrelRoomReward, [
                 'Battle',
@@ -785,7 +787,7 @@ class DistributedCogdoInteriorAI(DistributedObjectAI.DistributedObjectAI):
     def __endCollectBarrels(self):
         if len(self.toons) > 0:
             self.notify.info('%d toons in barrel room.' % len(self.toons))
-            self.b_setState('BarrelRoomReward')
+            self.__brRewardDone()
         else:
             self.notify.warning('0 toons in barrel room.')
             self.bldg.deleteCogdoInterior()
@@ -847,17 +849,7 @@ class DistributedCogdoInteriorAI(DistributedObjectAI.DistributedObjectAI):
             self.bldg.deleteCogdoInterior()
 
     def enterBarrelRoomReward(self):
-        if self._wantBarrelRoom and not self.isBossFloor(self.currentFloor):
-            self.sendUpdate('setBarrelRoomReward', self.barrelRoom.results)
-            self.brBarrier = ToonBarrier.ToonBarrier('waitBrRewardDone', self.uniqueName('waitBrRewardDone'), self.toons, CogdoBarrelRoomConsts.RewardUiTime + 5.0, doneFunc = self.__brRewardDone)
-            for toonId in list(self.toons):
-                if not hasattr(self, 'brBarrier'):
-                    break
-                toon = self.air.doId2do.get(toonId)
-                if toon and getattr(toon, 'isDisconnected', 0):
-                    self.brBarrier.clear(toonId)
-        else:
-            self.__brRewardDone()
+        self.__brRewardDone()
 
     def exitBarrelRoomReward(self):
         if hasattr(self, 'brBarrier'):
