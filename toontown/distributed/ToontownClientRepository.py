@@ -432,6 +432,8 @@ class ToontownClientRepository(OTPClientRepository.OTPClientRepository):
             self.objectManager = None
         ToontownFriendSecret.unloadFriendSecret()
         FriendsListPanel.unloadFriendsList()
+        if getattr(self, 'onlinePlayerManager', None) is not None:
+            self.onlinePlayerManager.clearOnlineToons()
         messenger.send('cancelFriendInvitation')
         base.removeGlitchMessage()
         taskMgr.remove('avatarRequestQueueTask')
@@ -753,6 +755,8 @@ class ToontownClientRepository(OTPClientRepository.OTPClientRepository):
         self.friendsOnline = {}
         self.friendsMapPending = 0
         self.friendsListError = 0
+        if getattr(self, 'onlinePlayerManager', None) is not None:
+            self.onlinePlayerManager.clearOnlineToons()
 
     def sendGetFriendsListRequest(self):
         self.friendsMapPending = 1
