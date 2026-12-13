@@ -1,5 +1,5 @@
 from toontown.toonbase import ToontownGlobals
-from panda3d.core import DecalEffect, VirtualFileSystem, Filename
+from panda3d.core import AudioSound, DecalEffect, VirtualFileSystem, Filename
 from direct.interval.IntervalGlobal import *
 from toontown.content_pack import MusicRandomizerSongDisplay
 import json
@@ -25,13 +25,25 @@ class MusicManager:
     def playMusic(self, json_code, looping=True, volume=1.0, interrupt=True, time=0.0, refresh=False, randomToggle=False):
         import builtins
         base = getattr(builtins, 'base', None)
-        if self.previousMusic == json_code and not randomToggle:
-            return
+        if self.previousMusic == json_code and not randomToggle and not refresh:
+            curSound = self.currentMusic.get(json_code)
+            curInfo = self.currentMusicInfo.get(json_code, {})
+            if curSound is not None and curSound.status() == AudioSound.PLAYING and bool(curInfo.get("looping")) == bool(looping):
+                return
         possible_paths = self.musicJson.get('global_music', {}).get(json_code, [])
         # Don't stop when music paths being called are the same AND rando isn't on
         # Checking for self.currentMusic will catch cases where the music is force stopped anyway (entering tunnels), to just start the track anyways
-        if self.storedMusicInfo and self.currentMusic:
-            if self.storedMusicInfo.get(list(self.storedMusicInfo.keys())[0]).get("path", []) == possible_paths and not base.randomMusic:
+        if self.storedMusicInfo and self.currentMusic and not refresh:
+            storedKey = list(self.storedMusicInfo.keys())[0]
+            storedEntry = self.storedMusicInfo.get(storedKey, {})
+            curSound = self.currentMusic.get(storedKey)
+            if (
+                storedEntry.get("path", []) == possible_paths
+                and not getattr(base, 'randomMusic', False)
+                and curSound is not None
+                and curSound.status() == AudioSound.PLAYING
+                and bool(storedEntry.get("looping")) == bool(looping)
+            ):
                 return
         self.storedMusicInfo = {
             json_code: {"looping": looping, "volume": volume, "interrupt": interrupt, "time": time, "path": possible_paths}
@@ -70,12 +82,15 @@ class MusicManager:
                 json_code_path = random.choice(possible_paths)
             else:
                 return
-        self.currentMusic[json_code] = base.loader.loadMusic(json_code_path)
-        self.currentMusic[json_code].setLoop(looping)
-        self.currentMusic[json_code].setVolume(volume)
-        self.currentMusic[json_code].setTime(time)
-        self.currentMusicInfo[json_code] = {"looping": looping, "volume": volume, "interrupt": interrupt, "time": time, "path": [json_code_path]}
-        base.playMusic(self.currentMusic[json_code], looping=looping, interrupt=interrupt, volume=volume, time=time)
+        sound = base.loader.loadMusic(json_code_path)
+        if not sound:
+            return
+        self.currentMusic[json_code] = sound
+        sound.setLoop(bool(looping))
+        sound.setVolume(volume)
+        sound.setTime(time)
+        self.currentMusicInfo[json_code] = {"looping": bool(looping), "volume": volume, "interrupt": interrupt, "time": time, "path": [json_code_path]}
+        base.playMusic(sound, looping=bool(looping), interrupt=interrupt, volume=volume, time=time)
         if getattr(base, 'randomMusic', False):
             track_name = self._getTrackName(json_code_path)
             if getattr(base, 'localAvatar', None):
@@ -256,6 +271,7 @@ class MusicManager:
             self.currentMusic[music].stop()
         self.currentMusic = {}
         self.currentMusicInfo = {}
+        self.previousMusic = None
 
     def stopSpecificMusic(self, json_code):
         if json_code in list(self.currentMusic.keys()):
@@ -263,6 +279,8 @@ class MusicManager:
             # using pop just incase we try to stop a specific music that isn't in the dict
             self.currentMusic.pop(json_code, None)
             self.currentMusicInfo.pop(json_code, None)
+        if self.previousMusic == json_code:
+            self.previousMusic = None
 
     def setVolume(self, volume=1.0):
         for music in list(self.currentMusic.keys()):

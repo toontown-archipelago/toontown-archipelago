@@ -195,6 +195,7 @@ class CogdoFlyingGame(DirectObject):
         self.ignore(CogdoFlyingLegalEagle.RequestAddTargetAgainEventName)
         self.ignore(CogdoFlyingLegalEagle.RequestRemoveTargetEventName)
         self.ignore(CogdoFlyingLocalPlayer.PlayWaitingMusicEventName)
+        self.ignore(CogdoFlyingGuiManager.StartRunningOutOfTimeMusicEventName)
         if __debug__ and base.config.GetBool('schellgames-dev', True):
             self.ignore('end')
             self.ignore('home')
@@ -305,7 +306,7 @@ class CogdoFlyingGame(DirectObject):
                 gatherable.pickUp(player.toon, elapsedTime)
                 player.handleEnterGatherable(gatherable, elapsedTime)
                 if gatherable.type in [Globals.Level.GatherableTypes.InvulPowerup]:
-                    if player.toon.isLocal():
+                    if player.toon.isLocal() and self.localPlayer.state not in ['WaitingForWin', 'Win']:
                         self.audioMgr.playMusic('invul')
         else:
             self.notify.warning('Trying to pickup gatherable nonetype:%s' % pickupNum)
@@ -317,10 +318,11 @@ class CogdoFlyingGame(DirectObject):
             player = self.toonId2Player[toonId]
             if player.isBuffActive(pickupType):
                 if pickupType in [Globals.Level.GatherableTypes.InvulPowerup]:
-                    if self.guiMgr.isTimeRunningOut():
-                        self.audioMgr.playMusic('timeRunningOut')
-                    else:
-                        self.audioMgr.playMusic('normal')
+                    if player.toon.isLocal() and self.localPlayer.state not in ['WaitingForWin', 'Win']:
+                        if self.guiMgr.isTimeRunningOut():
+                            self.audioMgr.playMusic('timeRunningOut')
+                        else:
+                            self.audioMgr.playMusic('normal')
                     player.handleDebuffPowerup(pickupType, elapsedTime)
 
     def handleLocalToonEnterLegalEagle(self, eagle, collEntry):
