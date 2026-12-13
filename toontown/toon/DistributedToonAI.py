@@ -5221,8 +5221,7 @@ class DistributedToonAI(DistributedPlayerAI.DistributedPlayerAI, DistributedSmoo
             self.updateResumeContext()
             if self.isPlayerControlled() and self.archipelago_session and self.archipelago_session.client.state != APClientEnums.DISCONNECTED:
                 self.reconnectArchipelagoOnRejoin = True
-                self.archipelago_session.client.team = 999
-                self.archipelago_session.cleanup()
+                self.archipelago_session.handle_disconnect()
                 if self.air.archipelagoManager:
                     self.air.archipelagoManager.updateToonInfo(self.doId, -1, 999)
             else:
@@ -5236,10 +5235,12 @@ class DistributedToonAI(DistributedPlayerAI.DistributedPlayerAI, DistributedSmoo
             self.b_setAnimState('neutral', 1)
             if self.reconnectArchipelagoOnRejoin and self.archipelago_session:
                 self.reconnectArchipelagoOnRejoin = False
-                lastSlot = self.archipelago_session.client.slot_name
-                lastAddress = self.archipelago_session.client.address
-                self.d_sendArchipelagoMessage(f"Trying to reconnect to {lastAddress} with slot name {lastSlot}...")
-                self.archipelago_session.handle_connect()
+                lastSlot = self.getSlotName()
+                lastAddress = self.getArchipelagoIP()
+                if lastSlot and lastAddress and lastAddress != "archipelago.gg:":
+                    self.d_sendArchipelagoMessage(f"Trying to reconnect to {lastAddress} with slot name {lastSlot}...")
+                    self.archipelago_session.handle_slot(lastSlot)
+                    self.archipelago_session.handle_connect(lastAddress)
             if self.pendingReconnectChecks:
                 taskMgr.remove(self.uniqueName('flush-reconnect-checks'))
                 taskMgr.doMethodLater(2.0, self.flushReconnectChecks, self.uniqueName('flush-reconnect-checks'))
