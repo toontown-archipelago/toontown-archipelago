@@ -2166,7 +2166,7 @@ BOUNTY_LOCATIONS = [
     ToontownLocationName.LEVEL_TWELVE_COG_DEFEATED, ToontownLocationName.LEVEL_FIFTEEN_COG_DEFEATED,  # Cog tier bounty locations
     ToontownLocationName.FIVE_STORY_FIFTH_FLOOR,  # Building bounty locations
     ToontownLocationName.GARDEN_FLOWER_PLATOONIA, ToontownLocationName.CATALOG_CHECK_12,  # Estate bounty locations
-    ToontownLocationName.DDL_SHOP_3  # Pet shop locations
+    ToontownLocationName.DDL_SHOP_2  # Pet shop locations
 ]
 
 BOSS_BOUNTIES = [ToontownLocationName.SELLBOT_PROOF_1, ToontownLocationName.CASHBOT_PROOF_1, ToontownLocationName.LAWBOT_PROOF_1, ToontownLocationName.BOSSBOT_PROOF_1]
