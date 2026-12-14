@@ -104,9 +104,10 @@ class Hood(StateData.StateData):
 
     def unload(self):
         if hasattr(self, 'loader'):
-            self.notify.info('Aggressively cleaning up loader: %s' % self.loader)
-            self.loader.exit()
-            self.loader.unload()
+            if self.loader and not isinstance(self.loader, str):
+                self.notify.info('Aggressively cleaning up loader: %s' % self.loader)
+                self.loader.exit()
+                self.loader.unload()
             del self.loader
         del self.fsm
         del self.parentFSM
