@@ -1,3 +1,4 @@
+import math
 import types
 import time
 from typing import List, Union
@@ -399,10 +400,39 @@ class ToontownClientRepository(OTPClientRepository.OTPClientRepository):
 
         pad.delayDelete.destroy()
 
+    def _sanitizeResumeContext(self, resumeCtx):
+        if not isinstance(resumeCtx, dict):
+            return None
+        validLoaders = ('safeZoneLoader', 'townLoader', 'cogHQLoader', 'suitInterior', 'cogdoInterior')
+        loaderName = resumeCtx.get('loader')
+        whereName = resumeCtx.get('where')
+        hoodId = resumeCtx.get('hoodId')
+        zoneId = resumeCtx.get('zoneId')
+        shardId = resumeCtx.get('shardId')
+        if not isinstance(loaderName, str) or loaderName not in validLoaders:
+            return None
+        if not isinstance(whereName, str) or not whereName:
+            return None
+        if not isinstance(hoodId, int) or hoodId <= 0:
+            return None
+        if not isinstance(zoneId, int) or zoneId < 100 or zoneId in (OTPGlobals.QuietZone, OTPGlobals.UberZone):
+            return None
+        if zoneId >= DynamicZonesBegin and (shardId is None or shardId not in self.activeDistrictMap):
+            return None
+        if base.localAvatar.hp <= 0:
+            return None
+        sanitized = dict(resumeCtx)
+        posHpr = sanitized.get('posHpr')
+        if posHpr is not None:
+            if not (isinstance(posHpr, (list, tuple)) and len(posHpr) == 6 and all(isinstance(v, (int, float)) and math.isfinite(v) for v in posHpr)):
+                sanitized.pop('posHpr', None)
+        return sanitized
+
     def enterPlayingGame(self, *args, **kArgs):
         OTPClientRepository.OTPClientRepository.enterPlayingGame(self, *args, **kArgs)
         resumeCtx = getattr(base.localAvatar, 'pendingResumeContext', None)
         base.localAvatar.pendingResumeContext = None
+        resumeCtx = self._sanitizeResumeContext(resumeCtx)
         if resumeCtx:
             self.pendingResumeStatus = resumeCtx
             shardId = resumeCtx.get('shardId')

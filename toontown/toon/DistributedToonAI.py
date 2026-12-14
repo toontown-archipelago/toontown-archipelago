@@ -5289,26 +5289,64 @@ class DistributedToonAI(DistributedPlayerAI.DistributedPlayerAI, DistributedSmoo
         if self.isDisconnected:
             self.b_setResumeContext('')
 
+    def _validPosHpr(self, posHpr):
+        if not posHpr or len(posHpr) != 6:
+            return False
+        return all(isinstance(v, (int, float)) and math.isfinite(v) for v in posHpr)
+
+    def _validBattleId(self):
+        battleId = self.getBattleId()
+        if battleId and battleId not in self.air.doId2do:
+            return 0
+        return battleId
+
     def updateResumeContext(self):
-        if self.currentInstanceInfo:
-            ctx = {
-                'shardId': self.air.districtId,
-                'hoodId': self.currentInstanceInfo['hoodId'],
-                'zoneId': self.currentInstanceInfo['zoneId'],
-                'loader': self.currentInstanceInfo['loader'],
-                'where': self.currentInstanceInfo['where'],
-                'extra': self.currentInstanceInfo.get('extra', {}),
-                'battleId': self.getBattleId(),
-            }
-            if self.savedPosHpr and not self.currentInstanceInfo.get('resetPos', False):
-                ctx['posHpr'] = self.savedPosHpr
-            self.b_setResumeContext(json.dumps(ctx))
+        if self.hp <= 0:
+            self.b_setResumeContext('')
             return
-        if 100 <= self.zoneId < ToontownGlobals.DynamicZonesBegin:
-            hoodId = ZoneUtil.getHoodId(self.zoneId)
-            loaderName = ZoneUtil.getLoaderName(self.zoneId)
-            whereName = ZoneUtil.getToonWhereName(self.zoneId)
-            if whereName == 'toonInterior' and (self.zoneId == self.lastClearedInstanceZone or self.hp <= 0):
+        if self.currentInstanceInfo:
+            instDoId = self.currentInstanceInfo.get('doId')
+            instZoneId = self.currentInstanceInfo.get('zoneId', 0)
+            instHoodId = self.currentInstanceInfo.get('hoodId', 0)
+            instLoader = self.currentInstanceInfo.get('loader')
+            instWhere = self.currentInstanceInfo.get('where')
+            if (
+                (instDoId and instDoId not in self.air.doId2do)
+                or not instHoodId
+                or not instZoneId
+                or instZoneId in (OTPGlobals.QuietZone, OTPGlobals.UberZone)
+                or not instLoader
+                or not instWhere
+            ):
+                self.notify.warning('Clearing stale currentInstanceInfo for av %s: %s' % (self.doId, self.currentInstanceInfo))
+                self.clearInstanceInfo()
+            else:
+                ctx = {
+                    'shardId': self.air.districtId,
+                    'hoodId': instHoodId,
+                    'zoneId': instZoneId,
+                    'loader': instLoader,
+                    'where': instWhere,
+                    'extra': self.currentInstanceInfo.get('extra', {}),
+                    'battleId': self._validBattleId(),
+                }
+                if self._validPosHpr(self.savedPosHpr) and not self.currentInstanceInfo.get('resetPos', False):
+                    ctx['posHpr'] = self.savedPosHpr
+                self.b_setResumeContext(json.dumps(ctx))
+                return
+        if 100 <= self.zoneId < ToontownGlobals.DynamicZonesBegin and self.zoneId not in (OTPGlobals.QuietZone, OTPGlobals.UberZone):
+            try:
+                hoodId = ZoneUtil.getHoodId(self.zoneId)
+                loaderName = ZoneUtil.getLoaderName(self.zoneId)
+                whereName = ZoneUtil.getToonWhereName(self.zoneId)
+            except Exception as e:
+                self.notify.warning('Invalid zone %s in updateResumeContext for av %s: %s' % (self.zoneId, self.doId, e))
+                self.b_setResumeContext('')
+                return
+            if not hoodId or not loaderName or not whereName:
+                self.b_setResumeContext('')
+                return
+            if whereName == 'toonInterior' and self.zoneId == self.lastClearedInstanceZone:
                 self.b_setResumeContext('')
                 return
             ctx = {
@@ -5318,9 +5356,9 @@ class DistributedToonAI(DistributedPlayerAI.DistributedPlayerAI, DistributedSmoo
                 'loader': loaderName,
                 'where': whereName,
                 'extra': {},
-                'battleId': self.getBattleId(),
+                'battleId': self._validBattleId(),
             }
-            if whereName != 'playground' and self.savedPosHpr:
+            if whereName != 'playground' and self._validPosHpr(self.savedPosHpr):
                 ctx['posHpr'] = self.savedPosHpr
             self.b_setResumeContext(json.dumps(ctx))
             return
