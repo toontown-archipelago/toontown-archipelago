@@ -25,11 +25,11 @@ class DistCogdoGameAI(DistCogdoGameBase, DistributedObjectAI):
         self.loadFSM.enterInitialState()
         self.fsm = ClassicFSM.ClassicFSM('DistCogdoGameAI', [
             State.State('Visible', self.enterVisible, self.exitVisible, [
-                'Intro']),
+                'Intro', 'Off']),
             State.State('Intro', self.enterIntro, self.exitIntro, [
-                'Game']),
+                'Game', 'Off']),
             State.State('Game', self.enterGame, self.exitGame, [
-                'Finish']),
+                'Finish', 'Off']),
             State.State('Finish', self.enterFinish, self.exitFinish, [
                 'Off']),
             State.State('Off', self.enterOff, self.exitOff, [

@@ -24,10 +24,10 @@ class DistCogdoGame(DistCogdoGameBase, DistributedObject):
         self._waitingStartLabel.hide()
         self.loadFSM = ClassicFSM.ClassicFSM('DistCogdoGame.loaded', [State.State('NotLoaded', self.enterNotLoaded, self.exitNotLoaded, ['Loaded']), State.State('Loaded', self.enterLoaded, self.exitLoaded, ['NotLoaded'])], 'NotLoaded', 'NotLoaded')
         self.loadFSM.enterInitialState()
-        self.fsm = ClassicFSM.ClassicFSM('DistCogdoGame', [State.State('Visible', self.enterVisible, self.exitVisible, ['Intro', 'Game', 'Finish']),
-         State.State('Intro', self.enterIntro, self.exitIntro, ['WaitServerStart', 'Game']),
-         State.State('WaitServerStart', self.enterWaitServerStart, self.exitWaitServerStart, ['Game']),
-         State.State('Game', self.enterGame, self.exitGame, ['Finish']),
+        self.fsm = ClassicFSM.ClassicFSM('DistCogdoGame', [State.State('Visible', self.enterVisible, self.exitVisible, ['Intro', 'Game', 'Finish', 'Off']),
+         State.State('Intro', self.enterIntro, self.exitIntro, ['WaitServerStart', 'Game', 'Off']),
+         State.State('WaitServerStart', self.enterWaitServerStart, self.exitWaitServerStart, ['Game', 'Off']),
+         State.State('Game', self.enterGame, self.exitGame, ['Finish', 'Off']),
          State.State('Finish', self.enterFinish, self.exitFinish, ['Off']),
          State.State('Off', self.enterOff, self.exitOff, ['Visible'])], 'Off', 'Off')
         self.fsm.enterInitialState()

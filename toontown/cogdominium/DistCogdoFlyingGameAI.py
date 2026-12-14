@@ -148,9 +148,10 @@ class DistCogdoFlyingGameAI(DistCogdoGameAI):
             self.memoCount = 0
         elif action == Globals.AI.GameActions.Died:
             self.toonDied(av)
-            self.sendUpdate('toonDied', [
-                senderId,
-                self.getCurrentNetworkTime()])
+            if self.isGenerated() and not self.isDeleted() and self._gameState:
+                self.sendUpdate('toonDied', [
+                    senderId,
+                    self.getCurrentNetworkTime()])
         elif action == Globals.AI.GameActions.Spawn:
             self.sendUpdate('toonSpawn', [
                 senderId,
