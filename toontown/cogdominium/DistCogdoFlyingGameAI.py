@@ -179,8 +179,9 @@ class DistCogdoFlyingGameAI(DistCogdoGameAI):
             if pickupNum not in self.pickups:
                 self.pickups.append(pickupNum)
                 self.memoCount += 1
+                if self.memoCount >= 20:
+                    self._interior.awardFieldOfficeCheck('memos_20')
                 self.d_broadcastPickup(senderId, pickupNum, self.getCurrentNetworkTime())
-
         else:
             self.d_broadcastPickup(senderId, pickupNum, self.getCurrentNetworkTime())
             if pickupType == Globals.Level.GatherableTypes.LaffPowerup:

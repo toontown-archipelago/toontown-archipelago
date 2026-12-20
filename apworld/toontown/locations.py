@@ -115,21 +115,27 @@ class ToontownLocationName(Enum):
     DDL_SELLBOT_FO_4_MOVERS =                   "DDL Sellbot FO - 4 Big Cogs Destroyed"
     DDL_SELLBOT_FO_10_JOKES =                   "DDL Sellbot FO - 10 Jokes Recovered as a Team"
     DDL_SELLBOT_FO_VICTORY =                    "DDL Sellbot FO - Victory"
+    TTC_LAWBOT_FO_20_MEMOS =                    "TTC Lawbot FO - 20 Memos Recovered as a Team"
     TTC_LAWBOT_FO_FLYING =                      "TTC Lawbot FO - Win Flying Minigame"
     TTC_LAWBOT_FO_FIRST_BATTLE =                "TTC Lawbot FO - Defeat First Battle"
     TTC_LAWBOT_FO_VICTORY =                     "TTC Lawbot FO - Victory"
+    DD_LAWBOT_FO_20_MEMOS =                     "DD Lawbot FO - 20 Memos Recovered as a Team"
     DD_LAWBOT_FO_FLYING =                       "DD Lawbot FO - Win Flying Minigame"
     DD_LAWBOT_FO_FIRST_BATTLE =                 "DD Lawbot FO - Defeat First Battle"
     DD_LAWBOT_FO_VICTORY =                      "DD Lawbot FO - Victory"
+    DG_LAWBOT_FO_20_MEMOS =                     "DG Lawbot FO - 20 Memos Recovered as a Team"
     DG_LAWBOT_FO_FLYING =                       "DG Lawbot FO - Win Flying Minigame"
     DG_LAWBOT_FO_FIRST_BATTLE =                 "DG Lawbot FO - Defeat First Battle"
     DG_LAWBOT_FO_VICTORY =                      "DG Lawbot FO - Victory"
+    MML_LAWBOT_FO_20_MEMOS =                    "MML Lawbot FO - 20 Memos Recovered as a Team"
     MML_LAWBOT_FO_FLYING =                      "MML Lawbot FO - Win Flying Minigame"
     MML_LAWBOT_FO_FIRST_BATTLE =                "MML Lawbot FO - Defeat First Battle"
     MML_LAWBOT_FO_VICTORY =                     "MML Lawbot FO - Victory"
+    TB_LAWBOT_FO_20_MEMOS =                     "TB Lawbot FO - 20 Memos Recovered as a Team"
     TB_LAWBOT_FO_FLYING =                       "TB Lawbot FO - Win Flying Minigame"
     TB_LAWBOT_FO_FIRST_BATTLE =                 "TB Lawbot FO - Defeat First Battle"
     TB_LAWBOT_FO_VICTORY =                      "TB Lawbot FO - Victory"
+    DDL_LAWBOT_FO_20_MEMOS =                    "DDL Lawbot FO - 20 Memos Recovered as a Team"
     DDL_LAWBOT_FO_FLYING =                      "DDL Lawbot FO - Win Flying Minigame"
     DDL_LAWBOT_FO_FIRST_BATTLE =                "DDL Lawbot FO - Defeat First Battle"
     DDL_LAWBOT_FO_VICTORY =                     "DDL Lawbot FO - Victory"
@@ -2100,21 +2106,27 @@ LOCATION_DEFINITIONS: List[ToontownLocationDefinition] = [
     ToontownLocationDefinition(ToontownLocationName.DDL_SELLBOT_FO_VICTORY,             ToontownLocationType.SELLBOT_FO, ToontownRegionName.DDL, [Rule.CanDDLFieldOffice]),
     # endregion
     # region LB Field Offices
+    ToontownLocationDefinition(ToontownLocationName.TTC_LAWBOT_FO_20_MEMOS,             ToontownLocationType.LAWBOT_FO,  ToontownRegionName.TTC, [Rule.CanTTCFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.TTC_LAWBOT_FO_FLYING,               ToontownLocationType.LAWBOT_FO,  ToontownRegionName.TTC, [Rule.CanTTCFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.TTC_LAWBOT_FO_FIRST_BATTLE,         ToontownLocationType.LAWBOT_FO,  ToontownRegionName.TTC, [Rule.CanTTCFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.TTC_LAWBOT_FO_VICTORY,              ToontownLocationType.LAWBOT_FO,  ToontownRegionName.TTC, [Rule.CanTTCFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.DD_LAWBOT_FO_20_MEMOS,              ToontownLocationType.LAWBOT_FO,  ToontownRegionName.DD,  [Rule.CanDDFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.DD_LAWBOT_FO_FLYING,                ToontownLocationType.LAWBOT_FO,  ToontownRegionName.DD,  [Rule.CanDDFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.DD_LAWBOT_FO_FIRST_BATTLE,          ToontownLocationType.LAWBOT_FO,  ToontownRegionName.DD,  [Rule.CanDDFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.DD_LAWBOT_FO_VICTORY,               ToontownLocationType.LAWBOT_FO,  ToontownRegionName.DD,  [Rule.CanDDFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.DG_LAWBOT_FO_20_MEMOS,              ToontownLocationType.LAWBOT_FO,  ToontownRegionName.DG,  [Rule.CanDGFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.DG_LAWBOT_FO_FLYING,                ToontownLocationType.LAWBOT_FO,  ToontownRegionName.DG,  [Rule.CanDGFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.DG_LAWBOT_FO_FIRST_BATTLE,          ToontownLocationType.LAWBOT_FO,  ToontownRegionName.DG,  [Rule.CanDGFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.DG_LAWBOT_FO_VICTORY,               ToontownLocationType.LAWBOT_FO,  ToontownRegionName.DG,  [Rule.CanDGFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.MML_LAWBOT_FO_20_MEMOS,             ToontownLocationType.LAWBOT_FO,  ToontownRegionName.MML, [Rule.CanMMLFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.MML_LAWBOT_FO_FLYING,               ToontownLocationType.LAWBOT_FO,  ToontownRegionName.MML, [Rule.CanMMLFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.MML_LAWBOT_FO_FIRST_BATTLE,         ToontownLocationType.LAWBOT_FO,  ToontownRegionName.MML, [Rule.CanMMLFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.MML_LAWBOT_FO_VICTORY,              ToontownLocationType.LAWBOT_FO,  ToontownRegionName.MML, [Rule.CanMMLFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.TB_LAWBOT_FO_20_MEMOS,              ToontownLocationType.LAWBOT_FO,  ToontownRegionName.TB,  [Rule.CanTBFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.TB_LAWBOT_FO_FLYING,                ToontownLocationType.LAWBOT_FO,  ToontownRegionName.TB,  [Rule.CanTBFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.TB_LAWBOT_FO_FIRST_BATTLE,          ToontownLocationType.LAWBOT_FO,  ToontownRegionName.TB,  [Rule.CanTBFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.TB_LAWBOT_FO_VICTORY,               ToontownLocationType.LAWBOT_FO,  ToontownRegionName.TB,  [Rule.CanTBFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.DDL_LAWBOT_FO_20_MEMOS,             ToontownLocationType.LAWBOT_FO,  ToontownRegionName.DDL,  [Rule.CanDDLFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.DDL_LAWBOT_FO_FLYING,               ToontownLocationType.LAWBOT_FO,  ToontownRegionName.DDL, [Rule.CanDDLFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.DDL_LAWBOT_FO_FIRST_BATTLE,         ToontownLocationType.LAWBOT_FO,  ToontownRegionName.DDL, [Rule.CanDDLFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.DDL_LAWBOT_FO_VICTORY,              ToontownLocationType.LAWBOT_FO,  ToontownRegionName.DDL, [Rule.CanDDLFieldOffice]),

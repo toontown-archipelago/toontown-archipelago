@@ -79,31 +79,37 @@ FO_CHECK_LOCATIONS = {
         'victory': locations.ToontownLocationName.DDL_SELLBOT_FO_VICTORY,
     },
     (ToontownGlobals.ToontownCentral, 'l'): {
+        'memos_20': locations.ToontownLocationName.TTC_LAWBOT_FO_20_MEMOS,
         'flying': locations.ToontownLocationName.TTC_LAWBOT_FO_FLYING,
         'first_battle': locations.ToontownLocationName.TTC_LAWBOT_FO_FIRST_BATTLE,
         'victory': locations.ToontownLocationName.TTC_LAWBOT_FO_VICTORY,
     },
     (ToontownGlobals.DonaldsDock, 'l'): {
+        'memos_20': locations.ToontownLocationName.DD_LAWBOT_FO_20_MEMOS,
         'flying': locations.ToontownLocationName.DD_LAWBOT_FO_FLYING,
         'first_battle': locations.ToontownLocationName.DD_LAWBOT_FO_FIRST_BATTLE,
         'victory': locations.ToontownLocationName.DD_LAWBOT_FO_VICTORY,
     },
     (ToontownGlobals.DaisyGardens, 'l'): {
+        'memos_20': locations.ToontownLocationName.DG_LAWBOT_FO_20_MEMOS,
         'flying': locations.ToontownLocationName.DG_LAWBOT_FO_FLYING,
         'first_battle': locations.ToontownLocationName.DG_LAWBOT_FO_FIRST_BATTLE,
         'victory': locations.ToontownLocationName.DG_LAWBOT_FO_VICTORY,
     },
     (ToontownGlobals.MinniesMelodyland, 'l'): {
+        'memos_20': locations.ToontownLocationName.MML_LAWBOT_FO_20_MEMOS,
         'flying': locations.ToontownLocationName.MML_LAWBOT_FO_FLYING,
         'first_battle': locations.ToontownLocationName.MML_LAWBOT_FO_FIRST_BATTLE,
         'victory': locations.ToontownLocationName.MML_LAWBOT_FO_VICTORY,
     },
     (ToontownGlobals.TheBrrrgh, 'l'): {
+        'memos_20': locations.ToontownLocationName.TB_LAWBOT_FO_20_MEMOS,
         'flying': locations.ToontownLocationName.TB_LAWBOT_FO_FLYING,
         'first_battle': locations.ToontownLocationName.TB_LAWBOT_FO_FIRST_BATTLE,
         'victory': locations.ToontownLocationName.TB_LAWBOT_FO_VICTORY,
     },
     (ToontownGlobals.DonaldsDreamland, 'l'): {
+        'memos_20': locations.ToontownLocationName.DDL_LAWBOT_FO_20_MEMOS,
         'flying': locations.ToontownLocationName.DDL_LAWBOT_FO_FLYING,
         'first_battle': locations.ToontownLocationName.DDL_LAWBOT_FO_FIRST_BATTLE,
         'victory': locations.ToontownLocationName.DDL_LAWBOT_FO_VICTORY,
