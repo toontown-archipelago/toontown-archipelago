@@ -185,8 +185,11 @@ def CanEnterFacility(state: CollectionState, locentr: LocEntrDef, world: MultiWo
 
 
 @rule(Rule.Has20PercentMax, 0.2)
+@rule(Rule.Has30PercentMax, 0.3)
 @rule(Rule.Has40PercentMax, 0.4)
+@rule(Rule.Has50PercentMax, 0.5)
 @rule(Rule.Has60PercentMax, 0.6)
+@rule(Rule.Has70PercentMax, 0.7)
 @rule(Rule.Has80PercentMax, 0.8)
 def HasEnoughLaff(state: CollectionState, locentr: LocEntrDef, world: MultiWorld, player: int, options, argument: Tuple = None):
     if isinstance(options, ToontownOptions):
@@ -213,7 +216,7 @@ def HasEnoughLaff(state: CollectionState, locentr: LocEntrDef, world: MultiWorld
     laff_logic_threshold = argument[0]
     if hard_combat_logic:
         # We can't reliably lower this by 10%, only 5% instead
-        if laff_logic_threshold == 0.2:
+        if laff_logic_threshold <= 0.3:
             laff_logic_threshold -= 0.05
         else:
             laff_logic_threshold -= 0.1
@@ -752,10 +755,12 @@ def CanReachHighCogTier(state: CollectionState, locentr: LocEntrDef, world: Mult
     CanBBHQ = state.can_reach(ToontownRegionName.BBHQ.value, None, player)
     CanBullion = passes_rule(Rule.BullionMintKey, *args) \
                  and passes_rule(Rule.HasLevelSixOffenseGag, *args) \
-                 and passes_rule(Rule.Has60PercentMax, *args)
+                 and passes_rule(Rule.Has60PercentMax, *args) \
+                 and passes_rule(Rule.CanJump, state, locentr, world, player, options)
     CanDOffice = passes_rule(Rule.OfficeDKey, *args) \
                  and passes_rule(Rule.HasLevelSevenOffenseGag, *args) \
-                 and passes_rule(Rule.Has60PercentMax, *args)
+                 and passes_rule(Rule.Has60PercentMax, *args) \
+                 and passes_rule(Rule.CanJump, state, locentr, world, player, options)
     CanBackThree = passes_rule(Rule.BackThreeKey, *args) \
                    and passes_rule(Rule.HasLevelSevenOffenseGag, *args) \
                    and passes_rule(Rule.Has60PercentMax, *args)
@@ -968,40 +973,47 @@ def CanMaxCogTier(state: CollectionState, locentr: LocEntrDef, world: MultiWorld
 
     CanFrontFactory = passes_rule(Rule.FrontFactoryKey, state, locentr, world, player, options) \
                       and passes_rule(Rule.HasLevelFourOffenseGag, state, locentr, world, player, options) \
-                      and passes_rule(Rule.Has40PercentMax, state, locentr, world, player, options)
+                      and passes_rule(Rule.Has30PercentMax, state, locentr, world, player, options)
     CanSideFactory = passes_rule(Rule.SideFactoryKey, state, locentr, world, player, options) \
                      and passes_rule(Rule.HasLevelFiveOffenseGag, state, locentr, world, player, options) \
-                     and passes_rule(Rule.Has40PercentMax, state, locentr, world, player, options)
+                     and passes_rule(Rule.Has50PercentMax, state, locentr, world, player, options)
     CanCoin = passes_rule(Rule.CoinMintKey, state, locentr, world, player, options) \
               and passes_rule(Rule.HasLevelFourOffenseGag, state, locentr, world, player, options) \
-              and passes_rule(Rule.Has40PercentMax, state, locentr, world, player, options)
+              and passes_rule(Rule.Has30PercentMax, state, locentr, world, player, options) \
+                 and passes_rule(Rule.CanJump, state, locentr, world, player, options)
     CanDollar = passes_rule(Rule.DollarMintKey, state, locentr, world, player, options) \
                 and passes_rule(Rule.HasLevelFiveOffenseGag, state, locentr, world, player, options) \
-                and passes_rule(Rule.Has40PercentMax, state, locentr, world, player, options)
+                and passes_rule(Rule.Has50PercentMax, state, locentr, world, player, options) \
+                 and passes_rule(Rule.CanJump, state, locentr, world, player, options)
     CanBullion = passes_rule(Rule.BullionMintKey, state, locentr, world, player, options) \
                  and passes_rule(Rule.HasLevelSixOffenseGag, state, locentr, world, player, options) \
-                 and passes_rule(Rule.Has60PercentMax, state, locentr, world, player, options)
+                 and passes_rule(Rule.Has60PercentMax, state, locentr, world, player, options) \
+                 and passes_rule(Rule.CanJump, state, locentr, world, player, options)
     CanAOffice = passes_rule(Rule.OfficeAKey, state, locentr, world, player, options) \
                  and passes_rule(Rule.HasLevelFourOffenseGag, state, locentr, world, player, options) \
-                 and passes_rule(Rule.Has40PercentMax, state, locentr, world, player, options)
+                 and passes_rule(Rule.Has30PercentMax, state, locentr, world, player, options) \
+                 and passes_rule(Rule.CanJump, state, locentr, world, player, options)
     CanBOffice = passes_rule(Rule.OfficeBKey, state, locentr, world, player, options) \
                  and passes_rule(Rule.HasLevelFiveOffenseGag, state, locentr, world, player, options) \
-                 and passes_rule(Rule.Has40PercentMax, state, locentr, world, player, options)
+                 and passes_rule(Rule.Has50PercentMax, state, locentr, world, player, options) \
+                 and passes_rule(Rule.CanJump, state, locentr, world, player, options)
     CanCOffice = passes_rule(Rule.OfficeCKey, state, locentr, world, player, options) \
                  and passes_rule(Rule.HasLevelSixOffenseGag, state, locentr, world, player, options) \
-                 and passes_rule(Rule.Has60PercentMax, state, locentr, world, player, options)
+                 and passes_rule(Rule.Has60PercentMax, state, locentr, world, player, options) \
+                 and passes_rule(Rule.CanJump, state, locentr, world, player, options)
     CanDOffice = passes_rule(Rule.OfficeDKey, state, locentr, world, player, options) \
                  and passes_rule(Rule.HasLevelSevenOffenseGag, state, locentr, world, player, options) \
-                 and passes_rule(Rule.Has60PercentMax, state, locentr, world, player, options)
+                 and passes_rule(Rule.Has70PercentMax, state, locentr, world, player, options) \
+                 and passes_rule(Rule.CanJump, state, locentr, world, player, options)
     CanFrontOne = passes_rule(Rule.FrontOneKey, state, locentr, world, player, options) \
                   and passes_rule(Rule.HasLevelFiveOffenseGag, state, locentr, world, player, options) \
                   and passes_rule(Rule.Has40PercentMax, state, locentr, world, player, options)
     CanMiddleTwo = passes_rule(Rule.MiddleTwoKey, state, locentr, world, player, options) \
                    and passes_rule(Rule.HasLevelSixOffenseGag, state, locentr, world, player, options) \
-                   and passes_rule(Rule.Has60PercentMax, state, locentr, world, player, options)
+                   and passes_rule(Rule.Has50PercentMax, state, locentr, world, player, options)
     CanBackThree = passes_rule(Rule.BackThreeKey, state, locentr, world, player, options) \
                    and passes_rule(Rule.HasLevelSevenOffenseGag, state, locentr, world, player, options) \
-                   and passes_rule(Rule.Has60PercentMax, state, locentr, world, player, options)
+                   and passes_rule(Rule.Has70PercentMax, state, locentr, world, player, options)
     CanOneStory = passes_rule(Rule.OneStory, state, locentr, world, player, options)
     CanTwoStory = passes_rule(Rule.TwoStory, state, locentr, world, player, options)
     CanThreeStory = passes_rule(Rule.ThreeStory, state, locentr, world, player, options)
@@ -1246,17 +1258,17 @@ def CanMaxCogTier(state: CollectionState, locentr: LocEntrDef, world: MultiWorld
 def CanDoAnyFacility(state: CollectionState, locentr: LocEntrDef, world: MultiWorld, player: int, options, argument: Tuple = None):
     CanFrontFactory = passes_rule(Rule.FrontFactoryKey, state, locentr, world, player, options) \
                       and passes_rule(Rule.HasLevelFourOffenseGag, state, locentr, world, player, options) \
-                      and passes_rule(Rule.Has40PercentMax, state, locentr, world, player, options)
+                      and passes_rule(Rule.Has30PercentMax, state, locentr, world, player, options)
     CanSideFactory = passes_rule(Rule.SideFactoryKey, state, locentr, world, player, options) \
                      and passes_rule(Rule.HasLevelFiveOffenseGag, state, locentr, world, player, options) \
-                     and passes_rule(Rule.Has40PercentMax, state, locentr, world, player, options)
+                     and passes_rule(Rule.Has50PercentMax, state, locentr, world, player, options)
     CanCoin = passes_rule(Rule.CoinMintKey, state, locentr, world, player, options) \
               and passes_rule(Rule.HasLevelFourOffenseGag, state, locentr, world, player, options) \
-              and passes_rule(Rule.Has40PercentMax, state, locentr, world, player, options) \
+              and passes_rule(Rule.Has30PercentMax, state, locentr, world, player, options) \
               and passes_rule(Rule.CanJump, state, locentr, world, player, options)
     CanDollar = passes_rule(Rule.DollarMintKey, state, locentr, world, player, options) \
                 and passes_rule(Rule.HasLevelFiveOffenseGag, state, locentr, world, player, options) \
-                and passes_rule(Rule.Has40PercentMax, state, locentr, world, player, options) \
+                and passes_rule(Rule.Has50PercentMax, state, locentr, world, player, options) \
                 and passes_rule(Rule.CanJump, state, locentr, world, player, options)
     CanBullion = passes_rule(Rule.BullionMintKey, state, locentr, world, player, options) \
                  and passes_rule(Rule.HasLevelSixOffenseGag, state, locentr, world, player, options) \
@@ -1264,11 +1276,11 @@ def CanDoAnyFacility(state: CollectionState, locentr: LocEntrDef, world: MultiWo
                  and passes_rule(Rule.CanJump, state, locentr, world, player, options)
     CanAOffice = passes_rule(Rule.OfficeAKey, state, locentr, world, player, options) \
                  and passes_rule(Rule.HasLevelFourOffenseGag, state, locentr, world, player, options) \
-                 and passes_rule(Rule.Has40PercentMax, state, locentr, world, player, options) \
+                 and passes_rule(Rule.Has30PercentMax, state, locentr, world, player, options) \
                  and passes_rule(Rule.CanJump, state, locentr, world, player, options)
     CanBOffice = passes_rule(Rule.OfficeBKey, state, locentr, world, player, options) \
                  and passes_rule(Rule.HasLevelFiveOffenseGag, state, locentr, world, player, options) \
-                 and passes_rule(Rule.Has40PercentMax, state, locentr, world, player, options) \
+                 and passes_rule(Rule.Has50PercentMax, state, locentr, world, player, options) \
                  and passes_rule(Rule.CanJump, state, locentr, world, player, options)
     CanCOffice = passes_rule(Rule.OfficeCKey, state, locentr, world, player, options) \
                  and passes_rule(Rule.HasLevelSixOffenseGag, state, locentr, world, player, options) \
@@ -1276,17 +1288,17 @@ def CanDoAnyFacility(state: CollectionState, locentr: LocEntrDef, world: MultiWo
                  and passes_rule(Rule.CanJump, state, locentr, world, player, options)
     CanDOffice = passes_rule(Rule.OfficeDKey, state, locentr, world, player, options) \
                  and passes_rule(Rule.HasLevelSevenOffenseGag, state, locentr, world, player, options) \
-                 and passes_rule(Rule.Has60PercentMax, state, locentr, world, player, options) \
+                 and passes_rule(Rule.Has70PercentMax, state, locentr, world, player, options) \
                  and passes_rule(Rule.CanJump, state, locentr, world, player, options)
     CanFrontOne = passes_rule(Rule.FrontOneKey, state, locentr, world, player, options) \
                   and passes_rule(Rule.HasLevelFiveOffenseGag, state, locentr, world, player, options) \
                   and passes_rule(Rule.Has40PercentMax, state, locentr, world, player, options)
     CanMiddleTwo = passes_rule(Rule.MiddleTwoKey, state, locentr, world, player, options) \
                    and passes_rule(Rule.HasLevelSixOffenseGag, state, locentr, world, player, options) \
-                   and passes_rule(Rule.Has60PercentMax, state, locentr, world, player, options)
+                   and passes_rule(Rule.Has50PercentMax, state, locentr, world, player, options)
     CanBackThree = passes_rule(Rule.BackThreeKey, state, locentr, world, player, options) \
                    and passes_rule(Rule.HasLevelSevenOffenseGag, state, locentr, world, player, options) \
-                   and passes_rule(Rule.Has60PercentMax, state, locentr, world, player, options)
+                   and passes_rule(Rule.Has70PercentMax, state, locentr, world, player, options)
     facilities = [CanFrontFactory, CanSideFactory,
                   CanCoin, CanDollar, CanBullion,
                   CanAOffice, CanBOffice, CanCOffice, CanDOffice,
@@ -1323,7 +1335,7 @@ def CanReachBldg(state: CollectionState, locentr: LocEntrDef, world: MultiWorld,
             ToontownRegionName.TB,
             ToontownRegionName.DDL
         ]
-        laff_rule = Rule.Has40PercentMax
+        laff_rule = Rule.Has30PercentMax
         gag_rule = Rule.HasLevelFiveOffenseGag
     elif argument[0] == 4:
         pgs = [
@@ -1332,7 +1344,7 @@ def CanReachBldg(state: CollectionState, locentr: LocEntrDef, world: MultiWorld,
             ToontownRegionName.TB,
             ToontownRegionName.DDL,
         ]
-        laff_rule = Rule.Has60PercentMax
+        laff_rule = Rule.Has50PercentMax
         gag_rule = Rule.HasLevelSixOffenseGag
     elif argument[0] == 5:
         pgs = [
@@ -1345,10 +1357,10 @@ def CanReachBldg(state: CollectionState, locentr: LocEntrDef, world: MultiWorld,
     return any(state.can_reach(pg.value, None, player) for pg in pgs) and passes_rule(laff_rule, *args) and passes_rule(gag_rule, *args)
 
 
-@rule(Rule.CanTTCFieldOffice, ToontownRegionName.TTC, Rule.Has40PercentMax, Rule.HasLevelFiveOffenseGag)
-@rule(Rule.CanDDFieldOffice,  ToontownRegionName.DD,  Rule.Has40PercentMax, Rule.HasLevelFiveOffenseGag)
-@rule(Rule.CanDGFieldOffice,  ToontownRegionName.DG,  Rule.Has60PercentMax, Rule.HasLevelSixOffenseGag)
-@rule(Rule.CanMMLFieldOffice, ToontownRegionName.MML, Rule.Has60PercentMax, Rule.HasLevelSixOffenseGag)
+@rule(Rule.CanTTCFieldOffice, ToontownRegionName.TTC, Rule.Has30PercentMax, Rule.HasLevelFiveOffenseGag)
+@rule(Rule.CanDDFieldOffice,  ToontownRegionName.DD,  Rule.Has30PercentMax, Rule.HasLevelFiveOffenseGag)
+@rule(Rule.CanDGFieldOffice,  ToontownRegionName.DG,  Rule.Has50PercentMax, Rule.HasLevelSixOffenseGag)
+@rule(Rule.CanMMLFieldOffice, ToontownRegionName.MML, Rule.Has50PercentMax, Rule.HasLevelSixOffenseGag)
 @rule(Rule.CanTBFieldOffice,  ToontownRegionName.TB,  Rule.Has60PercentMax, Rule.HasLevelSevenOffenseGag)
 @rule(Rule.CanDDLFieldOffice, ToontownRegionName.DDL, Rule.Has80PercentMax, Rule.HasLevelEightOffenseGag)
 def CanDoFieldOffice(state: CollectionState, locentr: LocEntrDef, world: MultiWorld, player: int, options, argument: Tuple = None):
