@@ -22,6 +22,7 @@ from toontown.archipelago.util.HintContainer import HintContainer
 from toontown.archipelago.util.global_text_properties import MinimalJsonMessagePart
 from toontown.archipelago.util.net_utils import ClientStatus
 from apworld.toontown.options import DeathLinkOption
+from toontown.archipelago.util.global_text_properties import MinimalJsonMessagePart, get_raw_formatted_string
 
 if TYPE_CHECKING:
     from toontown.toon.DistributedToonAI import DistributedToonAI
@@ -33,6 +34,9 @@ class ArchipelagoSession:
         self.avatar = avatar  # The avatar that owns this session, DistributedToonAI
         self.client = ArchipelagoClient(self.avatar, self.avatar.getName())  # The client responsible for socket communication
         self.hint_container: HintContainer = HintContainer(self.avatar.doId)
+
+        # If we want to ignore the version popup or not.
+        self.ignore_version_mismatch: bool = False
 
         self.default_ip = os.getenv("ARCHIPELAGO_IP", "127.0.0.1")
         self.connect_tried = False
@@ -50,9 +54,12 @@ class ArchipelagoSession:
         except Exception as e:
             self.avatar.d_setSystemMessage(0, f"{e}")
 
-    def handle_disconnect(self):
+    def handle_disconnect(self, due_to_mismatch=False):
         if self.client.is_connected():
             self.avatar.d_setSystemMessage(0, "Disconnected from the Archipelago session.")
+        if due_to_mismatch:
+            self.avatar.d_sendArchipelagoMessage(get_raw_formatted_string([MinimalJsonMessagePart(f"DISCONNECTED: Version mismatch between game and apworld.", color='red')]))
+            self.ignore_version_mismatch = True
         self.client.team = 999
         self.client.stop()
 

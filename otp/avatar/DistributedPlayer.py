@@ -149,13 +149,13 @@ class DistributedPlayer(DistributedAvatar.DistributedAvatar, PlayerBase.PlayerBa
         if base.settings.get('new-popup'):
             taskMgr.doMethodLater(0.15, self.displayArchipelagoMessage, 'secondMessage')
 
-    def setVersionMismatchMessage(self, ap_version: str, game_version: str):
+    def setVersionMismatchMessage(self, ap_version: str, game_version: str, ignored: str):
         self.apVersion = ap_version
         self.gameVersion = game_version
         # Only immediately display the version mismatch if we don't have a connect popup
         if not base.settings.get('new-popup'):
             base.localAvatar.chatMgr.mimicHideAPGui()
-            taskMgr.doMethodLater(0.15, self.displayVersionMessage, 'versionMessage', extraArgs=[self.apVersion, self.gameVersion])
+            taskMgr.doMethodLater(0.15, self.displayVersionMessage, 'versionMessage', extraArgs=[self.apVersion, self.gameVersion, ignored])
 
     def displayArchipelagoMessage(self, task):
         self.accept('archipelagoAckDlg', self.__handleArchipelagoAckDlg)
@@ -165,11 +165,16 @@ class DistributedPlayer(DistributedAvatar.DistributedAvatar, PlayerBase.PlayerBa
         self.hintMessage = TTDialog.TTGlobalDialog(message=(boxText + boxTextCont + boxTextCont2), doneEvent='archipelagoAckDlg', style=TTDialog.Acknowledge)
         self.hintMessage.show()
 
-    def displayVersionMessage(self, ap_version: str, game_version: str):
+    def displayVersionMessage(self, ap_version: str, game_version: str, ignored: str):
         self.accept('versionAckDlg', self.__handleVersionAckDlg)
-        boxText = f"GAME VERSION DOESN'T MATCH APWORLD!"
+
         boxTextCont = f"\n\nGame Version: {game_version}\nApworld Version: {ap_version}"
-        boxTextCont2 = "\n\nRegenerate the seed with the correct apworld version or switch to the proper game version!"
+        if ignored == 'ignore':
+            boxText = f"WARNING!\nGAME VERSION DOESN'T MATCH APWORLD!"
+            boxTextCont2 = "\n\nRegenerate the seed with the correct apworld version or switch to the proper game version!\n\nYou will not receive support for AP-related issues if this popup occurs."
+        else:
+            boxText = f"DISCONNECTED!\nGAME VERSION DOESN'T MATCH APWORLD!"
+            boxTextCont2 = "\n\nRegenerate the seed with the correct apworld version or switch to the proper game version!\n\nYou were disconnected from AP, but you may reconnect to ignore this."
         self.versionMessage = TTDialog.TTGlobalDialog(message=(boxText + boxTextCont + boxTextCont2), doneEvent='versionAckDlg', style=TTDialog.Acknowledge)
         self.versionMessage.show()
 

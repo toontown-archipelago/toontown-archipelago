@@ -178,8 +178,19 @@ class ConnectedPacket(ClientBoundPacketBase):
         av.b_setOverflowMod(overflowMod)
 
     def handle(self, client):
-        self.debug(f"Successfully connected to the Archipelago server as {self.get_slot_info(self.slot).name}"
-              f" playing {self.get_slot_info(self.slot).game}")
+        # Check to warn the player that our game version mismatches the apworld's
+        ap_version = self.slot_data.get('game_version', "Error")
+        if self.game_version != ap_version:
+            if client.av.archipelago_session.ignore_version_mismatch:
+                self.debug(f"Successfully connected to the Archipelago server as {self.get_slot_info(self.slot).name}"
+                           f" playing {self.get_slot_info(self.slot).game}")
+                self.debug("WARNING: APWORLD VERSION DOESN'T MATCH THE GAME VERSION!")
+                client.av.d_setVersionMismatchMessage(ap_version, self.game_version, 'ignore')
+            else:
+                self.debug("Successfully to the AP server, but you were disconnected due to a apworld and game version mismatch!")
+                client.av.d_setVersionMismatchMessage(ap_version, self.game_version, 'none')
+                client.av.archipelago_session.handle_disconnect(due_to_mismatch=True)
+                return
 
         # Store any information in the cache that we may need later
         self.update_client_slot_cache(client)
@@ -195,7 +206,6 @@ class ConnectedPacket(ClientBoundPacketBase):
         # Is this this specific toon's first slot? if so, reset this toon's stats and initialize from YAML. 
         if len(client.av.checkedLocations) == 0:
             self.handle_first_time_player(client.av)
-
 
         self.debug(f"Detected slot data: {self.slot_data}")
         client.av.b_setSlotData(self.slot_data)
@@ -271,11 +281,6 @@ class ConnectedPacket(ClientBoundPacketBase):
                 client.av.disableJump()
 
         client.av.d_setArchipelagoHintMessage(client.av.getArchipelagoIP())
-
-        # Check to warn the player that our game version mismatches the apworld's
-        ap_version = self.slot_data.get('game_version', "Error")
-        if self.game_version != ap_version:
-            client.av.d_setVersionMismatchMessage(ap_version, self.game_version)
 
         # Finally at the very send, tell the AP DOG that there is some info to sync
         simbase.air.archipelagoManager.updateToonInfo(client.av.doId, client.slot, client.team)
