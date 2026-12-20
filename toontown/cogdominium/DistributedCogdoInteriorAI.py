@@ -45,31 +45,37 @@ FO_CHECK_LOCATIONS = {
     (ToontownGlobals.ToontownCentral, 's'): {
         'movers_2': locations.ToontownLocationName.TTC_SELLBOT_FO_2_MOVERS,
         'movers_4': locations.ToontownLocationName.TTC_SELLBOT_FO_4_MOVERS,
+        'jokes_10': locations.ToontownLocationName.TTC_SELLBOT_FO_10_JOKES,
         'victory': locations.ToontownLocationName.TTC_SELLBOT_FO_VICTORY,
     },
     (ToontownGlobals.DonaldsDock, 's'): {
         'movers_2': locations.ToontownLocationName.DD_SELLBOT_FO_2_MOVERS,
         'movers_4': locations.ToontownLocationName.DD_SELLBOT_FO_4_MOVERS,
+        'jokes_10': locations.ToontownLocationName.DD_SELLBOT_FO_10_JOKES,
         'victory': locations.ToontownLocationName.DD_SELLBOT_FO_VICTORY,
     },
     (ToontownGlobals.DaisyGardens, 's'): {
         'movers_2': locations.ToontownLocationName.DG_SELLBOT_FO_2_MOVERS,
         'movers_4': locations.ToontownLocationName.DG_SELLBOT_FO_4_MOVERS,
+        'jokes_10': locations.ToontownLocationName.DG_SELLBOT_FO_10_JOKES,
         'victory': locations.ToontownLocationName.DG_SELLBOT_FO_VICTORY,
     },
     (ToontownGlobals.MinniesMelodyland, 's'): {
         'movers_2': locations.ToontownLocationName.MML_SELLBOT_FO_2_MOVERS,
         'movers_4': locations.ToontownLocationName.MML_SELLBOT_FO_4_MOVERS,
+        'jokes_10': locations.ToontownLocationName.MML_SELLBOT_FO_10_JOKES,
         'victory': locations.ToontownLocationName.MML_SELLBOT_FO_VICTORY,
     },
     (ToontownGlobals.TheBrrrgh, 's'): {
         'movers_2': locations.ToontownLocationName.TB_SELLBOT_FO_2_MOVERS,
         'movers_4': locations.ToontownLocationName.TB_SELLBOT_FO_4_MOVERS,
+        'jokes_10': locations.ToontownLocationName.TB_SELLBOT_FO_10_JOKES,
         'victory': locations.ToontownLocationName.TB_SELLBOT_FO_VICTORY,
     },
     (ToontownGlobals.DonaldsDreamland, 's'): {
         'movers_2': locations.ToontownLocationName.DDL_SELLBOT_FO_2_MOVERS,
         'movers_4': locations.ToontownLocationName.DDL_SELLBOT_FO_4_MOVERS,
+        'jokes_10': locations.ToontownLocationName.DDL_SELLBOT_FO_10_JOKES,
         'victory': locations.ToontownLocationName.DDL_SELLBOT_FO_VICTORY,
     },
     (ToontownGlobals.ToontownCentral, 'l'): {

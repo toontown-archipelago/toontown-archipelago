@@ -93,21 +93,27 @@ class ToontownLocationName(Enum):
     LEVEL_FIFTEEN_COG_DEFEATED =                "Level 15 Cog Defeated"
     TTC_SELLBOT_FO_2_MOVERS =                   "TTC Sellbot FO - 2 Big Cogs Destroyed"
     TTC_SELLBOT_FO_4_MOVERS =                   "TTC Sellbot FO - 4 Big Cogs Destroyed"
+    TTC_SELLBOT_FO_10_JOKES =                   "TTC Sellbot FO - 10 Jokes Recovered as a Team"
     TTC_SELLBOT_FO_VICTORY =                    "TTC Sellbot FO - Victory"
     DD_SELLBOT_FO_2_MOVERS =                    "DD Sellbot FO - 2 Big Cogs Destroyed"
     DD_SELLBOT_FO_4_MOVERS =                    "DD Sellbot FO - 4 Big Cogs Destroyed"
+    DD_SELLBOT_FO_10_JOKES =                    "DD Sellbot FO - 10 Jokes Recovered as a Team"
     DD_SELLBOT_FO_VICTORY =                     "DD Sellbot FO - Victory"
     DG_SELLBOT_FO_2_MOVERS =                    "DG Sellbot FO - 2 Big Cogs Destroyed"
     DG_SELLBOT_FO_4_MOVERS =                    "DG Sellbot FO - 4 Big Cogs Destroyed"
+    DG_SELLBOT_FO_10_JOKES =                    "DG Sellbot FO - 10 Jokes Recovered as a Team"
     DG_SELLBOT_FO_VICTORY =                     "DG Sellbot FO - Victory"
     MML_SELLBOT_FO_2_MOVERS =                   "MML Sellbot FO - 2 Big Cogs Destroyed"
     MML_SELLBOT_FO_4_MOVERS =                   "MML Sellbot FO - 4 Big Cogs Destroyed"
+    MML_SELLBOT_FO_10_JOKES =                   "MML Sellbot FO - 10 Jokes Recovered as a Team"
     MML_SELLBOT_FO_VICTORY =                    "MML Sellbot FO - Victory"
     TB_SELLBOT_FO_2_MOVERS =                    "TB Sellbot FO - 2 Big Cogs Destroyed"
     TB_SELLBOT_FO_4_MOVERS =                    "TB Sellbot FO - 4 Big Cogs Destroyed"
+    TB_SELLBOT_FO_10_JOKES =                    "TB Sellbot FO - 10 Jokes Recovered as a Team"
     TB_SELLBOT_FO_VICTORY =                     "TB Sellbot FO - Victory"
     DDL_SELLBOT_FO_2_MOVERS =                   "DDL Sellbot FO - 2 Big Cogs Destroyed"
     DDL_SELLBOT_FO_4_MOVERS =                   "DDL Sellbot FO - 4 Big Cogs Destroyed"
+    DDL_SELLBOT_FO_10_JOKES =                   "DDL Sellbot FO - 10 Jokes Recovered as a Team"
     DDL_SELLBOT_FO_VICTORY =                    "DDL Sellbot FO - Victory"
     TTC_LAWBOT_FO_FLYING =                      "TTC Lawbot FO - Win Flying Minigame"
     TTC_LAWBOT_FO_FIRST_BATTLE =                "TTC Lawbot FO - Defeat First Battle"
@@ -2066,26 +2072,34 @@ LOCATION_DEFINITIONS: List[ToontownLocationDefinition] = [
     ToontownLocationDefinition(ToontownLocationName.FLYING_TREASURE_LBHQ,               ToontownLocationType.FLYING_PG, ToontownRegionName.LBHQ, [Rule.CanReachLBHQ, Rule.CanJump]),
     ToontownLocationDefinition(ToontownLocationName.FLYING_TREASURE_BBHQ,               ToontownLocationType.FLYING_PG, ToontownRegionName.BBHQ, [Rule.CanReachBBHQ, Rule.CanJump]),
     # endregion
-    # region Field Offices
+    # region SB Field Offices
     ToontownLocationDefinition(ToontownLocationName.LEVEL_FIFTEEN_COG_DEFEATED,         ToontownLocationType.FO_COG_LEVEL, ToontownRegionName.GALLERY, [Rule.LevelFifteenCogs]),
     ToontownLocationDefinition(ToontownLocationName.TTC_SELLBOT_FO_2_MOVERS,            ToontownLocationType.SELLBOT_FO, ToontownRegionName.TTC, [Rule.CanTTCFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.TTC_SELLBOT_FO_4_MOVERS,            ToontownLocationType.SELLBOT_FO, ToontownRegionName.TTC, [Rule.CanTTCFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.TTC_SELLBOT_FO_10_JOKES,            ToontownLocationType.SELLBOT_FO, ToontownRegionName.TTC, [Rule.CanTTCFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.TTC_SELLBOT_FO_VICTORY,             ToontownLocationType.SELLBOT_FO, ToontownRegionName.TTC, [Rule.CanTTCFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.DD_SELLBOT_FO_2_MOVERS,             ToontownLocationType.SELLBOT_FO, ToontownRegionName.DD,  [Rule.CanDDFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.DD_SELLBOT_FO_4_MOVERS,             ToontownLocationType.SELLBOT_FO, ToontownRegionName.DD,  [Rule.CanDDFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.DD_SELLBOT_FO_10_JOKES,             ToontownLocationType.SELLBOT_FO, ToontownRegionName.DD,  [Rule.CanDDFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.DD_SELLBOT_FO_VICTORY,              ToontownLocationType.SELLBOT_FO, ToontownRegionName.DD,  [Rule.CanDDFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.DG_SELLBOT_FO_2_MOVERS,             ToontownLocationType.SELLBOT_FO, ToontownRegionName.DG,  [Rule.CanDGFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.DG_SELLBOT_FO_4_MOVERS,             ToontownLocationType.SELLBOT_FO, ToontownRegionName.DG,  [Rule.CanDGFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.DG_SELLBOT_FO_10_JOKES,             ToontownLocationType.SELLBOT_FO, ToontownRegionName.DG,  [Rule.CanDGFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.DG_SELLBOT_FO_VICTORY,              ToontownLocationType.SELLBOT_FO, ToontownRegionName.DG,  [Rule.CanDGFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.MML_SELLBOT_FO_2_MOVERS,            ToontownLocationType.SELLBOT_FO, ToontownRegionName.MML, [Rule.CanMMLFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.MML_SELLBOT_FO_4_MOVERS,            ToontownLocationType.SELLBOT_FO, ToontownRegionName.MML, [Rule.CanMMLFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.MML_SELLBOT_FO_10_JOKES,            ToontownLocationType.SELLBOT_FO, ToontownRegionName.MML, [Rule.CanMMLFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.MML_SELLBOT_FO_VICTORY,             ToontownLocationType.SELLBOT_FO, ToontownRegionName.MML, [Rule.CanMMLFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.TB_SELLBOT_FO_2_MOVERS,             ToontownLocationType.SELLBOT_FO, ToontownRegionName.TB,  [Rule.CanTBFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.TB_SELLBOT_FO_4_MOVERS,             ToontownLocationType.SELLBOT_FO, ToontownRegionName.TB,  [Rule.CanTBFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.TB_SELLBOT_FO_10_JOKES,             ToontownLocationType.SELLBOT_FO, ToontownRegionName.TB, [Rule.CanTBFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.TB_SELLBOT_FO_VICTORY,              ToontownLocationType.SELLBOT_FO, ToontownRegionName.TB,  [Rule.CanTBFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.DDL_SELLBOT_FO_2_MOVERS,            ToontownLocationType.SELLBOT_FO, ToontownRegionName.DDL, [Rule.CanDDLFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.DDL_SELLBOT_FO_4_MOVERS,            ToontownLocationType.SELLBOT_FO, ToontownRegionName.DDL, [Rule.CanDDLFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.DDL_SELLBOT_FO_10_JOKES,            ToontownLocationType.SELLBOT_FO, ToontownRegionName.DDL, [Rule.CanDDLFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.DDL_SELLBOT_FO_VICTORY,             ToontownLocationType.SELLBOT_FO, ToontownRegionName.DDL, [Rule.CanDDLFieldOffice]),
+    # endregion
+    # region LB Field Offices
     ToontownLocationDefinition(ToontownLocationName.TTC_LAWBOT_FO_FLYING,               ToontownLocationType.LAWBOT_FO,  ToontownRegionName.TTC, [Rule.CanTTCFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.TTC_LAWBOT_FO_FIRST_BATTLE,         ToontownLocationType.LAWBOT_FO,  ToontownRegionName.TTC, [Rule.CanTTCFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.TTC_LAWBOT_FO_VICTORY,              ToontownLocationType.LAWBOT_FO,  ToontownRegionName.TTC, [Rule.CanTTCFieldOffice]),
