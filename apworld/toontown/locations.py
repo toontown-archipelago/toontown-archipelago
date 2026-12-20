@@ -91,39 +91,51 @@ class ToontownLocationName(Enum):
     LEVEL_THIRTEEN_COG_DEFEATED =               "Level 13 Cog Defeated"
     LEVEL_FOURTEEN_COG_DEFEATED =               "Level 14 Cog Defeated"
     LEVEL_FIFTEEN_COG_DEFEATED =                "Level 15 Cog Defeated"
-    TTC_SELLBOT_FO_2_MOVERS =                   "TTC Sellbot FO - 2 Mega Movers Destroyed"
-    TTC_SELLBOT_FO_4_MOVERS =                   "TTC Sellbot FO - 4 Mega Movers Destroyed"
+    TTC_SELLBOT_FO_2_MOVERS =                   "TTC Sellbot FO - 2 Big Cogs Destroyed"
+    TTC_SELLBOT_FO_4_MOVERS =                   "TTC Sellbot FO - 4 Big Cogs Destroyed"
+    TTC_SELLBOT_FO_10_JOKES =                   "TTC Sellbot FO - 10 Jokes Recovered as a Team"
     TTC_SELLBOT_FO_VICTORY =                    "TTC Sellbot FO - Victory"
-    DD_SELLBOT_FO_2_MOVERS =                    "DD Sellbot FO - 2 Mega Movers Destroyed"
-    DD_SELLBOT_FO_4_MOVERS =                    "DD Sellbot FO - 4 Mega Movers Destroyed"
+    DD_SELLBOT_FO_2_MOVERS =                    "DD Sellbot FO - 2 Big Cogs Destroyed"
+    DD_SELLBOT_FO_4_MOVERS =                    "DD Sellbot FO - 4 Big Cogs Destroyed"
+    DD_SELLBOT_FO_10_JOKES =                    "DD Sellbot FO - 10 Jokes Recovered as a Team"
     DD_SELLBOT_FO_VICTORY =                     "DD Sellbot FO - Victory"
-    DG_SELLBOT_FO_2_MOVERS =                    "DG Sellbot FO - 2 Mega Movers Destroyed"
-    DG_SELLBOT_FO_4_MOVERS =                    "DG Sellbot FO - 4 Mega Movers Destroyed"
+    DG_SELLBOT_FO_2_MOVERS =                    "DG Sellbot FO - 2 Big Cogs Destroyed"
+    DG_SELLBOT_FO_4_MOVERS =                    "DG Sellbot FO - 4 Big Cogs Destroyed"
+    DG_SELLBOT_FO_10_JOKES =                    "DG Sellbot FO - 10 Jokes Recovered as a Team"
     DG_SELLBOT_FO_VICTORY =                     "DG Sellbot FO - Victory"
-    MML_SELLBOT_FO_2_MOVERS =                   "MML Sellbot FO - 2 Mega Movers Destroyed"
-    MML_SELLBOT_FO_4_MOVERS =                   "MML Sellbot FO - 4 Mega Movers Destroyed"
+    MML_SELLBOT_FO_2_MOVERS =                   "MML Sellbot FO - 2 Big Cogs Destroyed"
+    MML_SELLBOT_FO_4_MOVERS =                   "MML Sellbot FO - 4 Big Cogs Destroyed"
+    MML_SELLBOT_FO_10_JOKES =                   "MML Sellbot FO - 10 Jokes Recovered as a Team"
     MML_SELLBOT_FO_VICTORY =                    "MML Sellbot FO - Victory"
-    TB_SELLBOT_FO_2_MOVERS =                    "TB Sellbot FO - 2 Mega Movers Destroyed"
-    TB_SELLBOT_FO_4_MOVERS =                    "TB Sellbot FO - 4 Mega Movers Destroyed"
+    TB_SELLBOT_FO_2_MOVERS =                    "TB Sellbot FO - 2 Big Cogs Destroyed"
+    TB_SELLBOT_FO_4_MOVERS =                    "TB Sellbot FO - 4 Big Cogs Destroyed"
+    TB_SELLBOT_FO_10_JOKES =                    "TB Sellbot FO - 10 Jokes Recovered as a Team"
     TB_SELLBOT_FO_VICTORY =                     "TB Sellbot FO - Victory"
-    DDL_SELLBOT_FO_2_MOVERS =                   "DDL Sellbot FO - 2 Mega Movers Destroyed"
-    DDL_SELLBOT_FO_4_MOVERS =                   "DDL Sellbot FO - 4 Mega Movers Destroyed"
+    DDL_SELLBOT_FO_2_MOVERS =                   "DDL Sellbot FO - 2 Big Cogs Destroyed"
+    DDL_SELLBOT_FO_4_MOVERS =                   "DDL Sellbot FO - 4 Big Cogs Destroyed"
+    DDL_SELLBOT_FO_10_JOKES =                   "DDL Sellbot FO - 10 Jokes Recovered as a Team"
     DDL_SELLBOT_FO_VICTORY =                    "DDL Sellbot FO - Victory"
+    TTC_LAWBOT_FO_20_MEMOS =                    "TTC Lawbot FO - 20 Memos Recovered as a Team"
     TTC_LAWBOT_FO_FLYING =                      "TTC Lawbot FO - Win Flying Minigame"
     TTC_LAWBOT_FO_FIRST_BATTLE =                "TTC Lawbot FO - Defeat First Battle"
     TTC_LAWBOT_FO_VICTORY =                     "TTC Lawbot FO - Victory"
+    DD_LAWBOT_FO_20_MEMOS =                     "DD Lawbot FO - 20 Memos Recovered as a Team"
     DD_LAWBOT_FO_FLYING =                       "DD Lawbot FO - Win Flying Minigame"
     DD_LAWBOT_FO_FIRST_BATTLE =                 "DD Lawbot FO - Defeat First Battle"
     DD_LAWBOT_FO_VICTORY =                      "DD Lawbot FO - Victory"
+    DG_LAWBOT_FO_20_MEMOS =                     "DG Lawbot FO - 20 Memos Recovered as a Team"
     DG_LAWBOT_FO_FLYING =                       "DG Lawbot FO - Win Flying Minigame"
     DG_LAWBOT_FO_FIRST_BATTLE =                 "DG Lawbot FO - Defeat First Battle"
     DG_LAWBOT_FO_VICTORY =                      "DG Lawbot FO - Victory"
+    MML_LAWBOT_FO_20_MEMOS =                    "MML Lawbot FO - 20 Memos Recovered as a Team"
     MML_LAWBOT_FO_FLYING =                      "MML Lawbot FO - Win Flying Minigame"
     MML_LAWBOT_FO_FIRST_BATTLE =                "MML Lawbot FO - Defeat First Battle"
     MML_LAWBOT_FO_VICTORY =                     "MML Lawbot FO - Victory"
+    TB_LAWBOT_FO_20_MEMOS =                     "TB Lawbot FO - 20 Memos Recovered as a Team"
     TB_LAWBOT_FO_FLYING =                       "TB Lawbot FO - Win Flying Minigame"
     TB_LAWBOT_FO_FIRST_BATTLE =                 "TB Lawbot FO - Defeat First Battle"
     TB_LAWBOT_FO_VICTORY =                      "TB Lawbot FO - Victory"
+    DDL_LAWBOT_FO_20_MEMOS =                    "DDL Lawbot FO - 20 Memos Recovered as a Team"
     DDL_LAWBOT_FO_FLYING =                      "DDL Lawbot FO - Win Flying Minigame"
     DDL_LAWBOT_FO_FIRST_BATTLE =                "DDL Lawbot FO - Defeat First Battle"
     DDL_LAWBOT_FO_VICTORY =                     "DDL Lawbot FO - Victory"
@@ -1853,42 +1865,42 @@ LOCATION_DEFINITIONS: List[ToontownLocationDefinition] = [
     ToontownLocationDefinition(ToontownLocationName.DAISYS_GARDENS_TASK_10,     ToontownLocationType.DG_TASKS, ToontownRegionName.DG, [Rule.HasDGHQAccess, Rule.HasLevelThreeOffenseGag, Rule.Has20PercentMax]),
     ToontownLocationDefinition(ToontownLocationName.DAISYS_GARDENS_TASK_11,     ToontownLocationType.DG_TASKS, ToontownRegionName.DG, [Rule.HasDGHQAccess, Rule.HasLevelThreeOffenseGag, Rule.Has20PercentMax]),
     ToontownLocationDefinition(ToontownLocationName.DAISYS_GARDENS_TASK_12,     ToontownLocationType.DG_TASKS, ToontownRegionName.DG, [Rule.HasDGHQAccess, Rule.HasLevelThreeOffenseGag, Rule.Has20PercentMax, Rule.ThreeStory]),
-    ToontownLocationDefinition(ToontownLocationName.MINNIES_MELODYLAND_TASK_1,  ToontownLocationType.MML_TASKS, ToontownRegionName.MML, [Rule.HasMMLHQAccess, Rule.HasLevelFourOffenseGag, Rule.Has20PercentMax]),
-    ToontownLocationDefinition(ToontownLocationName.MINNIES_MELODYLAND_TASK_2,  ToontownLocationType.MML_TASKS, ToontownRegionName.MML, [Rule.HasMMLHQAccess, Rule.HasLevelFourOffenseGag, Rule.Has20PercentMax]),
+    ToontownLocationDefinition(ToontownLocationName.MINNIES_MELODYLAND_TASK_1,  ToontownLocationType.MML_TASKS, ToontownRegionName.MML, [Rule.HasMMLHQAccess, Rule.HasLevelFourOffenseGag, Rule.Has30PercentMax]),
+    ToontownLocationDefinition(ToontownLocationName.MINNIES_MELODYLAND_TASK_2,  ToontownLocationType.MML_TASKS, ToontownRegionName.MML, [Rule.HasMMLHQAccess, Rule.HasLevelFourOffenseGag, Rule.Has30PercentMax]),
     ToontownLocationDefinition(ToontownLocationName.MINNIES_MELODYLAND_TASK_3,  ToontownLocationType.MML_TASKS, ToontownRegionName.MML, [Rule.HasMMLHQAccess, Rule.TierEightSellbot, Rule.TierEightCashbot, Rule.TierEightLawbot, Rule.TierEightBossbot]),
-    ToontownLocationDefinition(ToontownLocationName.MINNIES_MELODYLAND_TASK_4,  ToontownLocationType.MML_TASKS, ToontownRegionName.MML, [Rule.HasMMLHQAccess, Rule.HasLevelFourOffenseGag, Rule.Has20PercentMax]),
-    ToontownLocationDefinition(ToontownLocationName.MINNIES_MELODYLAND_TASK_5,  ToontownLocationType.MML_TASKS, ToontownRegionName.MML, [Rule.HasMMLHQAccess, Rule.HasLevelFourOffenseGag, Rule.Has20PercentMax]),
-    ToontownLocationDefinition(ToontownLocationName.MINNIES_MELODYLAND_TASK_6,  ToontownLocationType.MML_TASKS, ToontownRegionName.MML, [Rule.HasMMLHQAccess, Rule.HasLevelFourOffenseGag, Rule.Has20PercentMax]),
-    ToontownLocationDefinition(ToontownLocationName.MINNIES_MELODYLAND_TASK_7,  ToontownLocationType.MML_TASKS, ToontownRegionName.MML, [Rule.HasMMLHQAccess, Rule.HasLevelFourOffenseGag, Rule.Has20PercentMax]),
-    ToontownLocationDefinition(ToontownLocationName.MINNIES_MELODYLAND_TASK_8,  ToontownLocationType.MML_TASKS, ToontownRegionName.MML, [Rule.HasMMLHQAccess, Rule.HasLevelFourOffenseGag, Rule.Has20PercentMax]),
-    ToontownLocationDefinition(ToontownLocationName.MINNIES_MELODYLAND_TASK_9,  ToontownLocationType.MML_TASKS, ToontownRegionName.MML, [Rule.HasMMLHQAccess, Rule.HasLevelFourOffenseGag, Rule.Has20PercentMax]),
-    ToontownLocationDefinition(ToontownLocationName.MINNIES_MELODYLAND_TASK_10, ToontownLocationType.MML_TASKS, ToontownRegionName.MML, [Rule.HasMMLHQAccess, Rule.HasLevelFourOffenseGag, Rule.Has20PercentMax]),
-    ToontownLocationDefinition(ToontownLocationName.MINNIES_MELODYLAND_TASK_11, ToontownLocationType.MML_TASKS, ToontownRegionName.MML, [Rule.HasMMLHQAccess, Rule.HasLevelFourOffenseGag, Rule.Has20PercentMax]),
-    ToontownLocationDefinition(ToontownLocationName.MINNIES_MELODYLAND_TASK_12, ToontownLocationType.MML_TASKS, ToontownRegionName.MML, [Rule.HasMMLHQAccess, Rule.HasLevelFourOffenseGag, Rule.Has20PercentMax, Rule.CanAnyFacility]),
+    ToontownLocationDefinition(ToontownLocationName.MINNIES_MELODYLAND_TASK_4,  ToontownLocationType.MML_TASKS, ToontownRegionName.MML, [Rule.HasMMLHQAccess, Rule.HasLevelFourOffenseGag, Rule.Has30PercentMax]),
+    ToontownLocationDefinition(ToontownLocationName.MINNIES_MELODYLAND_TASK_5,  ToontownLocationType.MML_TASKS, ToontownRegionName.MML, [Rule.HasMMLHQAccess, Rule.HasLevelFourOffenseGag, Rule.Has30PercentMax]),
+    ToontownLocationDefinition(ToontownLocationName.MINNIES_MELODYLAND_TASK_6,  ToontownLocationType.MML_TASKS, ToontownRegionName.MML, [Rule.HasMMLHQAccess, Rule.HasLevelFourOffenseGag, Rule.Has30PercentMax]),
+    ToontownLocationDefinition(ToontownLocationName.MINNIES_MELODYLAND_TASK_7,  ToontownLocationType.MML_TASKS, ToontownRegionName.MML, [Rule.HasMMLHQAccess, Rule.HasLevelFourOffenseGag, Rule.Has30PercentMax]),
+    ToontownLocationDefinition(ToontownLocationName.MINNIES_MELODYLAND_TASK_8,  ToontownLocationType.MML_TASKS, ToontownRegionName.MML, [Rule.HasMMLHQAccess, Rule.HasLevelFourOffenseGag, Rule.Has30PercentMax]),
+    ToontownLocationDefinition(ToontownLocationName.MINNIES_MELODYLAND_TASK_9,  ToontownLocationType.MML_TASKS, ToontownRegionName.MML, [Rule.HasMMLHQAccess, Rule.HasLevelFourOffenseGag, Rule.Has30PercentMax]),
+    ToontownLocationDefinition(ToontownLocationName.MINNIES_MELODYLAND_TASK_10, ToontownLocationType.MML_TASKS, ToontownRegionName.MML, [Rule.HasMMLHQAccess, Rule.HasLevelFourOffenseGag, Rule.Has30PercentMax]),
+    ToontownLocationDefinition(ToontownLocationName.MINNIES_MELODYLAND_TASK_11, ToontownLocationType.MML_TASKS, ToontownRegionName.MML, [Rule.HasMMLHQAccess, Rule.HasLevelFourOffenseGag, Rule.Has30PercentMax]),
+    ToontownLocationDefinition(ToontownLocationName.MINNIES_MELODYLAND_TASK_12, ToontownLocationType.MML_TASKS, ToontownRegionName.MML, [Rule.HasMMLHQAccess, Rule.HasLevelFourOffenseGag, Rule.CanAnyFacility]),
     ToontownLocationDefinition(ToontownLocationName.THE_BRRRGH_TASK_1,          ToontownLocationType.TB_TASKS, ToontownRegionName.TB, [Rule.HasTBHQAccess, Rule.HasLevelFiveOffenseGag, Rule.Has40PercentMax]),
     ToontownLocationDefinition(ToontownLocationName.THE_BRRRGH_TASK_2,          ToontownLocationType.TB_TASKS, ToontownRegionName.TB, [Rule.HasTBHQAccess, Rule.HasLevelFiveOffenseGag, Rule.Has40PercentMax]),
     ToontownLocationDefinition(ToontownLocationName.THE_BRRRGH_TASK_3,          ToontownLocationType.TB_TASKS, ToontownRegionName.TB, [Rule.HasTBHQAccess, Rule.HasLevelFiveOffenseGag, Rule.Has40PercentMax]),
     ToontownLocationDefinition(ToontownLocationName.THE_BRRRGH_TASK_4,          ToontownLocationType.TB_TASKS, ToontownRegionName.TB, [Rule.HasTBHQAccess, Rule.HasLevelFiveOffenseGag, Rule.Has40PercentMax]),
     ToontownLocationDefinition(ToontownLocationName.THE_BRRRGH_TASK_5,          ToontownLocationType.TB_TASKS, ToontownRegionName.TB, [Rule.HasTBHQAccess, Rule.HasLevelFiveOffenseGag, Rule.Has40PercentMax]),
-    ToontownLocationDefinition(ToontownLocationName.THE_BRRRGH_TASK_6,          ToontownLocationType.TB_TASKS, ToontownRegionName.TB, [Rule.HasTBHQAccess, Rule.HasLevelFiveOffenseGag, Rule.TierEightSellbot, Rule.TierEightCashbot, Rule.TierEightLawbot, Rule.TierEightBossbot, Rule.Has40PercentMax]),
+    ToontownLocationDefinition(ToontownLocationName.THE_BRRRGH_TASK_6,          ToontownLocationType.TB_TASKS, ToontownRegionName.TB, [Rule.HasTBHQAccess, Rule.TierEightSellbot, Rule.TierEightCashbot, Rule.TierEightLawbot, Rule.TierEightBossbot]),
     ToontownLocationDefinition(ToontownLocationName.THE_BRRRGH_TASK_7,          ToontownLocationType.TB_TASKS, ToontownRegionName.TB, [Rule.HasTBHQAccess, Rule.HasLevelFiveOffenseGag, Rule.Has40PercentMax]),
     ToontownLocationDefinition(ToontownLocationName.THE_BRRRGH_TASK_8,          ToontownLocationType.TB_TASKS, ToontownRegionName.TB, [Rule.HasTBHQAccess, Rule.HasLevelFiveOffenseGag, Rule.Has40PercentMax]),
     ToontownLocationDefinition(ToontownLocationName.THE_BRRRGH_TASK_9,          ToontownLocationType.TB_TASKS, ToontownRegionName.TB, [Rule.HasTBHQAccess, Rule.HasLevelFiveOffenseGag, Rule.Has40PercentMax]),
     ToontownLocationDefinition(ToontownLocationName.THE_BRRRGH_TASK_10,         ToontownLocationType.TB_TASKS, ToontownRegionName.TB, [Rule.HasTBHQAccess, Rule.HasLevelFiveOffenseGag, Rule.Has40PercentMax]),
     ToontownLocationDefinition(ToontownLocationName.THE_BRRRGH_TASK_11,         ToontownLocationType.TB_TASKS, ToontownRegionName.TB, [Rule.HasTBHQAccess, Rule.HasLevelFiveOffenseGag, Rule.Has40PercentMax]),
     ToontownLocationDefinition(ToontownLocationName.THE_BRRRGH_TASK_12,         ToontownLocationType.TB_TASKS, ToontownRegionName.TB, [Rule.HasTBHQAccess, Rule.CanTBFieldOffice]),
-    ToontownLocationDefinition(ToontownLocationName.DONALDS_DREAMLAND_TASK_1,   ToontownLocationType.DDL_TASKS, ToontownRegionName.DDL, [Rule.HasDDLHQAccess, Rule.HasLevelSixOffenseGag, Rule.Has40PercentMax, Rule.FourStory]),
-    ToontownLocationDefinition(ToontownLocationName.DONALDS_DREAMLAND_TASK_2,   ToontownLocationType.DDL_TASKS, ToontownRegionName.DDL, [Rule.HasDDLHQAccess, Rule.HasLevelSixOffenseGag, Rule.Has40PercentMax]),
-    ToontownLocationDefinition(ToontownLocationName.DONALDS_DREAMLAND_TASK_3,   ToontownLocationType.DDL_TASKS, ToontownRegionName.DDL, [Rule.HasDDLHQAccess, Rule.HasLevelSixOffenseGag, Rule.Has40PercentMax]),
-    ToontownLocationDefinition(ToontownLocationName.DONALDS_DREAMLAND_TASK_4,   ToontownLocationType.DDL_TASKS, ToontownRegionName.DDL, [Rule.HasDDLHQAccess, Rule.HasLevelSixOffenseGag, Rule.Has40PercentMax]),
-    ToontownLocationDefinition(ToontownLocationName.DONALDS_DREAMLAND_TASK_5,   ToontownLocationType.DDL_TASKS, ToontownRegionName.DDL, [Rule.HasDDLHQAccess, Rule.HasLevelSixOffenseGag, Rule.Has40PercentMax]),
-    ToontownLocationDefinition(ToontownLocationName.DONALDS_DREAMLAND_TASK_6,   ToontownLocationType.DDL_TASKS, ToontownRegionName.DDL, [Rule.HasDDLHQAccess, Rule.HasLevelSixOffenseGag, Rule.TierEightSellbot, Rule.TierEightCashbot, Rule.TierEightLawbot, Rule.TierEightBossbot, Rule.Has40PercentMax]),
-    ToontownLocationDefinition(ToontownLocationName.DONALDS_DREAMLAND_TASK_7,   ToontownLocationType.DDL_TASKS, ToontownRegionName.DDL, [Rule.HasDDLHQAccess, Rule.HasLevelSixOffenseGag, Rule.Has40PercentMax]),
-    ToontownLocationDefinition(ToontownLocationName.DONALDS_DREAMLAND_TASK_8,   ToontownLocationType.DDL_TASKS, ToontownRegionName.DDL, [Rule.HasDDLHQAccess, Rule.HasLevelSixOffenseGag, Rule.Has40PercentMax, Rule.CanAnyFacility]),
-    ToontownLocationDefinition(ToontownLocationName.DONALDS_DREAMLAND_TASK_9,   ToontownLocationType.DDL_TASKS, ToontownRegionName.DDL, [Rule.HasDDLHQAccess, Rule.HasLevelSixOffenseGag, Rule.CanReachBBHQ, Rule.Has40PercentMax]),
-    ToontownLocationDefinition(ToontownLocationName.DONALDS_DREAMLAND_TASK_10,  ToontownLocationType.DDL_TASKS, ToontownRegionName.DDL, [Rule.HasDDLHQAccess, Rule.HasLevelSixOffenseGag, Rule.Has40PercentMax]),
-    ToontownLocationDefinition(ToontownLocationName.DONALDS_DREAMLAND_TASK_11,  ToontownLocationType.DDL_TASKS, ToontownRegionName.DDL, [Rule.HasDDLHQAccess, Rule.HasLevelSixOffenseGag, Rule.Has40PercentMax]),
-    ToontownLocationDefinition(ToontownLocationName.DONALDS_DREAMLAND_TASK_12,  ToontownLocationType.DDL_TASKS, ToontownRegionName.DDL, [Rule.HasDDLHQAccess, Rule.HasLevelSixOffenseGag, Rule.Has40PercentMax]),
+    ToontownLocationDefinition(ToontownLocationName.DONALDS_DREAMLAND_TASK_1,   ToontownLocationType.DDL_TASKS, ToontownRegionName.DDL, [Rule.HasDDLHQAccess, Rule.HasLevelSixOffenseGag, Rule.Has50PercentMax, Rule.FourStory]),
+    ToontownLocationDefinition(ToontownLocationName.DONALDS_DREAMLAND_TASK_2,   ToontownLocationType.DDL_TASKS, ToontownRegionName.DDL, [Rule.HasDDLHQAccess, Rule.HasLevelSixOffenseGag, Rule.Has50PercentMax]),
+    ToontownLocationDefinition(ToontownLocationName.DONALDS_DREAMLAND_TASK_3,   ToontownLocationType.DDL_TASKS, ToontownRegionName.DDL, [Rule.HasDDLHQAccess, Rule.HasLevelSixOffenseGag, Rule.Has50PercentMax]),
+    ToontownLocationDefinition(ToontownLocationName.DONALDS_DREAMLAND_TASK_4,   ToontownLocationType.DDL_TASKS, ToontownRegionName.DDL, [Rule.HasDDLHQAccess, Rule.HasLevelSixOffenseGag, Rule.Has50PercentMax]),
+    ToontownLocationDefinition(ToontownLocationName.DONALDS_DREAMLAND_TASK_5,   ToontownLocationType.DDL_TASKS, ToontownRegionName.DDL, [Rule.HasDDLHQAccess, Rule.HasLevelSixOffenseGag, Rule.Has50PercentMax]),
+    ToontownLocationDefinition(ToontownLocationName.DONALDS_DREAMLAND_TASK_6,   ToontownLocationType.DDL_TASKS, ToontownRegionName.DDL, [Rule.HasDDLHQAccess, Rule.TierEightSellbot, Rule.TierEightCashbot, Rule.TierEightLawbot, Rule.TierEightBossbot]),
+    ToontownLocationDefinition(ToontownLocationName.DONALDS_DREAMLAND_TASK_7,   ToontownLocationType.DDL_TASKS, ToontownRegionName.DDL, [Rule.HasDDLHQAccess, Rule.HasLevelSixOffenseGag, Rule.Has50PercentMax]),
+    ToontownLocationDefinition(ToontownLocationName.DONALDS_DREAMLAND_TASK_8,   ToontownLocationType.DDL_TASKS, ToontownRegionName.DDL, [Rule.HasDDLHQAccess, Rule.CanAnyFacility]),
+    ToontownLocationDefinition(ToontownLocationName.DONALDS_DREAMLAND_TASK_9,   ToontownLocationType.DDL_TASKS, ToontownRegionName.DDL, [Rule.HasDDLHQAccess, Rule.HasLevelSixOffenseGag, Rule.CanReachBBHQ, Rule.Has50PercentMax]),
+    ToontownLocationDefinition(ToontownLocationName.DONALDS_DREAMLAND_TASK_10,  ToontownLocationType.DDL_TASKS, ToontownRegionName.DDL, [Rule.HasDDLHQAccess, Rule.HasLevelSixOffenseGag, Rule.Has50PercentMax]),
+    ToontownLocationDefinition(ToontownLocationName.DONALDS_DREAMLAND_TASK_11,  ToontownLocationType.DDL_TASKS, ToontownRegionName.DDL, [Rule.HasDDLHQAccess, Rule.HasLevelSixOffenseGag, Rule.Has50PercentMax]),
+    ToontownLocationDefinition(ToontownLocationName.DONALDS_DREAMLAND_TASK_12,  ToontownLocationType.DDL_TASKS, ToontownRegionName.DDL, [Rule.HasDDLHQAccess, Rule.HasLevelSixOffenseGag, Rule.Has50PercentMax]),
     # endregion
     # region Buildings
     ToontownLocationDefinition(ToontownLocationName.ONE_STORY_FIRST_FLOOR,      ToontownLocationType.BUILDINGS, ToontownRegionName.BUILDINGS, [Rule.OneStory]),
@@ -1919,66 +1931,66 @@ LOCATION_DEFINITIONS: List[ToontownLocationDefinition] = [
     # endregion
 ] + TREASURE_LOCATION_DEFINITIONS + KNOCK_KNOCK_LOCATION_DEFINITIONS + [
     # region Facilities
-    ToontownLocationDefinition(ToontownLocationName.FRONT_FACTORY_BARREL_1, ToontownLocationType.FACILITIES, ToontownRegionName.SBHQ, [Rule.FrontFactoryKey, Rule.HasLevelFourOffenseGag, Rule.Has40PercentMax]),
-    ToontownLocationDefinition(ToontownLocationName.FRONT_FACTORY_BARREL_2, ToontownLocationType.FACILITIES, ToontownRegionName.SBHQ, [Rule.FrontFactoryKey, Rule.HasLevelFourOffenseGag, Rule.Has40PercentMax]),
-    ToontownLocationDefinition(ToontownLocationName.FRONT_FACTORY_BARREL_3, ToontownLocationType.FACILITIES, ToontownRegionName.SBHQ, [Rule.FrontFactoryKey, Rule.HasLevelFourOffenseGag, Rule.Has40PercentMax]),
-    ToontownLocationDefinition(ToontownLocationName.FRONT_FACTORY_BARREL_4, ToontownLocationType.FACILITIES, ToontownRegionName.SBHQ, [Rule.FrontFactoryKey, Rule.HasLevelFourOffenseGag, Rule.Has40PercentMax, Rule.CanJump]),
-    ToontownLocationDefinition(ToontownLocationName.CLEAR_FRONT_FACTORY,    ToontownLocationType.FACILITIES, ToontownRegionName.SBHQ, [Rule.FrontFactoryKey, Rule.HasLevelFourOffenseGag, Rule.Has40PercentMax]),
-    ToontownLocationDefinition(ToontownLocationName.SIDE_FACTORY_BARREL_1,  ToontownLocationType.FACILITIES, ToontownRegionName.SBHQ, [Rule.SideFactoryKey,  Rule.HasLevelFiveOffenseGag, Rule.Has40PercentMax]),
-    ToontownLocationDefinition(ToontownLocationName.SIDE_FACTORY_BARREL_2,  ToontownLocationType.FACILITIES, ToontownRegionName.SBHQ, [Rule.SideFactoryKey,  Rule.HasLevelFiveOffenseGag, Rule.Has40PercentMax]),
-    ToontownLocationDefinition(ToontownLocationName.SIDE_FACTORY_BARREL_3,  ToontownLocationType.FACILITIES, ToontownRegionName.SBHQ, [Rule.SideFactoryKey,  Rule.HasLevelFiveOffenseGag, Rule.Has40PercentMax]),
-    ToontownLocationDefinition(ToontownLocationName.SIDE_FACTORY_BARREL_4,  ToontownLocationType.FACILITIES, ToontownRegionName.SBHQ, [Rule.SideFactoryKey,  Rule.HasLevelFiveOffenseGag, Rule.Has40PercentMax, Rule.CanJump]),
-    ToontownLocationDefinition(ToontownLocationName.CLEAR_SIDE_FACTORY,     ToontownLocationType.FACILITIES, ToontownRegionName.SBHQ, [Rule.SideFactoryKey,  Rule.HasLevelFiveOffenseGag, Rule.Has40PercentMax]),
-    ToontownLocationDefinition(ToontownLocationName.COIN_MINT_BARREL_1,     ToontownLocationType.FACILITIES, ToontownRegionName.CBHQ, [Rule.CoinMintKey,     Rule.HasLevelFourOffenseGag, Rule.Has40PercentMax, Rule.CanJump]),
-    ToontownLocationDefinition(ToontownLocationName.COIN_MINT_BARREL_2,     ToontownLocationType.FACILITIES, ToontownRegionName.CBHQ, [Rule.CoinMintKey,     Rule.HasLevelFourOffenseGag, Rule.Has40PercentMax, Rule.CanJump]),
-    ToontownLocationDefinition(ToontownLocationName.COIN_MINT_BARREL_3,     ToontownLocationType.FACILITIES, ToontownRegionName.CBHQ, [Rule.CoinMintKey,     Rule.HasLevelFourOffenseGag, Rule.Has40PercentMax, Rule.CanJump]),
-    ToontownLocationDefinition(ToontownLocationName.COIN_MINT_BARREL_4,     ToontownLocationType.FACILITIES, ToontownRegionName.CBHQ, [Rule.CoinMintKey,     Rule.HasLevelFourOffenseGag, Rule.Has40PercentMax, Rule.CanJump]),
-    ToontownLocationDefinition(ToontownLocationName.CLEAR_COIN_MINT,        ToontownLocationType.FACILITIES, ToontownRegionName.CBHQ, [Rule.CoinMintKey,     Rule.HasLevelFourOffenseGag, Rule.Has40PercentMax, Rule.CanJump]),
-    ToontownLocationDefinition(ToontownLocationName.DOLLAR_MINT_BARREL_1,   ToontownLocationType.FACILITIES, ToontownRegionName.CBHQ, [Rule.DollarMintKey,   Rule.HasLevelFiveOffenseGag, Rule.Has40PercentMax, Rule.CanJump]),
-    ToontownLocationDefinition(ToontownLocationName.DOLLAR_MINT_BARREL_2,   ToontownLocationType.FACILITIES, ToontownRegionName.CBHQ, [Rule.DollarMintKey,   Rule.HasLevelFiveOffenseGag, Rule.Has40PercentMax, Rule.CanJump]),
-    ToontownLocationDefinition(ToontownLocationName.DOLLAR_MINT_BARREL_3,   ToontownLocationType.FACILITIES, ToontownRegionName.CBHQ, [Rule.DollarMintKey,   Rule.HasLevelFiveOffenseGag, Rule.Has40PercentMax, Rule.CanJump]),
-    ToontownLocationDefinition(ToontownLocationName.DOLLAR_MINT_BARREL_4,   ToontownLocationType.FACILITIES, ToontownRegionName.CBHQ, [Rule.DollarMintKey,   Rule.HasLevelFiveOffenseGag, Rule.Has40PercentMax, Rule.CanJump]),
-    ToontownLocationDefinition(ToontownLocationName.CLEAR_DOLLAR_MINT,      ToontownLocationType.FACILITIES, ToontownRegionName.CBHQ, [Rule.DollarMintKey,   Rule.HasLevelFiveOffenseGag, Rule.Has40PercentMax, Rule.CanJump]),
+    ToontownLocationDefinition(ToontownLocationName.FRONT_FACTORY_BARREL_1, ToontownLocationType.FACILITIES, ToontownRegionName.SBHQ, [Rule.FrontFactoryKey, Rule.HasLevelFourOffenseGag, Rule.Has30PercentMax]),
+    ToontownLocationDefinition(ToontownLocationName.FRONT_FACTORY_BARREL_2, ToontownLocationType.FACILITIES, ToontownRegionName.SBHQ, [Rule.FrontFactoryKey, Rule.HasLevelFourOffenseGag, Rule.Has30PercentMax]),
+    ToontownLocationDefinition(ToontownLocationName.FRONT_FACTORY_BARREL_3, ToontownLocationType.FACILITIES, ToontownRegionName.SBHQ, [Rule.FrontFactoryKey, Rule.HasLevelFourOffenseGag, Rule.Has30PercentMax]),
+    ToontownLocationDefinition(ToontownLocationName.FRONT_FACTORY_BARREL_4, ToontownLocationType.FACILITIES, ToontownRegionName.SBHQ, [Rule.FrontFactoryKey, Rule.HasLevelFourOffenseGag, Rule.Has30PercentMax, Rule.CanJump]),
+    ToontownLocationDefinition(ToontownLocationName.CLEAR_FRONT_FACTORY,    ToontownLocationType.FACILITIES, ToontownRegionName.SBHQ, [Rule.FrontFactoryKey, Rule.HasLevelFourOffenseGag, Rule.Has30PercentMax]),
+    ToontownLocationDefinition(ToontownLocationName.SIDE_FACTORY_BARREL_1,  ToontownLocationType.FACILITIES, ToontownRegionName.SBHQ, [Rule.SideFactoryKey,  Rule.HasLevelFiveOffenseGag, Rule.Has50PercentMax]),
+    ToontownLocationDefinition(ToontownLocationName.SIDE_FACTORY_BARREL_2,  ToontownLocationType.FACILITIES, ToontownRegionName.SBHQ, [Rule.SideFactoryKey,  Rule.HasLevelFiveOffenseGag, Rule.Has50PercentMax]),
+    ToontownLocationDefinition(ToontownLocationName.SIDE_FACTORY_BARREL_3,  ToontownLocationType.FACILITIES, ToontownRegionName.SBHQ, [Rule.SideFactoryKey,  Rule.HasLevelFiveOffenseGag, Rule.Has50PercentMax]),
+    ToontownLocationDefinition(ToontownLocationName.SIDE_FACTORY_BARREL_4,  ToontownLocationType.FACILITIES, ToontownRegionName.SBHQ, [Rule.SideFactoryKey,  Rule.HasLevelFiveOffenseGag, Rule.Has50PercentMax, Rule.CanJump]),
+    ToontownLocationDefinition(ToontownLocationName.CLEAR_SIDE_FACTORY,     ToontownLocationType.FACILITIES, ToontownRegionName.SBHQ, [Rule.SideFactoryKey,  Rule.HasLevelFiveOffenseGag, Rule.Has50PercentMax]),
+    ToontownLocationDefinition(ToontownLocationName.COIN_MINT_BARREL_1,     ToontownLocationType.FACILITIES, ToontownRegionName.CBHQ, [Rule.CoinMintKey,     Rule.HasLevelFourOffenseGag, Rule.Has30PercentMax, Rule.CanJump]),
+    ToontownLocationDefinition(ToontownLocationName.COIN_MINT_BARREL_2,     ToontownLocationType.FACILITIES, ToontownRegionName.CBHQ, [Rule.CoinMintKey,     Rule.HasLevelFourOffenseGag, Rule.Has30PercentMax, Rule.CanJump]),
+    ToontownLocationDefinition(ToontownLocationName.COIN_MINT_BARREL_3,     ToontownLocationType.FACILITIES, ToontownRegionName.CBHQ, [Rule.CoinMintKey,     Rule.HasLevelFourOffenseGag, Rule.Has30PercentMax, Rule.CanJump]),
+    ToontownLocationDefinition(ToontownLocationName.COIN_MINT_BARREL_4,     ToontownLocationType.FACILITIES, ToontownRegionName.CBHQ, [Rule.CoinMintKey,     Rule.HasLevelFourOffenseGag, Rule.Has30PercentMax, Rule.CanJump]),
+    ToontownLocationDefinition(ToontownLocationName.CLEAR_COIN_MINT,        ToontownLocationType.FACILITIES, ToontownRegionName.CBHQ, [Rule.CoinMintKey,     Rule.HasLevelFourOffenseGag, Rule.Has30PercentMax, Rule.CanJump]),
+    ToontownLocationDefinition(ToontownLocationName.DOLLAR_MINT_BARREL_1,   ToontownLocationType.FACILITIES, ToontownRegionName.CBHQ, [Rule.DollarMintKey,   Rule.HasLevelFiveOffenseGag, Rule.Has50PercentMax, Rule.CanJump]),
+    ToontownLocationDefinition(ToontownLocationName.DOLLAR_MINT_BARREL_2,   ToontownLocationType.FACILITIES, ToontownRegionName.CBHQ, [Rule.DollarMintKey,   Rule.HasLevelFiveOffenseGag, Rule.Has50PercentMax, Rule.CanJump]),
+    ToontownLocationDefinition(ToontownLocationName.DOLLAR_MINT_BARREL_3,   ToontownLocationType.FACILITIES, ToontownRegionName.CBHQ, [Rule.DollarMintKey,   Rule.HasLevelFiveOffenseGag, Rule.Has50PercentMax, Rule.CanJump]),
+    ToontownLocationDefinition(ToontownLocationName.DOLLAR_MINT_BARREL_4,   ToontownLocationType.FACILITIES, ToontownRegionName.CBHQ, [Rule.DollarMintKey,   Rule.HasLevelFiveOffenseGag, Rule.Has50PercentMax, Rule.CanJump]),
+    ToontownLocationDefinition(ToontownLocationName.CLEAR_DOLLAR_MINT,      ToontownLocationType.FACILITIES, ToontownRegionName.CBHQ, [Rule.DollarMintKey,   Rule.HasLevelFiveOffenseGag, Rule.Has50PercentMax, Rule.CanJump]),
     ToontownLocationDefinition(ToontownLocationName.BULLION_MINT_BARREL_1,  ToontownLocationType.FACILITIES, ToontownRegionName.CBHQ, [Rule.BullionMintKey,  Rule.HasLevelSixOffenseGag,  Rule.Has60PercentMax, Rule.CanJump]),
     ToontownLocationDefinition(ToontownLocationName.BULLION_MINT_BARREL_2,  ToontownLocationType.FACILITIES, ToontownRegionName.CBHQ, [Rule.BullionMintKey,  Rule.HasLevelSixOffenseGag,  Rule.Has60PercentMax, Rule.CanJump]),
     ToontownLocationDefinition(ToontownLocationName.BULLION_MINT_BARREL_3,  ToontownLocationType.FACILITIES, ToontownRegionName.CBHQ, [Rule.BullionMintKey,  Rule.HasLevelSixOffenseGag,  Rule.Has60PercentMax, Rule.CanJump]),
     ToontownLocationDefinition(ToontownLocationName.BULLION_MINT_BARREL_4,  ToontownLocationType.FACILITIES, ToontownRegionName.CBHQ, [Rule.BullionMintKey,  Rule.HasLevelSixOffenseGag,  Rule.Has60PercentMax, Rule.CanJump]),
     ToontownLocationDefinition(ToontownLocationName.CLEAR_BULLION_MINT,     ToontownLocationType.FACILITIES, ToontownRegionName.CBHQ, [Rule.BullionMintKey,  Rule.HasLevelSixOffenseGag,  Rule.Has60PercentMax, Rule.CanJump]),
-    ToontownLocationDefinition(ToontownLocationName.A_OFFICE_BARREL_1,      ToontownLocationType.FACILITIES, ToontownRegionName.LBHQ, [Rule.OfficeAKey,      Rule.HasLevelFourOffenseGag, Rule.Has40PercentMax, Rule.CanJump]),
-    ToontownLocationDefinition(ToontownLocationName.A_OFFICE_BARREL_2,      ToontownLocationType.FACILITIES, ToontownRegionName.LBHQ, [Rule.OfficeAKey,      Rule.HasLevelFourOffenseGag, Rule.Has40PercentMax, Rule.CanJump]),
-    ToontownLocationDefinition(ToontownLocationName.A_OFFICE_BARREL_3,      ToontownLocationType.FACILITIES, ToontownRegionName.LBHQ, [Rule.OfficeAKey,      Rule.HasLevelFourOffenseGag, Rule.Has40PercentMax, Rule.CanJump]),
-    ToontownLocationDefinition(ToontownLocationName.A_OFFICE_BARREL_4,      ToontownLocationType.FACILITIES, ToontownRegionName.LBHQ, [Rule.OfficeAKey,      Rule.HasLevelFourOffenseGag, Rule.Has40PercentMax, Rule.CanJump]),
-    ToontownLocationDefinition(ToontownLocationName.CLEAR_A_OFFICE,         ToontownLocationType.FACILITIES, ToontownRegionName.LBHQ, [Rule.OfficeAKey,      Rule.HasLevelFourOffenseGag, Rule.Has40PercentMax, Rule.CanJump]),
-    ToontownLocationDefinition(ToontownLocationName.B_OFFICE_BARREL_1,      ToontownLocationType.FACILITIES, ToontownRegionName.LBHQ, [Rule.OfficeBKey,      Rule.HasLevelFiveOffenseGag, Rule.Has40PercentMax, Rule.CanJump]),
-    ToontownLocationDefinition(ToontownLocationName.B_OFFICE_BARREL_2,      ToontownLocationType.FACILITIES, ToontownRegionName.LBHQ, [Rule.OfficeBKey,      Rule.HasLevelFiveOffenseGag, Rule.Has40PercentMax, Rule.CanJump]),
-    ToontownLocationDefinition(ToontownLocationName.B_OFFICE_BARREL_3,      ToontownLocationType.FACILITIES, ToontownRegionName.LBHQ, [Rule.OfficeBKey,      Rule.HasLevelFiveOffenseGag, Rule.Has40PercentMax, Rule.CanJump]),
-    ToontownLocationDefinition(ToontownLocationName.B_OFFICE_BARREL_4,      ToontownLocationType.FACILITIES, ToontownRegionName.LBHQ, [Rule.OfficeBKey,      Rule.HasLevelFiveOffenseGag, Rule.Has40PercentMax, Rule.CanJump]),
-    ToontownLocationDefinition(ToontownLocationName.CLEAR_B_OFFICE,         ToontownLocationType.FACILITIES, ToontownRegionName.LBHQ, [Rule.OfficeBKey,      Rule.HasLevelFiveOffenseGag, Rule.Has40PercentMax, Rule.CanJump]),
+    ToontownLocationDefinition(ToontownLocationName.A_OFFICE_BARREL_1,      ToontownLocationType.FACILITIES, ToontownRegionName.LBHQ, [Rule.OfficeAKey,      Rule.HasLevelFourOffenseGag, Rule.Has30PercentMax, Rule.CanJump]),
+    ToontownLocationDefinition(ToontownLocationName.A_OFFICE_BARREL_2,      ToontownLocationType.FACILITIES, ToontownRegionName.LBHQ, [Rule.OfficeAKey,      Rule.HasLevelFourOffenseGag, Rule.Has30PercentMax, Rule.CanJump]),
+    ToontownLocationDefinition(ToontownLocationName.A_OFFICE_BARREL_3,      ToontownLocationType.FACILITIES, ToontownRegionName.LBHQ, [Rule.OfficeAKey,      Rule.HasLevelFourOffenseGag, Rule.Has30PercentMax, Rule.CanJump]),
+    ToontownLocationDefinition(ToontownLocationName.A_OFFICE_BARREL_4,      ToontownLocationType.FACILITIES, ToontownRegionName.LBHQ, [Rule.OfficeAKey,      Rule.HasLevelFourOffenseGag, Rule.Has30PercentMax, Rule.CanJump]),
+    ToontownLocationDefinition(ToontownLocationName.CLEAR_A_OFFICE,         ToontownLocationType.FACILITIES, ToontownRegionName.LBHQ, [Rule.OfficeAKey,      Rule.HasLevelFourOffenseGag, Rule.Has30PercentMax, Rule.CanJump]),
+    ToontownLocationDefinition(ToontownLocationName.B_OFFICE_BARREL_1,      ToontownLocationType.FACILITIES, ToontownRegionName.LBHQ, [Rule.OfficeBKey,      Rule.HasLevelFiveOffenseGag, Rule.Has50PercentMax, Rule.CanJump]),
+    ToontownLocationDefinition(ToontownLocationName.B_OFFICE_BARREL_2,      ToontownLocationType.FACILITIES, ToontownRegionName.LBHQ, [Rule.OfficeBKey,      Rule.HasLevelFiveOffenseGag, Rule.Has50PercentMax, Rule.CanJump]),
+    ToontownLocationDefinition(ToontownLocationName.B_OFFICE_BARREL_3,      ToontownLocationType.FACILITIES, ToontownRegionName.LBHQ, [Rule.OfficeBKey,      Rule.HasLevelFiveOffenseGag, Rule.Has50PercentMax, Rule.CanJump]),
+    ToontownLocationDefinition(ToontownLocationName.B_OFFICE_BARREL_4,      ToontownLocationType.FACILITIES, ToontownRegionName.LBHQ, [Rule.OfficeBKey,      Rule.HasLevelFiveOffenseGag, Rule.Has50PercentMax, Rule.CanJump]),
+    ToontownLocationDefinition(ToontownLocationName.CLEAR_B_OFFICE,         ToontownLocationType.FACILITIES, ToontownRegionName.LBHQ, [Rule.OfficeBKey,      Rule.HasLevelFiveOffenseGag, Rule.Has50PercentMax, Rule.CanJump]),
     ToontownLocationDefinition(ToontownLocationName.C_OFFICE_BARREL_1,      ToontownLocationType.FACILITIES, ToontownRegionName.LBHQ, [Rule.OfficeCKey,      Rule.HasLevelSixOffenseGag,  Rule.Has60PercentMax, Rule.CanJump]),
     ToontownLocationDefinition(ToontownLocationName.C_OFFICE_BARREL_2,      ToontownLocationType.FACILITIES, ToontownRegionName.LBHQ, [Rule.OfficeCKey,      Rule.HasLevelSixOffenseGag,  Rule.Has60PercentMax, Rule.CanJump]),
     ToontownLocationDefinition(ToontownLocationName.C_OFFICE_BARREL_3,      ToontownLocationType.FACILITIES, ToontownRegionName.LBHQ, [Rule.OfficeCKey,      Rule.HasLevelSixOffenseGag,  Rule.Has60PercentMax, Rule.CanJump]),
     ToontownLocationDefinition(ToontownLocationName.C_OFFICE_BARREL_4,      ToontownLocationType.FACILITIES, ToontownRegionName.LBHQ, [Rule.OfficeCKey,      Rule.HasLevelSixOffenseGag,  Rule.Has60PercentMax, Rule.CanJump]),
     ToontownLocationDefinition(ToontownLocationName.CLEAR_C_OFFICE,         ToontownLocationType.FACILITIES, ToontownRegionName.LBHQ, [Rule.OfficeCKey,      Rule.HasLevelSixOffenseGag,  Rule.Has60PercentMax, Rule.CanJump]),
-    ToontownLocationDefinition(ToontownLocationName.D_OFFICE_BARREL_1,      ToontownLocationType.FACILITIES, ToontownRegionName.LBHQ, [Rule.OfficeDKey,      Rule.HasLevelSevenOffenseGag, Rule.Has60PercentMax, Rule.CanJump]),
-    ToontownLocationDefinition(ToontownLocationName.D_OFFICE_BARREL_2,      ToontownLocationType.FACILITIES, ToontownRegionName.LBHQ, [Rule.OfficeDKey,      Rule.HasLevelSevenOffenseGag, Rule.Has60PercentMax, Rule.CanJump]),
-    ToontownLocationDefinition(ToontownLocationName.D_OFFICE_BARREL_3,      ToontownLocationType.FACILITIES, ToontownRegionName.LBHQ, [Rule.OfficeDKey,      Rule.HasLevelSevenOffenseGag, Rule.Has60PercentMax, Rule.CanJump]),
-    ToontownLocationDefinition(ToontownLocationName.D_OFFICE_BARREL_4,      ToontownLocationType.FACILITIES, ToontownRegionName.LBHQ, [Rule.OfficeDKey,      Rule.HasLevelSevenOffenseGag, Rule.Has60PercentMax, Rule.CanJump]),
-    ToontownLocationDefinition(ToontownLocationName.CLEAR_D_OFFICE,         ToontownLocationType.FACILITIES, ToontownRegionName.LBHQ, [Rule.OfficeDKey,      Rule.HasLevelSevenOffenseGag, Rule.Has60PercentMax, Rule.CanJump]),
+    ToontownLocationDefinition(ToontownLocationName.D_OFFICE_BARREL_1,      ToontownLocationType.FACILITIES, ToontownRegionName.LBHQ, [Rule.OfficeDKey,      Rule.HasLevelSevenOffenseGag, Rule.Has70PercentMax, Rule.CanJump]),
+    ToontownLocationDefinition(ToontownLocationName.D_OFFICE_BARREL_2,      ToontownLocationType.FACILITIES, ToontownRegionName.LBHQ, [Rule.OfficeDKey,      Rule.HasLevelSevenOffenseGag, Rule.Has70PercentMax, Rule.CanJump]),
+    ToontownLocationDefinition(ToontownLocationName.D_OFFICE_BARREL_3,      ToontownLocationType.FACILITIES, ToontownRegionName.LBHQ, [Rule.OfficeDKey,      Rule.HasLevelSevenOffenseGag, Rule.Has70PercentMax, Rule.CanJump]),
+    ToontownLocationDefinition(ToontownLocationName.D_OFFICE_BARREL_4,      ToontownLocationType.FACILITIES, ToontownRegionName.LBHQ, [Rule.OfficeDKey,      Rule.HasLevelSevenOffenseGag, Rule.Has70PercentMax, Rule.CanJump]),
+    ToontownLocationDefinition(ToontownLocationName.CLEAR_D_OFFICE,         ToontownLocationType.FACILITIES, ToontownRegionName.LBHQ, [Rule.OfficeDKey,      Rule.HasLevelSevenOffenseGag, Rule.Has70PercentMax, Rule.CanJump]),
     ToontownLocationDefinition(ToontownLocationName.FRONT_ONE_BARREL_1,     ToontownLocationType.FACILITIES, ToontownRegionName.BBHQ, [Rule.FrontOneKey,     Rule.HasLevelFiveOffenseGag, Rule.Has40PercentMax]),
     ToontownLocationDefinition(ToontownLocationName.FRONT_ONE_BARREL_2,     ToontownLocationType.FACILITIES, ToontownRegionName.BBHQ, [Rule.FrontOneKey,     Rule.HasLevelFiveOffenseGag, Rule.Has40PercentMax]),
     ToontownLocationDefinition(ToontownLocationName.CLEAR_FRONT_ONE,        ToontownLocationType.FACILITIES, ToontownRegionName.BBHQ, [Rule.FrontOneKey,     Rule.HasLevelFiveOffenseGag, Rule.Has40PercentMax]),
-    ToontownLocationDefinition(ToontownLocationName.MIDDLE_TWO_BARREL_1,    ToontownLocationType.FACILITIES, ToontownRegionName.BBHQ, [Rule.MiddleTwoKey,    Rule.HasLevelSixOffenseGag,  Rule.Has60PercentMax]),
-    ToontownLocationDefinition(ToontownLocationName.MIDDLE_TWO_BARREL_2,    ToontownLocationType.FACILITIES, ToontownRegionName.BBHQ, [Rule.MiddleTwoKey,    Rule.HasLevelSixOffenseGag,  Rule.Has60PercentMax]),
-    ToontownLocationDefinition(ToontownLocationName.MIDDLE_TWO_BARREL_3,    ToontownLocationType.FACILITIES, ToontownRegionName.BBHQ, [Rule.MiddleTwoKey,    Rule.HasLevelSixOffenseGag,  Rule.Has60PercentMax]),
-    ToontownLocationDefinition(ToontownLocationName.MIDDLE_TWO_BARREL_4,    ToontownLocationType.FACILITIES, ToontownRegionName.BBHQ, [Rule.MiddleTwoKey,    Rule.HasLevelSixOffenseGag,  Rule.Has60PercentMax]),
-    ToontownLocationDefinition(ToontownLocationName.CLEAR_MIDDLE_TWO,       ToontownLocationType.FACILITIES, ToontownRegionName.BBHQ, [Rule.MiddleTwoKey,    Rule.HasLevelSixOffenseGag,  Rule.Has60PercentMax]),
-    ToontownLocationDefinition(ToontownLocationName.BACK_THREE_BARREL_1,    ToontownLocationType.FACILITIES, ToontownRegionName.BBHQ, [Rule.BackThreeKey,    Rule.HasLevelSevenOffenseGag, Rule.Has60PercentMax]),
-    ToontownLocationDefinition(ToontownLocationName.BACK_THREE_BARREL_2,    ToontownLocationType.FACILITIES, ToontownRegionName.BBHQ, [Rule.BackThreeKey,    Rule.HasLevelSevenOffenseGag, Rule.Has60PercentMax]),
-    ToontownLocationDefinition(ToontownLocationName.BACK_THREE_BARREL_3,    ToontownLocationType.FACILITIES, ToontownRegionName.BBHQ, [Rule.BackThreeKey,    Rule.HasLevelSevenOffenseGag, Rule.Has60PercentMax]),
-    ToontownLocationDefinition(ToontownLocationName.BACK_THREE_BARREL_4,    ToontownLocationType.FACILITIES, ToontownRegionName.BBHQ, [Rule.BackThreeKey,    Rule.HasLevelSevenOffenseGag, Rule.Has60PercentMax]),
-    ToontownLocationDefinition(ToontownLocationName.BACK_THREE_BARREL_5,    ToontownLocationType.FACILITIES, ToontownRegionName.BBHQ, [Rule.BackThreeKey,    Rule.HasLevelSevenOffenseGag, Rule.Has60PercentMax]),
-    ToontownLocationDefinition(ToontownLocationName.BACK_THREE_BARREL_6,    ToontownLocationType.FACILITIES, ToontownRegionName.BBHQ, [Rule.BackThreeKey,    Rule.HasLevelSevenOffenseGag, Rule.Has60PercentMax]),
-    ToontownLocationDefinition(ToontownLocationName.CLEAR_BACK_THREE,       ToontownLocationType.FACILITIES, ToontownRegionName.BBHQ, [Rule.BackThreeKey,    Rule.HasLevelSevenOffenseGag, Rule.Has60PercentMax]),
+    ToontownLocationDefinition(ToontownLocationName.MIDDLE_TWO_BARREL_1,    ToontownLocationType.FACILITIES, ToontownRegionName.BBHQ, [Rule.MiddleTwoKey,    Rule.HasLevelSixOffenseGag,  Rule.Has50PercentMax]),
+    ToontownLocationDefinition(ToontownLocationName.MIDDLE_TWO_BARREL_2,    ToontownLocationType.FACILITIES, ToontownRegionName.BBHQ, [Rule.MiddleTwoKey,    Rule.HasLevelSixOffenseGag,  Rule.Has50PercentMax]),
+    ToontownLocationDefinition(ToontownLocationName.MIDDLE_TWO_BARREL_3,    ToontownLocationType.FACILITIES, ToontownRegionName.BBHQ, [Rule.MiddleTwoKey,    Rule.HasLevelSixOffenseGag,  Rule.Has50PercentMax]),
+    ToontownLocationDefinition(ToontownLocationName.MIDDLE_TWO_BARREL_4,    ToontownLocationType.FACILITIES, ToontownRegionName.BBHQ, [Rule.MiddleTwoKey,    Rule.HasLevelSixOffenseGag,  Rule.Has50PercentMax]),
+    ToontownLocationDefinition(ToontownLocationName.CLEAR_MIDDLE_TWO,       ToontownLocationType.FACILITIES, ToontownRegionName.BBHQ, [Rule.MiddleTwoKey,    Rule.HasLevelSixOffenseGag,  Rule.Has50PercentMax]),
+    ToontownLocationDefinition(ToontownLocationName.BACK_THREE_BARREL_1,    ToontownLocationType.FACILITIES, ToontownRegionName.BBHQ, [Rule.BackThreeKey,    Rule.HasLevelSevenOffenseGag, Rule.Has70PercentMax]),
+    ToontownLocationDefinition(ToontownLocationName.BACK_THREE_BARREL_2,    ToontownLocationType.FACILITIES, ToontownRegionName.BBHQ, [Rule.BackThreeKey,    Rule.HasLevelSevenOffenseGag, Rule.Has70PercentMax]),
+    ToontownLocationDefinition(ToontownLocationName.BACK_THREE_BARREL_3,    ToontownLocationType.FACILITIES, ToontownRegionName.BBHQ, [Rule.BackThreeKey,    Rule.HasLevelSevenOffenseGag, Rule.Has70PercentMax]),
+    ToontownLocationDefinition(ToontownLocationName.BACK_THREE_BARREL_4,    ToontownLocationType.FACILITIES, ToontownRegionName.BBHQ, [Rule.BackThreeKey,    Rule.HasLevelSevenOffenseGag, Rule.Has70PercentMax]),
+    ToontownLocationDefinition(ToontownLocationName.BACK_THREE_BARREL_5,    ToontownLocationType.FACILITIES, ToontownRegionName.BBHQ, [Rule.BackThreeKey,    Rule.HasLevelSevenOffenseGag, Rule.Has70PercentMax]),
+    ToontownLocationDefinition(ToontownLocationName.BACK_THREE_BARREL_6,    ToontownLocationType.FACILITIES, ToontownRegionName.BBHQ, [Rule.BackThreeKey,    Rule.HasLevelSevenOffenseGag, Rule.Has70PercentMax]),
+    ToontownLocationDefinition(ToontownLocationName.CLEAR_BACK_THREE,       ToontownLocationType.FACILITIES, ToontownRegionName.BBHQ, [Rule.BackThreeKey,    Rule.HasLevelSevenOffenseGag, Rule.Has70PercentMax]),
     # endregion
     # region silly
     ToontownLocationDefinition(ToontownLocationName.TRAIN_CRUSHED,    ToontownLocationType.SILLY, ToontownRegionName.CBHQ, [Rule.CanReachCBHQ]),
@@ -2066,41 +2078,55 @@ LOCATION_DEFINITIONS: List[ToontownLocationDefinition] = [
     ToontownLocationDefinition(ToontownLocationName.FLYING_TREASURE_LBHQ,               ToontownLocationType.FLYING_PG, ToontownRegionName.LBHQ, [Rule.CanReachLBHQ, Rule.CanJump]),
     ToontownLocationDefinition(ToontownLocationName.FLYING_TREASURE_BBHQ,               ToontownLocationType.FLYING_PG, ToontownRegionName.BBHQ, [Rule.CanReachBBHQ, Rule.CanJump]),
     # endregion
-    # region Field Offices
+    # region SB Field Offices
     ToontownLocationDefinition(ToontownLocationName.LEVEL_FIFTEEN_COG_DEFEATED,         ToontownLocationType.FO_COG_LEVEL, ToontownRegionName.GALLERY, [Rule.LevelFifteenCogs]),
     ToontownLocationDefinition(ToontownLocationName.TTC_SELLBOT_FO_2_MOVERS,            ToontownLocationType.SELLBOT_FO, ToontownRegionName.TTC, [Rule.CanTTCFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.TTC_SELLBOT_FO_4_MOVERS,            ToontownLocationType.SELLBOT_FO, ToontownRegionName.TTC, [Rule.CanTTCFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.TTC_SELLBOT_FO_10_JOKES,            ToontownLocationType.SELLBOT_FO, ToontownRegionName.TTC, [Rule.CanTTCFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.TTC_SELLBOT_FO_VICTORY,             ToontownLocationType.SELLBOT_FO, ToontownRegionName.TTC, [Rule.CanTTCFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.DD_SELLBOT_FO_2_MOVERS,             ToontownLocationType.SELLBOT_FO, ToontownRegionName.DD,  [Rule.CanDDFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.DD_SELLBOT_FO_4_MOVERS,             ToontownLocationType.SELLBOT_FO, ToontownRegionName.DD,  [Rule.CanDDFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.DD_SELLBOT_FO_10_JOKES,             ToontownLocationType.SELLBOT_FO, ToontownRegionName.DD,  [Rule.CanDDFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.DD_SELLBOT_FO_VICTORY,              ToontownLocationType.SELLBOT_FO, ToontownRegionName.DD,  [Rule.CanDDFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.DG_SELLBOT_FO_2_MOVERS,             ToontownLocationType.SELLBOT_FO, ToontownRegionName.DG,  [Rule.CanDGFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.DG_SELLBOT_FO_4_MOVERS,             ToontownLocationType.SELLBOT_FO, ToontownRegionName.DG,  [Rule.CanDGFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.DG_SELLBOT_FO_10_JOKES,             ToontownLocationType.SELLBOT_FO, ToontownRegionName.DG,  [Rule.CanDGFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.DG_SELLBOT_FO_VICTORY,              ToontownLocationType.SELLBOT_FO, ToontownRegionName.DG,  [Rule.CanDGFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.MML_SELLBOT_FO_2_MOVERS,            ToontownLocationType.SELLBOT_FO, ToontownRegionName.MML, [Rule.CanMMLFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.MML_SELLBOT_FO_4_MOVERS,            ToontownLocationType.SELLBOT_FO, ToontownRegionName.MML, [Rule.CanMMLFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.MML_SELLBOT_FO_10_JOKES,            ToontownLocationType.SELLBOT_FO, ToontownRegionName.MML, [Rule.CanMMLFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.MML_SELLBOT_FO_VICTORY,             ToontownLocationType.SELLBOT_FO, ToontownRegionName.MML, [Rule.CanMMLFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.TB_SELLBOT_FO_2_MOVERS,             ToontownLocationType.SELLBOT_FO, ToontownRegionName.TB,  [Rule.CanTBFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.TB_SELLBOT_FO_4_MOVERS,             ToontownLocationType.SELLBOT_FO, ToontownRegionName.TB,  [Rule.CanTBFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.TB_SELLBOT_FO_10_JOKES,             ToontownLocationType.SELLBOT_FO, ToontownRegionName.TB, [Rule.CanTBFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.TB_SELLBOT_FO_VICTORY,              ToontownLocationType.SELLBOT_FO, ToontownRegionName.TB,  [Rule.CanTBFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.DDL_SELLBOT_FO_2_MOVERS,            ToontownLocationType.SELLBOT_FO, ToontownRegionName.DDL, [Rule.CanDDLFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.DDL_SELLBOT_FO_4_MOVERS,            ToontownLocationType.SELLBOT_FO, ToontownRegionName.DDL, [Rule.CanDDLFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.DDL_SELLBOT_FO_10_JOKES,            ToontownLocationType.SELLBOT_FO, ToontownRegionName.DDL, [Rule.CanDDLFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.DDL_SELLBOT_FO_VICTORY,             ToontownLocationType.SELLBOT_FO, ToontownRegionName.DDL, [Rule.CanDDLFieldOffice]),
+    # endregion
+    # region LB Field Offices
+    ToontownLocationDefinition(ToontownLocationName.TTC_LAWBOT_FO_20_MEMOS,             ToontownLocationType.LAWBOT_FO,  ToontownRegionName.TTC, [Rule.CanTTCFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.TTC_LAWBOT_FO_FLYING,               ToontownLocationType.LAWBOT_FO,  ToontownRegionName.TTC, [Rule.CanTTCFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.TTC_LAWBOT_FO_FIRST_BATTLE,         ToontownLocationType.LAWBOT_FO,  ToontownRegionName.TTC, [Rule.CanTTCFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.TTC_LAWBOT_FO_VICTORY,              ToontownLocationType.LAWBOT_FO,  ToontownRegionName.TTC, [Rule.CanTTCFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.DD_LAWBOT_FO_20_MEMOS,              ToontownLocationType.LAWBOT_FO,  ToontownRegionName.DD,  [Rule.CanDDFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.DD_LAWBOT_FO_FLYING,                ToontownLocationType.LAWBOT_FO,  ToontownRegionName.DD,  [Rule.CanDDFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.DD_LAWBOT_FO_FIRST_BATTLE,          ToontownLocationType.LAWBOT_FO,  ToontownRegionName.DD,  [Rule.CanDDFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.DD_LAWBOT_FO_VICTORY,               ToontownLocationType.LAWBOT_FO,  ToontownRegionName.DD,  [Rule.CanDDFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.DG_LAWBOT_FO_20_MEMOS,              ToontownLocationType.LAWBOT_FO,  ToontownRegionName.DG,  [Rule.CanDGFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.DG_LAWBOT_FO_FLYING,                ToontownLocationType.LAWBOT_FO,  ToontownRegionName.DG,  [Rule.CanDGFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.DG_LAWBOT_FO_FIRST_BATTLE,          ToontownLocationType.LAWBOT_FO,  ToontownRegionName.DG,  [Rule.CanDGFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.DG_LAWBOT_FO_VICTORY,               ToontownLocationType.LAWBOT_FO,  ToontownRegionName.DG,  [Rule.CanDGFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.MML_LAWBOT_FO_20_MEMOS,             ToontownLocationType.LAWBOT_FO,  ToontownRegionName.MML, [Rule.CanMMLFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.MML_LAWBOT_FO_FLYING,               ToontownLocationType.LAWBOT_FO,  ToontownRegionName.MML, [Rule.CanMMLFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.MML_LAWBOT_FO_FIRST_BATTLE,         ToontownLocationType.LAWBOT_FO,  ToontownRegionName.MML, [Rule.CanMMLFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.MML_LAWBOT_FO_VICTORY,              ToontownLocationType.LAWBOT_FO,  ToontownRegionName.MML, [Rule.CanMMLFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.TB_LAWBOT_FO_20_MEMOS,              ToontownLocationType.LAWBOT_FO,  ToontownRegionName.TB,  [Rule.CanTBFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.TB_LAWBOT_FO_FLYING,                ToontownLocationType.LAWBOT_FO,  ToontownRegionName.TB,  [Rule.CanTBFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.TB_LAWBOT_FO_FIRST_BATTLE,          ToontownLocationType.LAWBOT_FO,  ToontownRegionName.TB,  [Rule.CanTBFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.TB_LAWBOT_FO_VICTORY,               ToontownLocationType.LAWBOT_FO,  ToontownRegionName.TB,  [Rule.CanTBFieldOffice]),
+    ToontownLocationDefinition(ToontownLocationName.DDL_LAWBOT_FO_20_MEMOS,             ToontownLocationType.LAWBOT_FO,  ToontownRegionName.DDL,  [Rule.CanDDLFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.DDL_LAWBOT_FO_FLYING,               ToontownLocationType.LAWBOT_FO,  ToontownRegionName.DDL, [Rule.CanDDLFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.DDL_LAWBOT_FO_FIRST_BATTLE,         ToontownLocationType.LAWBOT_FO,  ToontownRegionName.DDL, [Rule.CanDDLFieldOffice]),
     ToontownLocationDefinition(ToontownLocationName.DDL_LAWBOT_FO_VICTORY,              ToontownLocationType.LAWBOT_FO,  ToontownRegionName.DDL, [Rule.CanDDLFieldOffice]),
@@ -2166,7 +2192,7 @@ BOUNTY_LOCATIONS = [
     ToontownLocationName.LEVEL_TWELVE_COG_DEFEATED, ToontownLocationName.LEVEL_FIFTEEN_COG_DEFEATED,  # Cog tier bounty locations
     ToontownLocationName.FIVE_STORY_FIFTH_FLOOR,  # Building bounty locations
     ToontownLocationName.GARDEN_FLOWER_PLATOONIA, ToontownLocationName.CATALOG_CHECK_12,  # Estate bounty locations
-    ToontownLocationName.DDL_SHOP_3  # Pet shop locations
+    ToontownLocationName.DDL_SHOP_2  # Pet shop locations
 ]
 
 BOSS_BOUNTIES = [ToontownLocationName.SELLBOT_PROOF_1, ToontownLocationName.CASHBOT_PROOF_1, ToontownLocationName.LAWBOT_PROOF_1, ToontownLocationName.BOSSBOT_PROOF_1]

@@ -405,6 +405,8 @@ class DistCogdoMazeGameAI(DistCogdoGameAI, DistCogdoMazeGameBase):
             self.jokeRequestStartTime = globalClock.getFrameTime()
         if result:
             self.numPickedUp += 1
+            if self.numPickedUp >= 10:
+                self._interior.awardFieldOfficeCheck('jokes_10')
             self.pickups.remove(pickupNum)
             self.d_broadcastPickup(senderId, pickupNum, self.getCurrentNetworkTime())
 

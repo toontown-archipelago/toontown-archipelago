@@ -188,8 +188,11 @@ class Rule(Enum):
     ### Laff Logic ###
 
     Has20PercentMax = auto()
+    Has30PercentMax = auto()
     Has40PercentMax = auto()
+    Has50PercentMax = auto()
     Has60PercentMax = auto()
+    Has70PercentMax = auto()
     Has80PercentMax = auto()
 
     ### Activities ###

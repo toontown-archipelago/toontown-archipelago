@@ -4159,6 +4159,14 @@ class Archipelago(MagicWord):
         if invoker != toon:
             return f"You can only use this command on yourself!"
 
+        if operation == 'debug':
+            if toon.debug_ap_logs:
+                toon.debug_ap_logs = False
+                return "Debug AP Logs Disabled"
+            else:
+                toon.debug_ap_logs = True
+                return "Debug AP Logs Enabled"
+
         if not toon.archipelago_session:
             return f"Toon {toon.getName()} does not have an active AP session!"
 

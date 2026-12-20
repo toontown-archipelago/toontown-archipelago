@@ -127,6 +127,10 @@ class ToontownWorld(World):
         elif self.options.omit_gag.value == 7:
             self.options.omit_gag.value = random.choice([1, 3, 4, 5])
 
+        # We randomized between field office options, pick one
+        if self.options.field_offices.value == 3:
+            self.options.field_offices.value = random.randint(1, 2)
+
         # Calculate what our starting gag tracks should be
         startingTracks = self.calculate_starting_tracks(self.options.starting_gags.value)
 
@@ -202,7 +206,7 @@ class ToontownWorld(World):
                 self.valid_bounties.remove(bounty)
 
         # No Field Office checks
-        if not self.options.sellbot_field_office.value and not self.options.lawbot_field_office.value:
+        if self.options.field_offices.value == 0:
             for bounty in locations.FO_BOUNTIES:
                 self.valid_bounties.remove(bounty)
 
@@ -855,8 +859,7 @@ class ToontownWorld(World):
             "catalog_checks": self.options.catalog_checks.value,
             "need_catalog": self.options.need_catalog.value,
             "want_cgc_mazes": self.options.want_cgc_mazes.value,
-            "sellbot_field_office": self.options.sellbot_field_office.value,
-            "lawbot_field_office": self.options.lawbot_field_office.value,
+            "field_offices": self.options.field_offices.value,
             "local_itempool": local_itempool,
             "local_locations": local_locations,
             "tpsanity": self.options.tpsanity.value,
@@ -1133,9 +1136,9 @@ class ToontownWorld(World):
         if not trolley:
             forbidden_location_types.add(ToontownLocationType.TROLLEY)
 
-        sellbot_fo = self.options.sellbot_field_office.value
-        lawbot_fo = self.options.lawbot_field_office.value
-        fos_enabled = bool(sellbot_fo or lawbot_fo)
+        sellbot_fo = self.options.field_offices.value in (1, 4)
+        lawbot_fo = self.options.field_offices.value in (2, 4)
+        fos_enabled = self.options.field_offices.value != 0
 
         if not sellbot_fo:
             forbidden_location_types.add(ToontownLocationType.SELLBOT_FO)

@@ -259,6 +259,7 @@ class DistributedToonAI(DistributedPlayerAI.DistributedPlayerAI, DistributedSmoo
         self.locationsToSend = []
 
         self.archipelago_session: ArchipelagoSession = None
+        self.debug_ap_logs = False
         self.apRewardQueue: DistributedToonRewardQueue = DistributedToonRewardQueue(self)
         self.apMessageQueue: DistributedToonAPMessageQueue = DistributedToonAPMessageQueue(self)
         self.deathReason: DeathReason = DeathReason.UNKNOWN
