@@ -734,11 +734,11 @@ def CanReachCogTier(state: CollectionState, locentr: LocEntrDef, world: MultiWor
 def CanReachHighCogTier(state: CollectionState, locentr: LocEntrDef, world: MultiWorld, player: int, options, argument: Tuple = None):
     args = (state, locentr, world, player, options)
     if isinstance(options, ToontownOptions):
-        sellbot_fo = options.sellbot_field_office.value
-        lawbot_fo = options.lawbot_field_office.value
+        sellbot_fo = options.field_offices.value in (1, 4)
+        lawbot_fo = options.field_offices.value in (2, 4)
     else:
-        sellbot_fo = options.get("sellbot_field_office", False)
-        lawbot_fo = options.get("lawbot_field_office", False)
+        sellbot_fo = options.get('field_offices', 0) in (1, 4)
+        lawbot_fo = options.get('field_offices', 0) in (2, 4)
     fos_enabled = bool(sellbot_fo or lawbot_fo)
     CanTTC = state.can_reach(ToontownRegionName.TTC.value, None, player)
     CanDD = state.can_reach(ToontownRegionName.DD.value, None, player)

@@ -382,9 +382,9 @@ class LocationPage(ShtikerPage.ShtikerPage):
         wc = base.localAvatar.slotData.get('win_condition', ToontownWinCondition.cog_bosses)
         cpb = base.localAvatar.slotData.get('checks_per_boss', 4)
 
-        sellbot_fo = base.localAvatar.slotData.get('sellbot_field_office', False)
-        lawbot_fo = base.localAvatar.slotData.get('lawbot_field_office', False)
-        fos_enabled = bool(sellbot_fo or lawbot_fo)
+        sellbot_fo = base.localAvatar.slotData.get('field_offices', 0) in (1, 4)
+        lawbot_fo = base.localAvatar.slotData.get('field_offices', 0) in (2, 4)
+        fos_enabled = base.localAvatar.slotData.get('field_offices', 0) != 0
 
         if not sellbot_fo:
             forbidden_location_types.add(locations.ToontownLocationType.SELLBOT_FO)

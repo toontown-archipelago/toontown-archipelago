@@ -612,20 +612,22 @@ class WantCGCMazes(Toggle):
     default = False
 
 
-class SellbotFieldOffice(Toggle):
+class FieldOffices(Choice):
     """
-    Toggle Sellbot Field Office checks.
+    Set what type of field offices would be enabled in a run.
+    - none: (default) FOs are disabled.
+    - sellbot: Sellbot FOs are enabled.
+    - lawbot: Lawbot FOs are enabled.
+    - randomized: A random choice between Sellbot or Lawbot FOs are enabled.
+    - both: Both types FOs are enabled.
     """
-    display_name = "Sellbot Field Office"
-    default = False
-
-
-class LawbotFieldOffice(Toggle):
-    """
-    Toggle Lawbot Field Office checks.
-    """
-    display_name = "Lawbot Field Office"
-    default = False
+    display_name = "Field Offices"
+    option_none = 0
+    option_sellbot = 1
+    option_lawbot = 2
+    option_randomized = 3
+    option_both = 4
+    default = 0
 
 
 class FishLocations(Choice):
@@ -1155,8 +1157,7 @@ class ToontownOptions(PerGameCommonOptions):
     maxed_cog_gallery_quota: MaxedCogGalleryQuota
     facility_locking: FacilityLocking
     want_cgc_mazes: WantCGCMazes
-    sellbot_field_office: SellbotFieldOffice
-    lawbot_field_office: LawbotFieldOffice
+    field_offices: FieldOffices
     fish_locations: FishLocations
     fish_checks: FishChecks
     fish_progression: FishProgression
@@ -1226,7 +1227,7 @@ toontown_option_groups: list[OptionGroup] = [
     OptionGroup("Check/Item Behavior", [
         TPSanity, RestrictJump, TreasuresPerLocation, DisguisePartsToggle, ChecksPerBoss, GagTrainingCheckBehavior,
         GagTrainingFrameBehavior, LogicalTasksPerPlayground, LogicalMaxedCogGallery,
-        MaxedCogGalleryQuota, FacilityLocking, WantCGCMazes, SellbotFieldOffice, LawbotFieldOffice, FishChecks, FishLocations,
+        MaxedCogGalleryQuota, FacilityLocking, WantCGCMazes, FieldOffices, FishChecks, FishLocations,
         FishProgression, FishPity, RacingOption, GolfingOption, TrolleyOption, SeedGenerationTypeOption,
         JokesPerStreet, JokeBookToggle, CatalogChecks, NeedCatalog,
         FlowerGardening, TreeGardening, TreeGardeningBehavior
