@@ -93,21 +93,26 @@ class CogdoFlyingCollisions(GravityWalker):
         self.cFloorEventSphereNodePath = cSphereNodePath
 
     def deleteCollisions(self):
+        self.setCollisionsActive(0)
         GravityWalker.deleteCollisions(self)
         if self.cHeadSphereNodePath != None:
             base.cTrav.removeCollider(self.cHeadSphereNodePath)
-            self.cHeadSphereNodePath.detachNode()
+            self.cHeadSphereNodePath.removeNode()
             self.cHeadSphereNodePath = None
-            self.headCollisionsEvent = None
+            self.headCollisionEvent = None
         if self.cFloorEventSphereNodePath != None:
             base.cTrav.removeCollider(self.cFloorEventSphereNodePath)
-            self.cFloorEventSphereNodePath.detachNode()
+            self.cFloorEventSphereNodePath.removeNode()
             self.cFloorEventSphereNodePath = None
             self.floorCollisionEvent = None
-        self.cRayNodePath.detachNode()
-        del self.cRayNodePath
-        self.cEventSphereNodePath.detachNode()
-        del self.cEventSphereNodePath
+        if hasattr(self, 'cRayNodePath') and self.cRayNodePath != None:
+            self.cRayNodePath.removeNode()
+            del self.cRayNodePath
+        if hasattr(self, 'cEventSphereNodePath') and self.cEventSphereNodePath != None:
+            self.cEventSphereNodePath.removeNode()
+            del self.cEventSphereNodePath
+        self.avatarNodePath = None
+        self.avatar = None
         return
 
     def setCollisionsActive(self, active = 1):

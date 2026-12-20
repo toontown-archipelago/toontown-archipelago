@@ -3,7 +3,7 @@ from panda3d.core import *
 from direct.interval.IntervalGlobal import *
 from direct.directnotify import DirectNotifyGlobal
 from toontown.toonbase import ToontownGlobals, ToontownTimer
-from toontown.cogdominium import CogdoBarrelRoomConsts, CogdoBarrelRoomRewardPanel
+from toontown.cogdominium import CogdoBarrelRoomConsts
 from toontown.distributed import DelayDelete
 
 class CogdoBarrelRoom:
@@ -17,9 +17,6 @@ class CogdoBarrelRoom:
         self.cogdoBarrelsNode = None
         self.entranceNode = None
         self.nearBattleNode = None
-        self.rewardUi = None
-        self.rewardUiTaskName = 'CogdoBarrelRoom-RewardUI'
-        self.rewardCameraTaskName = 'CogdoBarrelRoom-RewardCamera'
         self.fog = None
         self.defaultFar = None
         self.stomperSfx = None
@@ -43,8 +40,6 @@ class CogdoBarrelRoom:
         self.entranceNode.setPos(0, -65, 0)
         self.nearBattleNode = self.model.attachNewNode('near-battle')
         self.nearBattleNode.setPos(0, -25, 0)
-        self.rewardUi = CogdoBarrelRoomRewardPanel.CogdoBarrelRoomRewardPanel()
-        self.hideRewardUi()
         self.stomperSfx = base.loader.loadSfx(CogdoBarrelRoomConsts.StomperSound)
         self.fog = Fog('barrel-room-fog')
         self.fog.setColor(CogdoBarrelRoomConsts.BarrelRoomFogColor)
@@ -52,21 +47,27 @@ class CogdoBarrelRoom:
         self._isLoaded = True
 
     def unload(self):
+        if self.cogdoBarrelsNode:
+            self.cogdoBarrelsNode.removeNode()
+            self.cogdoBarrelsNode = None
+        else:
+            barrelsNode = render.find('**/@@CogdoBarrels')
+            if not barrelsNode.isEmpty():
+                barrelsNode.removeNode()
         if self.model:
             self.model.removeNode()
             self.model = None
         if self.timer:
             self.timer.destroy()
             self.timer = None
-        if self.rewardUi:
-            self.rewardUi.destroy()
-            self.rewardUi = None
         if hasattr(self, 'fog'):
             if self.fog:
                 render.setFogOff()
                 del self.fog
-        taskMgr.remove(self.rewardUiTaskName)
-        taskMgr.remove(self.rewardCameraTaskName)
+        self.dummyElevInNode = None
+        self.entranceNode = None
+        self.nearBattleNode = None
+        self.stomperSfx = None
         self._isLoaded = False
         return
 
@@ -149,29 +150,3 @@ class CogdoBarrelRoom:
             i += 1
 
         return Parallel(*tuple(ivals))
-
-    def __rewardUiTimeout(self, callback):
-        self.hideRewardUi()
-        if callback is not None:
-            callback()
-        return
-
-    def __rewardCamera(self):
-        trackName = 'cogdoBarrelRoom-RewardCamera'
-        track = Sequence(Func(camera.reparentTo, render), Func(camera.setPosHpr, self.model, 0, 0, 11.0, 0, -14, 0), Func(self.showBattleAreaLight, False), name=trackName)
-        return (track, trackName)
-
-    def showRewardUi(self, results, callback = None):
-        track, trackName = self.__rewardCamera()
-        if CogdoBarrelRoomConsts.ShowRewardUI:
-            self.rewardUi.setRewards(results)
-            self.rewardUi.unstash()
-        taskMgr.doMethodLater(CogdoBarrelRoomConsts.RewardUiTime, self.__rewardUiTimeout, self.rewardUiTaskName, extraArgs=[callback])
-        return (track, trackName)
-
-    def setRewardResults(self, results):
-        self.rewardUi.setRewards(results)
-
-    def hideRewardUi(self):
-        self.rewardUi.stash()
-        taskMgr.remove(self.rewardUiTaskName)

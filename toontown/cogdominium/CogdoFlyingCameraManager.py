@@ -52,7 +52,6 @@ class CogdoFlyingCameraManager:
         camCollNode.setFromCollideMask(OTPGlobals.WallBitmask | OTPGlobals.CameraBitmask | ToontownGlobals.FloorEventBitmask | ToontownGlobals.CeilingBitmask)
         camCollNode.setIntoCollideMask(0)
         self._camCollNP = self._camera.attachNewNode(camCollNode)
-        self._camCollNP.show()
         self._collOffset = Vec3(0, 0, 0.5)
         self._collHandler = CollisionHandlerQueue()
         self._collTrav = CollisionTraverser()
@@ -64,8 +63,26 @@ class CogdoFlyingCameraManager:
         self._transNP.setAlphaScale(Globals.Camera.AlphaBetweenToon)
         self._transNP.setBin('fixed', 10000)
 
+    def _restoreBetweenCamAndToon(self, np, parent):
+        if np.isEmpty() or parent.isEmpty():
+            return
+        np.wrtReparentTo(parent)
+        np.setTransparency(False)
+        name = np.getName()
+        if name.find('lightFixture') >= 0:
+            floorMesh = np.find('**/*floor_mesh')
+            if not floorMesh.isEmpty():
+                floorMesh.show()
+        elif name.find('platform') >= 0:
+            floor = np.find('**/*Floor')
+            if not floor.isEmpty():
+                floor.show()
+
     def _destroyCollisions(self):
+        for np, parent in list(self._betweenCamAndToon.items()):
+            self._restoreBetweenCamAndToon(np, parent)
         self._collTrav.removeCollider(self._camCollNP)
+        del self._collTrav
         self._camCollNP.removeNode()
         del self._camCollNP
         del self._camCollRay
@@ -93,10 +110,22 @@ class CogdoFlyingCameraManager:
         del self._prevToonY
         del self._lookAtZ
         del self._bounds
+        if hasattr(self, '_levelBounds'):
+            del self._levelBounds
         del self._frozen
         self._enabled = False
 
+    def destroy(self):
+        self.disable()
+        self._toon = None
+        self._camera = None
+        self._parent = None
+        self._player = None
+        self._level = None
+
     def update(self, dt = 0.0):
+        if not self._enabled:
+            return
         self._updateCam(dt)
         self._updateCollisions()
 
@@ -164,25 +193,21 @@ class CogdoFlyingCameraManager:
 
         for np in list(nodesInBetween.keys()):
             if np in self._betweenCamAndToon:
-                del self._betweenCamAndToon[np]
+                nodesInBetween[np] = self._betweenCamAndToon.pop(np)
             else:
                 np.setTransparency(True)
                 np.wrtReparentTo(self._transNP)
-                if np.getName().find('lightFixture') >= 0:
-                    if not np.find('**/*floor_mesh').isEmpty():
-                        np.find('**/*floor_mesh').hide()
-                elif np.getName().find('platform') >= 0:
-                    if not np.find('**/*Floor').isEmpty():
-                        np.find('**/*Floor').hide()
+                name = np.getName()
+                if name.find('lightFixture') >= 0:
+                    floorMesh = np.find('**/*floor_mesh')
+                    if not floorMesh.isEmpty():
+                        floorMesh.hide()
+                elif name.find('platform') >= 0:
+                    floor = np.find('**/*Floor')
+                    if not floor.isEmpty():
+                        floor.hide()
 
         for np, parent in self._betweenCamAndToon.items():
-            np.wrtReparentTo(parent)
-            np.setTransparency(False)
-            if np.getName().find('lightFixture') >= 0:
-                if not np.find('**/*floor_mesh').isEmpty():
-                    np.find('**/*floor_mesh').show()
-            elif np.getName().find('platform') >= 0:
-                if not np.find('**/*Floor').isEmpty():
-                    np.find('**/*Floor').show()
+            self._restoreBetweenCamAndToon(np, parent)
 
         self._betweenCamAndToon = nodesInBetween

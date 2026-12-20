@@ -62,7 +62,10 @@ class CogdoFlyingLevelQuadrant:
         platformModels = self._model.findAllMatches('**/%s' % Globals.Level.PlatformName)
         for platformModel in platformModels:
             platform = CogdoFlyingPlatform(platformModel, parent=parent)
-            self.platforms[platform.getName()] = platform
+            name = platform.getName()
+            if name in self.platforms:
+                self.platforms[name].destroy()
+            self.platforms[name] = platform
 
     def _destroyPlatforms(self):
         for platform in list(self.platforms.values()):
@@ -84,9 +87,7 @@ class CogdoFlyingLevelQuadrant:
             pickup.setPos(parent, nest.getPos(parent) + offset)
             if Globals.Level.AddSparkleToPowerups:
                 sparkles = self._level.gatherableFactory.createSparkles(Vec4(1, 1, 1, 1), Vec4(1, 1, 0, 1), 10.0)
-                sparkles.reparentTo(pickup)
-                sparkles.setPos(0, 0, 1)
-                sparkles.start()
+                pickup.setSparkles(sparkles)
             self.gatherables.append(pickup)
 
     def generateGatherables(self, gatherableModel, parent = None, spread = Globals.Level.GatherablesDefaultSpread):
@@ -148,9 +149,7 @@ class CogdoFlyingLevelQuadrant:
                     pickup.setPos(parent, gatherable.getPos(parent))
                     if Globals.Level.AddSparkleToPowerups:
                         sparkles = self._level.gatherableFactory.createSparkles(Vec4(1, 1, 1, 1), Vec4(1, 1, 0, 1), 10.0)
-                        sparkles.reparentTo(pickup)
-                        sparkles.setPos(0, 0, 1)
-                        sparkles.start()
+                        pickup.setSparkles(sparkles)
                     self.gatherables.append(pickup)
                     gatherable.removeNode()
 
@@ -185,8 +184,7 @@ class CogdoFlyingLevelQuadrant:
                 obstacle.setBlowDirection()
                 if Globals.Level.AddParticlesToStreamers:
                     particles = self._level.obstacleFactory.createStreamerParticles(Vec4(1, 1, 1, 1), Vec4(1, 1, 1, 1), 10.0)
-                    particles.reparentTo(obstacle.model)
-                    particles.start()
+                    obstacle.setParticles(particles)
                 self.obstacles.append(obstacle)
                 obstacleLoc.removeNode()
 
@@ -220,10 +218,14 @@ class CogdoFlyingLevelQuadrant:
         self._destroyPlatforms()
         for obstacle in self.obstacles:
             obstacle.destroy()
+        del self.obstacles[:]
 
         for gatherable in self.gatherables:
             gatherable.destroy()
+        del self.gatherables[:]
 
+        self._model.removeNode()
+        del self._model
         self._root.removeNode()
         del self._root
         del self._gatherablesRoot

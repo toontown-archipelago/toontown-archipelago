@@ -15,11 +15,12 @@ class CogdoInterior(Place.Place):
 
     def __init__(self, loader, parentFSM, doneEvent):
         Place.Place.__init__(self, loader, doneEvent)
-        self.fsm = ClassicFSM.ClassicFSM('CogdoInterior', [State.State('entrance', self.enterEntrance, self.exitEntrance, ['Game', 'walk', 'battle', 'stopped']),
+        self.fsm = ClassicFSM.ClassicFSM('CogdoInterior', [State.State('entrance', self.enterEntrance, self.exitEntrance, ['Game', 'walk', 'battle', 'stopped', 'died']),
          State.State('Elevator', self.enterElevator, self.exitElevator, ['Game',
           'battle',
           'walk',
-          'crane']),
+          'crane',
+          'died']),
          State.State('Game', self.enterGame, self.exitGame, ['battle',
           'died',
           'crane',
@@ -57,7 +58,7 @@ class CogdoInterior(Place.Place):
          State.State('DFAReject', self.enterDFAReject, self.exitDFAReject, ['walk']),
          State.State('teleportIn', self.enterTeleportIn, self.exitTeleportIn, ['walk']),
          State.State('teleportOut', self.enterTeleportOut, self.exitTeleportOut, ['teleportIn']),
-         State.State('stopped', self.enterStopped, self.exitStopped, ['walk', 'elevatorOut', 'battle']),
+         State.State('stopped', self.enterStopped, self.exitStopped, ['walk', 'elevatorOut', 'battle', 'died']),
          State.State('died', self.enterDied, self.exitDied, []),
          State.State('elevatorOut', self.enterElevatorOut, self.exitElevatorOut, [])], 'entrance', 'elevatorOut')
         self.parentFSM = parentFSM
@@ -87,13 +88,13 @@ class CogdoInterior(Place.Place):
         del self.parentFSM
         del self.fsm
         self.ignoreAll()
-        ModelPool.garbageCollect()
-        TexturePool.garbageCollect()
         self.townBattle.unload()
         self.townBattle.cleanup()
         del self.townBattle
         for i in range(1, 3):
             Suit.unloadSuits(i)
+        ModelPool.garbageCollect()
+        TexturePool.garbageCollect()
 
     def setState(self, state, battleEvent = None):
         if battleEvent:

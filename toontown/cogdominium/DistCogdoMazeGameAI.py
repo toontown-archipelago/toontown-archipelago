@@ -105,7 +105,11 @@ class DistCogdoMazeGameAI(DistCogdoGameAI, DistCogdoMazeGameBase):
         return toonId in self.toonsInDoor
 
     def areAllToonsInDoor(self):
-        return self.getNumPlayers() == len(self.toonsInDoor)
+        toonIds = self.getConnectedActiveToonIds()
+        if not toonIds:
+            return False
+
+        return all(toonId in self.toonsInDoor for toonId in toonIds)
 
     def getCurrentNetworkTime(self):
         return globalClockDelta.localToNetworkTime(globalClock.getRealTime())
@@ -168,6 +172,8 @@ class DistCogdoMazeGameAI(DistCogdoGameAI, DistCogdoMazeGameBase):
             self.pickupsDropped += 1
 
     def _removeToonFromGame(self, toonId):
+        if toonId in self.toonsInDoor:
+            self.toonsInDoor.remove(toonId)
         if self.fsm.getCurrentState().getName() == 'Game':
             if toonId not in self._toonId2speedToken:
                 simbase.air.writeServerEvent('avoid_crash', toonId, 'CogdoMazeGame._removeToonFromGame: toon not in _toonId2speedToken')
@@ -180,6 +186,10 @@ class DistCogdoMazeGameAI(DistCogdoGameAI, DistCogdoMazeGameBase):
     def handleToonDisconnected(self, toonId):
         DistCogdoGameAI.handleToonDisconnected(self, toonId)
         self._removeToonFromGame(toonId)
+
+    def handleToonTemporarilyDisconnected(self, toonId):
+        if self.fsm.getCurrentState().getName() == 'Game' and self.areAllToonsInDoor():
+            self._handleGameFinished()
 
     def handleToonWentSad(self, toonId):
         DistCogdoGameAI.handleToonWentSad(self, toonId)

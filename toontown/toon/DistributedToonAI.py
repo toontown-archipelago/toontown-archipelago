@@ -46,6 +46,7 @@ from toontown.toonbase import ToontownAccessAI
 from toontown.catalog import CatalogAccessoryItem
 from . import ModuleListAI
 
+from toontown.archipelago.apclient.ap_client_enums import APClientEnums
 from toontown.archipelago.apclient.archipelago_session import ArchipelagoSession
 from ..archipelago.apclient.distributed_toon_apmessage_queue import DistributedToonAPMessageQueue
 from ..archipelago.apclient.distributed_toon_reward_queue import DistributedToonRewardQueue
@@ -99,7 +100,9 @@ class DistributedToonAI(DistributedPlayerAI.DistributedPlayerAI, DistributedSmoo
         self.resumeContext = ''
         self.savedPosHpr = None
         self.currentInstanceInfo = None
+        self.lastClearedInstanceZone = None
         self.pendingReconnectChecks = []
+        self.reconnectArchipelagoOnRejoin = False
         self.dna = ToonDNA.ToonDNA()
         self.inventory = None
         self.fishCollection = None
@@ -395,6 +398,11 @@ class DistributedToonAI(DistributedPlayerAI.DistributedPlayerAI, DistributedSmoo
         if self.locationTaskName:
             taskMgr.remove(self.locationTaskName)
             self.locationTaskName = None
+        if self.pendingReconnectChecks:
+            for checkId in self.pendingReconnectChecks:
+                if not self.hasCheckedLocation(checkId) and checkId not in self.locationsToSend:
+                    self.locationsToSend.append(checkId)
+            self.pendingReconnectChecks = []
         if self.locationsToSend:
             self.sendCheckedLocations(self.locationsToSend)
         taskName = self.uniqueName('cheesy-expires')
@@ -5212,6 +5220,13 @@ class DistributedToonAI(DistributedPlayerAI.DistributedPlayerAI, DistributedSmoo
             self.savedPosHpr = [pos.getX(), pos.getY(), pos.getZ(), hpr.getX(), hpr.getY(), hpr.getZ()]
             self.b_setAnimState('Sleep', 1)
             self.updateResumeContext()
+            if self.isPlayerControlled() and self.archipelago_session and self.archipelago_session.client.state != APClientEnums.DISCONNECTED:
+                self.reconnectArchipelagoOnRejoin = True
+                self.archipelago_session.handle_disconnect()
+                if self.air.archipelagoManager:
+                    self.air.archipelagoManager.updateToonInfo(self.doId, -1, 999)
+            else:
+                self.reconnectArchipelagoOnRejoin = False
             messenger.send('avatarDisconnected-%d' % self.doId, [self.doId])
         else:
             self.graceTimedOut = 0
@@ -5219,6 +5234,14 @@ class DistributedToonAI(DistributedPlayerAI.DistributedPlayerAI, DistributedSmoo
             self._announceArrival()
             messenger.send('avatarReconnected-%d' % self.doId, [self.doId])
             self.b_setAnimState('neutral', 1)
+            if self.reconnectArchipelagoOnRejoin and self.archipelago_session:
+                self.reconnectArchipelagoOnRejoin = False
+                lastSlot = self.getSlotName()
+                lastAddress = self.getArchipelagoIP()
+                if lastSlot and lastAddress and lastAddress != "archipelago.gg:":
+                    self.d_sendArchipelagoMessage(f"Trying to reconnect to {lastAddress} with slot name {lastSlot}...")
+                    self.archipelago_session.handle_slot(lastSlot)
+                    self.archipelago_session.handle_connect(lastAddress)
             if self.pendingReconnectChecks:
                 taskMgr.remove(self.uniqueName('flush-reconnect-checks'))
                 taskMgr.doMethodLater(2.0, self.flushReconnectChecks, self.uniqueName('flush-reconnect-checks'))
@@ -5253,6 +5276,7 @@ class DistributedToonAI(DistributedPlayerAI.DistributedPlayerAI, DistributedSmoo
 
     def setInstanceInfo(self, info):
         self.currentInstanceInfo = info
+        self.lastClearedInstanceZone = None
         if self.isDisconnected:
             self.updateResumeContext()
 
@@ -5260,29 +5284,72 @@ class DistributedToonAI(DistributedPlayerAI.DistributedPlayerAI, DistributedSmoo
         if instanceDoId is not None and self.currentInstanceInfo:
             if self.currentInstanceInfo.get('doId') != instanceDoId:
                 return
+        if self.currentInstanceInfo:
+            self.lastClearedInstanceZone = self.currentInstanceInfo.get('zoneId')
         self.currentInstanceInfo = None
         if self.isDisconnected:
             self.b_setResumeContext('')
 
+    def _validPosHpr(self, posHpr):
+        if not posHpr or len(posHpr) != 6:
+            return False
+        return all(isinstance(v, (int, float)) and math.isfinite(v) for v in posHpr)
+
+    def _validBattleId(self):
+        battleId = self.getBattleId()
+        if battleId and battleId not in self.air.doId2do:
+            return 0
+        return battleId
+
     def updateResumeContext(self):
-        if self.currentInstanceInfo:
-            ctx = {
-                'shardId': self.air.districtId,
-                'hoodId': self.currentInstanceInfo['hoodId'],
-                'zoneId': self.currentInstanceInfo['zoneId'],
-                'loader': self.currentInstanceInfo['loader'],
-                'where': self.currentInstanceInfo['where'],
-                'extra': self.currentInstanceInfo.get('extra', {}),
-                'battleId': self.getBattleId(),
-            }
-            if self.savedPosHpr and not self.currentInstanceInfo.get('resetPos', False):
-                ctx['posHpr'] = self.savedPosHpr
-            self.b_setResumeContext(json.dumps(ctx))
+        if self.hp <= 0:
+            self.b_setResumeContext('')
             return
-        if 100 <= self.zoneId < ToontownGlobals.DynamicZonesBegin:
-            hoodId = ZoneUtil.getHoodId(self.zoneId)
-            loaderName = ZoneUtil.getLoaderName(self.zoneId)
-            whereName = ZoneUtil.getToonWhereName(self.zoneId)
+        if self.currentInstanceInfo:
+            instDoId = self.currentInstanceInfo.get('doId')
+            instZoneId = self.currentInstanceInfo.get('zoneId', 0)
+            instHoodId = self.currentInstanceInfo.get('hoodId', 0)
+            instLoader = self.currentInstanceInfo.get('loader')
+            instWhere = self.currentInstanceInfo.get('where')
+            if (
+                (instDoId and instDoId not in self.air.doId2do)
+                or not instHoodId
+                or not instZoneId
+                or instZoneId in (OTPGlobals.QuietZone, OTPGlobals.UberZone)
+                or not instLoader
+                or not instWhere
+            ):
+                self.notify.warning('Clearing stale currentInstanceInfo for av %s: %s' % (self.doId, self.currentInstanceInfo))
+                self.clearInstanceInfo()
+            else:
+                ctx = {
+                    'shardId': self.air.districtId,
+                    'hoodId': instHoodId,
+                    'zoneId': instZoneId,
+                    'loader': instLoader,
+                    'where': instWhere,
+                    'extra': self.currentInstanceInfo.get('extra', {}),
+                    'battleId': self._validBattleId(),
+                }
+                if self._validPosHpr(self.savedPosHpr) and not self.currentInstanceInfo.get('resetPos', False):
+                    ctx['posHpr'] = self.savedPosHpr
+                self.b_setResumeContext(json.dumps(ctx))
+                return
+        if 100 <= self.zoneId < ToontownGlobals.DynamicZonesBegin and self.zoneId not in (OTPGlobals.QuietZone, OTPGlobals.UberZone):
+            try:
+                hoodId = ZoneUtil.getHoodId(self.zoneId)
+                loaderName = ZoneUtil.getLoaderName(self.zoneId)
+                whereName = ZoneUtil.getToonWhereName(self.zoneId)
+            except Exception as e:
+                self.notify.warning('Invalid zone %s in updateResumeContext for av %s: %s' % (self.zoneId, self.doId, e))
+                self.b_setResumeContext('')
+                return
+            if not hoodId or not loaderName or not whereName:
+                self.b_setResumeContext('')
+                return
+            if whereName == 'toonInterior' and self.zoneId == self.lastClearedInstanceZone:
+                self.b_setResumeContext('')
+                return
             ctx = {
                 'shardId': self.air.districtId,
                 'hoodId': hoodId,
@@ -5290,9 +5357,9 @@ class DistributedToonAI(DistributedPlayerAI.DistributedPlayerAI, DistributedSmoo
                 'loader': loaderName,
                 'where': whereName,
                 'extra': {},
-                'battleId': self.getBattleId(),
+                'battleId': self._validBattleId(),
             }
-            if whereName != 'playground' and self.savedPosHpr:
+            if whereName != 'playground' and self._validPosHpr(self.savedPosHpr):
                 ctx['posHpr'] = self.savedPosHpr
             self.b_setResumeContext(json.dumps(ctx))
             return

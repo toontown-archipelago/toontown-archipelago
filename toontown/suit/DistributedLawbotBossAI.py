@@ -478,6 +478,7 @@ class DistributedLawbotBossAI(DistributedBossCogAI.DistributedBossCogAI, FSM.FSM
             self.b_setState('RollToBattleThree')
 
     def exitBattleTwo(self):
+        self.ignoreBarrier(self.barrier)
         self.resetBattles()
         self.numToonJurorsSeated = 0
         self.countToonJurors()

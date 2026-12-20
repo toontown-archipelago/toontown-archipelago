@@ -186,7 +186,7 @@ class CogdoMazeBossSuit(CogdoMazeSuit):
     def _initSfx(self):
         CogdoMazeSuit._initSfx(self)
         audioMgr = base.cogdoGameAudioMgr
-        self._stompSfxIval = audioMgr.createSfxIval('cogStomp', source=self.suit, cutoff=Globals.BossStompSfxCutoff, volume=0.3)
+        self._stompSfxIval = audioMgr.createSfxIval('cogStomp', source=self.suit, cutoff=Globals.BossStompSfxCutoff, volume=0.2)
         self._hitSfx = audioMgr.createSfx('bossCogAngry', self.suit)
 
     def _destroySfx(self):

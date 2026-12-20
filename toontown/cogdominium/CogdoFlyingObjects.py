@@ -37,7 +37,7 @@ class CogdoFlyingGatherableFactory:
         return CogdoFlyingPowerup(self._serialNum, type, self._powerUpModels[type])
 
     def createSparkles(self, color1, color2, amp):
-        self.f = ParticleEffect.ParticleEffect('particleEffect_sparkles')
+        f = ParticleEffect.ParticleEffect('particleEffect_sparkles')
         p0 = Particles.Particles('particles-1')
         p0.setFactory('PointParticleFactory')
         p0.setRenderer('SparkleParticleRenderer')
@@ -67,12 +67,12 @@ class CogdoFlyingGatherableFactory:
         force0.setVectorMasks(1, 1, 1)
         force0.setActive(1)
         f0.addForce(force0)
-        self.f.addForceGroup(f0)
+        f.addForceGroup(f0)
         p0.emitter.setRadius(2.0)
-        self.f.addParticles(p0)
-        self.f.setPos(0, 0, 0)
-        self.f.setHpr(0, random.random() * 180, random.random() * 180)
-        return self.f
+        f.addParticles(p0)
+        f.setPos(0, 0, 0)
+        f.setHpr(0, random.random() * 180, random.random() * 180)
+        return f
 
     def destroy(self):
         self._memoModel.removeNode()
@@ -83,9 +83,6 @@ class CogdoFlyingGatherableFactory:
             model.removeNode()
 
         del self._powerUpModels
-        if Globals.Level.AddSparkleToPowerups:
-            self.f.cleanup()
-            del self.f
 
 
 class CogdoFlyingGatherableBase:
@@ -100,6 +97,7 @@ class CogdoFlyingGatherableBase:
         tex = model.findTexture(texName)
         tex.setWrapU(Texture.WMRepeat)
         tex.setWrapV(Texture.WMRepeat)
+        model.removeNode()
         del model
         self.ts = TextureStage('ts')
         self.ts.setMode(TextureStage.MCombine)
@@ -196,15 +194,15 @@ class CogdoFlyingMemo(CogdoFlyingGatherableBase, CogdoMemo):
         CogdoMemo.hide(self)
 
     def destroy(self):
-        CogdoFlyingGatherableBase.destroy(self)
         CogdoMemo.destroy(self)
+        CogdoFlyingGatherableBase.destroy(self)
 
     def update(self, dt):
         self.floatTimer += dt
         if self.floatTimer < self.floatDuration:
-            self.setPos(self.getPos() + Vec3(0, 0, dt * self.floatSpeed))
+            self.setZ(self.getZ() + dt * self.floatSpeed)
         elif self.floatTimer < self.floatDuration * 2.0:
-            self.setPos(self.getPos() - Vec3(0, 0, dt * self.floatSpeed))
+            self.setZ(self.getZ() - dt * self.floatSpeed)
         else:
             self.floatTimer = 0.0
             self.floatSpeed = random.uniform(0.5, 1.0)
@@ -216,8 +214,32 @@ class CogdoFlyingPowerup(CogdoFlyingGatherable):
     def __init__(self, serialNum, powerupType, model):
         self._pickedUpList = []
         self._isToonLocal = False
+        self._sparkles = None
+        self._sparklesStarted = False
+        self._ghosted = False
         CogdoFlyingGatherable.__init__(self, powerupType, serialNum, model, Globals.Gameplay.MemoCollisionRadius)
         self.initInterval()
+
+    def setSparkles(self, sparkles):
+        self._sparkles = sparkles
+        self._sparkles.reparentTo(self)
+        self._sparkles.setPos(0, 0, 1)
+
+    def show(self):
+        CogdoFlyingGatherable.show(self)
+        if self._sparkles is not None and not self._ghosted:
+            if not self._sparklesStarted:
+                self._sparkles.start(self)
+                self._sparklesStarted = True
+            else:
+                self._sparkles.enable()
+                self._sparkles.show()
+
+    def hide(self):
+        CogdoFlyingGatherable.hide(self)
+        if self._sparkles is not None and self._sparklesStarted:
+            self._sparkles.disable()
+            self._sparkles.hide()
 
     def initInterval(self):
         bouncePercent = 1.2
@@ -240,11 +262,12 @@ class CogdoFlyingPowerup(CogdoFlyingGatherable):
 
     def ghostPowerup(self):
         if self._isToonLocal:
+            self._ghosted = True
             self._model.setAlphaScale(0.5)
-            if Globals.Level.AddSparkleToPowerups:
-                self.f = self.find('**/particleEffect_sparkles')
-                if not self.f.isEmpty():
-                    self.f.hide()
+            if self._sparkles is not None:
+                if self._sparklesStarted:
+                    self._sparkles.disable()
+                self._sparkles.hide()
 
     def pickUp(self, toon, elapsedSeconds = 0.0):
         if self.wasPickedUpByToon(toon) == True:
@@ -258,6 +281,9 @@ class CogdoFlyingPowerup(CogdoFlyingGatherable):
             self.ghostPowerup()
 
     def destroy(self):
+        if self._sparkles is not None:
+            self._sparkles.cleanup()
+            self._sparkles = None
         del self._pickedUpList[:]
         self.pickUpSeq.clearToInitial()
         del self.pickUpSeq
@@ -296,6 +322,8 @@ class CogdoFlyingPropeller(CogdoFlyingGatherable):
         taskMgr.remove('propeller-respawn-%i' % self.serialNum)
         self.animatedPropellerIval.clearToInitial()
         del self.animatedPropellerIval
+        del self.activePropellers[:]
+        del self.usedPropellers[:]
         CogdoFlyingGatherable.destroy(self)
 
     def pickUp(self, toon, elapsedSeconds = 0.0):
@@ -359,6 +387,7 @@ class CogdoFlyingLevelFog:
             del self.fog
         if self.defaultFar is not None:
             base.camLens.setFar(self.defaultFar)
+        self._level = None
 
     def isVisible(self):
         return self._visible

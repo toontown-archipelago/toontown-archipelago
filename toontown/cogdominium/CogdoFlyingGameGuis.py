@@ -22,8 +22,15 @@ class CogdoFlyingProgressGui(DirectFrame):
         return
 
     def destroy(self):
+        for marker in self._toonMarkers.values():
+            marker.removeNode()
+        self._toonMarkers.clear()
         self._laffMeterModel.removeNode()
         del self._laffMeterModel
+        self._model.removeNode()
+        del self._model
+        self._level = None
+        self._parent = None
         DirectFrame.destroy(self)
 
     def _initModel(self):
@@ -188,8 +195,10 @@ class CogdoFlyingFuelGui(DirectFrame):
         self.healthBar.setSz(self.fuel)
 
     def destroy(self):
-        self.bladeNumberLabel.removeNode()
+        self.bladeNumberLabel.destroy()
         self.bladeNumberLabel = None
+        self._spinIval.clearToInitial()
+        del self._spinIval
         self._healthIval.clearToInitial()
         del self._healthIval
         self.healthBar = None
@@ -199,7 +208,7 @@ class CogdoFlyingFuelGui(DirectFrame):
         self.propellerHead = None
         del self.blades[:]
         del self.activeBlades[:]
-        self.gui.detachNode()
+        self.gui.removeNode()
         self.gui = None
         DirectFrame.destroy(self)
         return

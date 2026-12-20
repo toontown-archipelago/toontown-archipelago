@@ -1,4 +1,5 @@
 from panda3d.core import Vec4
+from direct.interval.IntervalManager import ivalMgr
 from direct.interval.MetaInterval import Sequence, Parallel
 from direct.interval.FunctionInterval import Wait, Func
 
@@ -8,6 +9,8 @@ PULSE_GUI_CHANGE = 0.5
 
 def cleanup(name):
     taskMgr.remove(name)
+    if name:
+        ivalMgr.finishIntervalsMatching(name)
 
 
 def start(ival):

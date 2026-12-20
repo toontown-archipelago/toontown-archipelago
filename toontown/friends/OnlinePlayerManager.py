@@ -33,6 +33,9 @@ class OnlinePlayerManager(DistributedObjectGlobal):
         if toonId in self._onlineToonCache:
             del self._onlineToonCache[toonId]
 
+    def clearOnlineToons(self):
+        self._onlineToonCache.clear()
+
     """
     Util to be used throughout the codebase.
     """
@@ -122,7 +125,7 @@ class OnlinePlayerManager(DistributedObjectGlobal):
                 newDna = value
 
         # We also received an up to date dump of this avatar's information that we are caching. Overwrite it.
-        if newName is not None and newDna is not None:
+        if avId in self._onlineToonCache and newName is not None and newDna is not None:
             onlineToon = OnlineToon(avId, newName, newDna)
             self.__cacheOnlineToon(onlineToon)
 

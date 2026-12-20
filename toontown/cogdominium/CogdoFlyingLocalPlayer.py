@@ -136,20 +136,29 @@ class CogdoFlyingLocalPlayer(CogdoFlyingPlayer):
         self._propellerSfx = audioMgr.createSfx('propeller', self.toon)
 
     def destroySfx(self):
-        del self._deathSfx
-        del self._hitByWhirlwindSfx
-        del self._bladeBreakSfx
-        del self._collideSfx
-        del self._toonHitSfx
-        del self._propellerSfx
-        del self._getMemoSfx
-        del self._getLaffSfx
-        del self._refuelSfx
-        del self._fanSfx
-        del self._invulBuffSfx
-        del self._invulDebuffSfx
-        del self._getRedTapeSfx
-        del self._refuelSpinSfx
+        for attrName in (
+            '_deathSfx',
+            '_hitByWhirlwindSfx',
+            '_bladeBreakSfx',
+            '_collideSfx',
+            '_toonHitSfx',
+            '_propellerSfx',
+            '_getMemoSfx',
+            '_getLaffSfx',
+            '_refuelSfx',
+            '_fanSfx',
+            '_invulBuffSfx',
+            '_invulDebuffSfx',
+            '_getRedTapeSfx',
+            '_refuelSpinSfx',
+            '_winSfx',
+            '_loseSfx',
+        ):
+            sfx = getattr(self, attrName, None)
+            if sfx is not None:
+                sfx.stop()
+                sfx.destroy()
+                delattr(self, attrName)
 
     def setPlayerNumber(self, num):
         self.playerNumber = num
@@ -331,7 +340,7 @@ class CogdoFlyingLocalPlayer(CogdoFlyingPlayer):
         return Task.done
 
     def handleTimerExpired(self):
-        if self.state not in ['WaitingForWin', 'Win']:
+        if self.state not in ['Inactive', 'WaitingForWin', 'Win']:
             self.setCheckpointPlatform(self._level.endPlatform)
             self.postSpawnState = 'WaitingForWin'
             self.didTimeRunOut = True
@@ -358,12 +367,26 @@ class CogdoFlyingLocalPlayer(CogdoFlyingPlayer):
         self._cameraMgr.disable()
         self.flyerCollisions.setCollisionsActive(0)
         self.flyerCollisions.setAvatar(None)
-        taskMgr.remove('delayedLandOnFuelPlatform')
+        taskMgr.remove('delayedLandOnPlatform')
         taskMgr.remove('delayedLandOnWinPlatform')
+        for ivalName in ('introGuiSeq', 'coolDownAfterHitInterval', 'deathInterval', 'spawnInterval', 'outOfTimeInterval', 'winInterval', 'waitingForWinInterval', 'waitingForWinSeq'):
+            ival = getattr(self, ivalName, None)
+            if ival:
+                ival.clearToInitial()
+        self._destroyEventIval()
+        self._destroyEnemyHitIval()
+        self.resetVelocities()
+        del self.activeFans[:]
+        del self.fansStillHavingEffect[:]
+        self.fanIndex2ToonVelocity.clear()
+        self._fanSfx.stop()
         self.ignoreAll()
         return
 
     def unload(self):
+        if self.state != 'Inactive':
+            self.request('Inactive')
+        self.shutdownFlyingBroadcast()
         self.toon.showName()
         self.toon.collisionsOn()
         self._destroyEventIval()
@@ -376,9 +399,17 @@ class CogdoFlyingLocalPlayer(CogdoFlyingPlayer):
         taskMgr.remove('delayedLandOnPlatform')
         taskMgr.remove('delayedLandOnWinPlatform')
         self.checkpointPlatform = None
-        self._cameraMgr.disable()
+        self.activeWhirlwind = None
+        self.collPos = None
+        self.legalEagleInterestRequest.clear()
+        self._cameraMgr.destroy()
         del self._cameraMgr
+        self._guiMgr = None
+        self._level = None
         del self.game
+        self.orthoWalk.stop()
+        self.orthoWalk.destroy()
+        del self.orthoWalk
         self._inputMgr.destroy()
         del self._inputMgr
         self.introGuiSeq.clearToInitial()
@@ -410,9 +441,6 @@ class CogdoFlyingLocalPlayer(CogdoFlyingPlayer):
         del self.activeFans[:]
         del self.fansStillHavingEffect[:]
         self.fanIndex2ToonVelocity.clear()
-        self.orthoWalk.stop()
-        self.orthoWalk.destroy()
-        del self.orthoWalk
         self.destroySfx()
         return
 
@@ -690,6 +718,8 @@ class CogdoFlyingLocalPlayer(CogdoFlyingPlayer):
             self.setFuel(0.0)
 
     def update(self, dt = 0.0):
+        if self.state == 'Inactive':
+            return
         self.instantaneousVelocity = (self.toon.getPos() - self.oldPos) / dt
         self.oldPos = self.toon.getPos()
         self.updateFuel(dt)

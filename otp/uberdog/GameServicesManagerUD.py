@@ -542,11 +542,21 @@ class LoadAvatarOperation(AvatarOperation):
         # Get the client channel.
         channel = self.gameServicesManager.GetAccountConnectionChannel(self.target)
         self.gameServicesManager.cleanDisconnectAccounts.discard(self.target)
-        self.gameServicesManager.avId2accountId[self.avId] = self.target
 
+        otherAvIds = [
+            a for a, acc in list(self.gameServicesManager.avId2accountId.items())
+            if acc == self.target and a != self.avId
+        ]
         ghostedAvId = self.gameServicesManager.account2ghostedAv.get(self.target)
-        if ghostedAvId and ghostedAvId != self.avId:
-            self.gameServicesManager.finalizeGhostedAvatar(ghostedAvId, graceTimedOut=False)
+        if ghostedAvId and ghostedAvId != self.avId and ghostedAvId not in otherAvIds:
+            otherAvIds.append(ghostedAvId)
+        for otherAvId in otherAvIds:
+            if otherAvId in self.gameServicesManager.disconnectedAvatars:
+                self.gameServicesManager.finalizeGhostedAvatar(otherAvId, graceTimedOut=False)
+            else:
+                self.gameServicesManager.unloadAvatarFromServer(self.target, otherAvId, graceTimedOut=False)
+
+        self.gameServicesManager.avId2accountId[self.avId] = self.target
 
         isReconnecting = self._verifiedActive and (self.avId in self.gameServicesManager.disconnectedAvatars)
         if isReconnecting:
@@ -617,10 +627,12 @@ class LoadAvatarOperation(AvatarOperation):
         # Tell the friends manager that an avatar is coming online.
         if alreadyActive:
             self.gameServicesManager.sendAvatarDisconnectedState(self.avId, 0)
+            if self.gameServicesManager.air.onlinePlayerManager:
+                self.gameServicesManager.air.onlinePlayerManager.reconnecting(self.avId, self.target)
         else:
             name = self.avatar['setName'][0]
             dna = self.avatar['setDNAString'][0]
-            self.gameServicesManager.air.onlinePlayerManager.comingOnline(self.avId, name, dna)
+            self.gameServicesManager.air.onlinePlayerManager.comingOnline(self.avId, name, dna, accountId=self.target)
 
         # We can now finally shut down this operation.
         self.gameServicesManager.air.writeServerEvent('avatar-chosen', avId=self.avId, accId=self.target)
@@ -933,6 +945,9 @@ class GameServicesManagerUD(DistributedObjectGlobalUD):
             return
         if accountId in self.cleanDisconnectAccounts:
             self.cleanDisconnectAccounts.discard(accountId)
+            self.unloadAvatarFromServer(accountId, avId, graceTimedOut=False)
+            return
+        if any(a != avId and acc == accountId for a, acc in self.avId2accountId.items()):
             self.unloadAvatarFromServer(accountId, avId, graceTimedOut=False)
             return
         if avId in self.disconnectedAvatars:

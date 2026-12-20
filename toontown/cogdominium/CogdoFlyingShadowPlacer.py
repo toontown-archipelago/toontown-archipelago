@@ -28,7 +28,8 @@ class CogdoFlyingShadowPlacer(ShadowPlacer):
         self.queue = CollisionHandlerQueue()
 
     def update(self):
-        self.cTrav.traverse(render)
+        if self.cTrav is not getattr(base, 'shadowTrav', None):
+            self.cTrav.traverse(render)
         self.queue.sortEntries()
         if self.queue.getNumEntries() > 0:
             entry = self.queue.getEntry(0)
@@ -51,16 +52,16 @@ class CogdoFlyingShadowPlacer(ShadowPlacer):
         self.cRayNodePath.reparentTo(self.shadowNodePath.getParent())
         self.cTrav.addCollider(self.cRayNodePath, self.queue)
         self.isActive = 1
-        taskMgr.add(self.update, 'ShadowPlacer.update.%s' % self.name, -45, extraArgs=[])
+        taskMgr.add(self.update, 'ShadowPlacer.update.%s' % self.name, 31, extraArgs=[])
 
     def off(self):
         if not self.isActive:
             return
-        didIt = self.cTrav.removeCollider(self.cRayNodePath)
-        self.oneTimeCollide()
+        taskMgr.remove('ShadowPlacer.update.%s' % self.name)
+        self.cTrav.removeCollider(self.cRayNodePath)
+        self.queue.clearEntries()
         self.cRayNodePath.detachNode()
         self.isActive = 0
-        taskMgr.remove('ShadowPlacer.update.%s' % self.name)
 
     def oneTimeCollide(self):
         tempCTrav = CollisionTraverser('oneTimeCollide')
