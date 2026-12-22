@@ -1,4 +1,16 @@
 #!/usr/bin/env bash
+if [ ! -t 0 ] && [ -z $SCRIPT_RELAUNCHED ]; then
+    export SCRIPT_RELAUNCHED=1
+    if command -v xdg-terminal-exec >/dev/null 2>&1; then
+        xdg-terminal-exec "$(realpath "$0")" "$@" &
+        exit 0
+    else
+        echo "Launched without a proper terminal, with no found default. Install xdg-terminal-exec otherwise launch through a terminal directly to set username or server ip during launch." >&2
+    fi
+elif [ ! -t 0 ] && [ -n $SCRIPT_RELAUNCHED ]; then
+    echo "Relaunched script with a terminal emulator directly, appears to not be a terminal still. Setting username and server ip might be unavailable." >&2
+fi
+
 cd "$(dirname "$0")"
 
 export SERVICE_TO_RUN=CLIENT
