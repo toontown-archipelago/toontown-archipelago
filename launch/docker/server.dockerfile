@@ -1,4 +1,4 @@
-FROM ubuntu:24.04
+FROM ubuntu:26.04
 WORKDIR /app
 
 # Install Python
@@ -19,7 +19,8 @@ RUN apt-get install -y \
     libode-dev \
     libpng-dev \
     libsquish-dev \
-    libssl-dev
+    libssl-dev \
+    libvorbisfile3
 
 # Install game dependencies \
 COPY requirements.txt .
