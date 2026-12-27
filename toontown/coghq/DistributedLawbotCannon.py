@@ -594,7 +594,7 @@ class DistributedLawbotCannon(DistributedObject.DistributedObject):
 
     def __stopCollisionHandler(self, avatar):
         if avatar:
-            if not avatar.isEmpty() and not avatar.isDeleted():
+            if not avatar.isEmpty() and not (hasattr(avatar, 'isDeleted') and avatar.isDeleted()):
                 avatar.loop('neutral')
                 if avatar == base.localAvatar:
                     avatar.collisionsOn()
