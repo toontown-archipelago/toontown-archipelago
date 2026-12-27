@@ -634,7 +634,7 @@ class DistributedLawbotCannon(DistributedObject.DistributedObject):
         if self.av != None:
             self.__stopFlyTask(self.av.doId)
             self.__stopCollisionHandler(self.av)
-            if self.av.isEmpty() or self.av.isDeleted():
+            if self.av.isEmpty() or (hasattr(self.av, 'isDeleted') and self.av.isDeleted()):
                 self.ignore(self.av.uniqueName('disable'))
                 self.__destroyToonModels()
                 self.av = None
