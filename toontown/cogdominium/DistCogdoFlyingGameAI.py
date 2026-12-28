@@ -14,6 +14,7 @@ class DistCogdoFlyingGameAI(DistCogdoGameAI):
         DistCogdoGameAI.__init__(self, air, id)
         self.toonsOnEndPlatform = []
         self.toonsInWinState = []
+        self.toonsExpectedInWinState = []
         self.eagleId2targetIds = {}
         self.pickups = []
         self.memoCount = 0
@@ -51,6 +52,12 @@ class DistCogdoFlyingGameAI(DistCogdoGameAI):
 
     def areAllToonsInWinState(self):
         toonIds = self.getConnectedActiveToonIds()
+        if self.broadcastedGotoWinState:
+            activeConnected = set(toonIds)
+            expected = [toonId for toonId in self.toonsExpectedInWinState if toonId in activeConnected]
+            if not expected:
+                return bool(self.getActiveToonIds())
+            return all(toonId in self.toonsInWinState for toonId in expected)
         if not toonIds:
             return False
 
@@ -89,13 +96,18 @@ class DistCogdoFlyingGameAI(DistCogdoGameAI):
         return 0
 
     def updateGotoWinState(self):
+        if not self._gameState:
+            return
         if not (self.broadcastedGotoWinState) and self.areAllToonsOnPlatform():
             self.forceDebuffAll()
             self.broadcastedGotoWinState = True
+            self.toonsExpectedInWinState = list(self.toonsOnEndPlatform)
             self._interior.awardFieldOfficeCheck('flying')
             self.d_broadcastDoAction(Globals.AI.GameActions.GotoWinState)
 
     def updateGameFinished(self):
+        if not self._gameState:
+            return
         if not (self.broadcastedGameFinished) and self.areAllToonsInWinState():
             self.broadcastedGameFinished = True
             self._handleGameFinished()
@@ -318,11 +330,16 @@ class DistCogdoFlyingGameAI(DistCogdoGameAI):
         if toonId in self.toonsInWinState:
             self.toonsInWinState.remove(toonId)
 
+        if toonId in self.toonsExpectedInWinState:
+            self.toonsExpectedInWinState.remove(toonId)
+
         self.updateGotoWinState()
         self.updateGameFinished()
 
     def handleToonTemporarilyDisconnected(self, toonId):
         self._clearToonFromEagles(toonId)
+        if toonId in self.toonsExpectedInWinState:
+            self.toonsExpectedInWinState.remove(toonId)
         self.updateGotoWinState()
         self.updateGameFinished()
 
@@ -334,6 +351,9 @@ class DistCogdoFlyingGameAI(DistCogdoGameAI):
 
         if toonId in self.toonsInWinState:
             self.toonsInWinState.remove(toonId)
+
+        if toonId in self.toonsExpectedInWinState:
+            self.toonsExpectedInWinState.remove(toonId)
 
         self.updateGotoWinState()
         self.updateGameFinished()
@@ -355,6 +375,7 @@ class DistCogdoFlyingGameAI(DistCogdoGameAI):
         del self.pickups[:]
         del self.toonsOnEndPlatform[:]
         del self.toonsInWinState[:]
+        del self.toonsExpectedInWinState[:]
 
     def enterFinish(self):
         DistCogdoGameAI.enterFinish(self)

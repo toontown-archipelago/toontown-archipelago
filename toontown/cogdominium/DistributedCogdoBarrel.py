@@ -29,8 +29,10 @@ class DistributedCogdoBarrel(DistributedObject.DistributedObject):
         self.model.setScale(CogdoBarrelRoomConsts.BarrelModelScale)
         self.model.setPos(self.__getProp('pos'))
         self.model.setH(self.__getProp('heading'))
-        cogdoBarrelsNode = render.find('@@CogdoBarrels')
-        if not cogdoBarrelsNode or cogdoBarrelsNode.isEmpty():
+        cogdoBarrelsNode = render.find('**/@@CogdoBarrels')
+        if cogdoBarrelsNode.isEmpty():
+            cogdoBarrelsNode = render.find('**/CogdoBarrels')
+        if cogdoBarrelsNode.isEmpty():
             cogdoBarrelsNode = render.attachNewNode('CogdoBarrels')
             cogdoBarrelsNode.stash()
         self.model.reparentTo(cogdoBarrelsNode)

@@ -75,10 +75,16 @@ class CogdoBarrelRoom:
         return self._isLoaded
 
     def show(self):
-        if not self.cogdoBarrelsNode:
-            self.cogdoBarrelsNode = render.find('**/@@CogdoBarrels')
-            self.cogdoBarrelsNode.reparentTo(self.model)
-            self.cogdoBarrelsNode.unstash()
+        if not self.cogdoBarrelsNode or self.cogdoBarrelsNode.isEmpty():
+            barrelsNode = render.find('**/@@CogdoBarrels')
+            if barrelsNode.isEmpty():
+                barrelsNode = render.find('**/CogdoBarrels')
+            if barrelsNode.isEmpty():
+                barrelsNode = self.model.attachNewNode('CogdoBarrels')
+            else:
+                barrelsNode.reparentTo(self.model)
+                barrelsNode.unstash()
+            self.cogdoBarrelsNode = barrelsNode
         self.defaultFar = base.camLens.getFar()
         base.camLens.setFar(CogdoBarrelRoomConsts.BarrelRoomCameraFar)
         base.camLens.setMinFov(ToontownGlobals.DefaultCameraFov / (4. / 3.))
@@ -99,7 +105,9 @@ class CogdoBarrelRoom:
         self.timer.unstash()
         self.timer.posAboveMapButton()
         self.timer.countdown(CogdoBarrelRoomConsts.CollectionTime)
-        base.cr.playGame.getPlace().fsm.request('walk')
+        place = base.cr.playGame.getPlace()
+        if place:
+            place.fsm.request('walk')
 
     def deactivate(self):
         self.notify.info('Deactivating barrel room.')

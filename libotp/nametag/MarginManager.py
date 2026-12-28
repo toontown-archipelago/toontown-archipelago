@@ -82,7 +82,10 @@ class MarginManager(PandaNode):
             self.m_num_available += 1
 
         if v5.m_np:
+            old_popup = v5.m_popup
             self.hide(a2)
+            if old_popup in self.m_popups:
+                self.m_popups[old_popup].m_cell = -1
             v5.m_popup = None
             v5.m_objcode = 0
 
@@ -114,7 +117,9 @@ class MarginManager(PandaNode):
 
     def hide(self, a2):
         cell = self.m_cells[a2][0]
-        cell.m_np.removeNode()
+        if cell.m_np:
+            cell.m_np.removeNode()
+            cell.m_np = None
         cell.m_time = globalClock.getFrameTime()
         if cell.m_popup:
             cell.m_popup.setVisible(False)

@@ -692,11 +692,14 @@ class DistributedCogdoInteriorAI(DistributedObjectAI.DistributedObjectAI):
         for (toonId, reward) in self._rewardedLaff.items():
             if reward:
                 av = self.air.doId2do.get(toonId)
-                av.toonUp(reward)
+                if av:
+                    av.toonUp(reward)
 
         for (toonId, penalty) in self._penaltyLaff.items():
             if penalty:
                 av = self.air.doId2do.get(toonId)
+                if not av:
+                    continue
                 if config.GetBool('want-cogdo-maze-no-sad', 1):
                     avHp = av.getHp()
                     if avHp < 1:
@@ -712,10 +715,14 @@ class DistributedCogdoInteriorAI(DistributedObjectAI.DistributedObjectAI):
             return
 
         if self._game and (self._game.wasEnded() or self._game.isDoorOpen()):
+            sadToonIds = getattr(self._game, '_sadToonIds', ())
             for toonId in self.toons:
                 toon = self.air.doId2do.get(toonId)
-                if toon and toon.getHp() <= 0:
-                    toon.b_setHp(1)
+                if toon:
+                    if toon.getHp() <= 0 or toonId in sadToonIds:
+                        toon.stopDeathlinkDrain()
+                    if toon.getHp() <= 0:
+                        toon.b_setHp(1)
 
         if self._game and self._game.wasEnded():
             self.b_setState('Resting')
