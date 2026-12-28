@@ -630,7 +630,12 @@ class DistributedCogdoInterior(DistributedObject.DistributedObject):
         return None
 
     def __setupBarrelRoom(self):
-        base.cr.playGame.getPlace().fsm.request('stopped')
+        self.barrelRoom.load()
+        place = base.cr.playGame.getPlace()
+        if place:
+            place.fsm.request('stopped')
+            place.currentFloor = self.currentFloor
+            place.numFloors = 2
         base.transitions.irisOut(0.0)
         self.elevatorModelIn.reparentTo(self.barrelRoom.model.find(CogdoBarrelRoomConsts.BarrelRoomElevatorInPath))
         self.leftDoorIn.setPos(3.5, 0, 0)
@@ -646,8 +651,15 @@ class DistributedCogdoInterior(DistributedObject.DistributedObject):
         self.elevOut = elevOut
         self._showExitElevator()
         self.barrelRoom.show()
-        self.barrelRoom.placeToonsAtEntrance(self.toons)
+        if base.localAvatar.getParent() != render:
+            base.localAvatar.b_setParent(ToontownGlobals.SPRender)
+        base.localAvatar.unstash()
+        base.localAvatar.show()
+        toonsToPlace = self.toons if self.toons else [base.localAvatar]
+        self.barrelRoom.placeToonsAtEntrance(toonsToPlace)
         self.setElevatorLights(self.elevatorModelOut)
+        mult = ToontownBattleGlobals.getCogdoCreditMultiplier(self.extZoneId)
+        base.localAvatar.inventory.setBattleCreditMultiplier(mult)
 
     def barrelRoomIntroDone(self):
         self.sendUpdate('toonBarrelRoomIntroDone', [])
@@ -657,6 +669,7 @@ class DistributedCogdoInterior(DistributedObject.DistributedObject):
             if self.currentFloor == 0:
                 self.currentFloor += 1
             if self._wantBarrelRoom:
+                ts = max(0.0, ts)
                 self.__setupBarrelRoom()
                 self.barrelRoomIntroTrack, trackName = self.barrelRoom.getIntroInterval()
                 self.barrelRoomIntroDoneEvent = trackName
@@ -665,7 +678,7 @@ class DistributedCogdoInterior(DistributedObject.DistributedObject):
                 self.barrelRoomIntroTrack.start(ts)
                 self._movie = CogdoBarrelRoomIntro()
                 self._movie.load()
-                self._movie.play()
+                self._movie.play(ts)
             else:
                 self._showExitElevator()
 
@@ -674,7 +687,8 @@ class DistributedCogdoInterior(DistributedObject.DistributedObject):
             self._movie.end()
             self.__cleanupPenthouseIntro()
         if self._wantBarrelRoom and not self.isBossFloor(self.currentFloor):
-            self.ignore(self.barrelRoomIntroDoneEvent)
+            if hasattr(self, 'barrelRoomIntroDoneEvent'):
+                self.ignore(self.barrelRoomIntroDoneEvent)
             if self.barrelRoomIntroTrack:
                 self.barrelRoomIntroTrack.finish()
                 DelayDelete.cleanupDelayDeletes(self.barrelRoomIntroTrack)
@@ -691,13 +705,13 @@ class DistributedCogdoInterior(DistributedObject.DistributedObject):
         base.transitions.noTransitions()
         if not self.isBossFloor(self.currentFloor):
             if self._wantBarrelRoom:
+                place = base.cr.playGame.getPlace()
+                wasEntrance = bool(place and place.fsm.getCurrentState().getName() == 'entrance')
+                if wasEntrance:
+                    self.barrelRoom.placeToonsAtEntrance([base.localAvatar])
                 self.acceptOnce('localToonLeft', self.__handleLocalToonLeftBarrelRoom)
                 self.barrelRoom.activate()
                 base.contentPackMusicManager.playMusic(self.waitMusic, looping=1, volume=0.8)
-                place = base.cr.playGame.getPlace()
-                if place and place.fsm.getCurrentState().getName() == 'entrance':
-                    self.barrelRoom.placeToonsAtEntrance([base.localAvatar])
-                    place.fsm.request('walk')
 
     def exitCollectBarrels(self):
         if self._wantBarrelRoom and not self.isBossFloor(self.currentFloor):

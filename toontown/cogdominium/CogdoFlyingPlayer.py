@@ -295,6 +295,8 @@ class CogdoFlyingPlayer(FSM):
         self.ignoreAll()
         if self.toon:
             self.toon.showName()
+            if getattr(self.toon, 'nametag3d', None) and not self.toon.nametag3d.isEmpty():
+                self.toon.nametag3d.show()
             self.toon.setForceJumpIdle(False)
             self.toon.setScale(1.0)
             self.toon.unstash()

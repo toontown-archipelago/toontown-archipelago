@@ -1,4 +1,5 @@
 from panda3d.core import ModelPool, TexturePool
+from libotp import NametagGlobals
 from direct.task.Task import Task
 from direct.directnotify import DirectNotifyGlobal
 from direct.fsm import ClassicFSM, State
@@ -168,6 +169,7 @@ class CogdoInterior(Place.Place):
     def enterBattle(self, event):
         mult = ToontownBattleGlobals.getCogdoCreditMultiplier(self.zoneId)
         self.townBattle.enter(event, self.fsm.getStateNamed('battle'), bldg=1, creditMultiplier=mult)
+        self.enterFLM()
         base.localAvatar.b_setAnimState('off', 1)
         base.localAvatar.cantLeaveGame = 1
 
@@ -188,6 +190,11 @@ class CogdoInterior(Place.Place):
         Place.Place.enterWalk(self, teleportIn)
         self.ignore('teleportQuery')
         base.localAvatar.setTeleportAvailable(0)
+        NametagGlobals.setMasterArrowsOn(1)
+
+    def exitWalk(self):
+        Place.Place.exitWalk(self)
+        NametagGlobals.setMasterArrowsOn(0)
 
     def enterStickerBook(self, page = None):
         Place.Place.enterStickerBook(self, page)
