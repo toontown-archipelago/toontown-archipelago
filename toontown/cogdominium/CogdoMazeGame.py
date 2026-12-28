@@ -323,14 +323,16 @@ class CogdoMazeGame(DirectObject):
         shake = self.localPlayer.getCameraShake()
         if shake < 1.0:
             shake = 1.0
-        volume = 3.0 * shake / Globals.CameraShakeMax
-        if volume > 3.0:
-            volume = 3.0
+        volume = 1.5 * shake / Globals.CameraShakeMax
+        if volume > 1.5:
+            volume = 1.5
         if self._quakeSfx1.getAudioSound().status() != self._quakeSfx1.getAudioSound().PLAYING:
             self._quakeSfx1.loop(volume=volume)
         else:
             self._quakeSfx1.getAudioSound().setVolume(volume)
         volume = shake * shake / Globals.CameraShakeMax
+        if volume > 1.5:
+            volume = 1.5
         if not self.hackTemp and self._quakeSfx2.getAudioSound().status() != self._quakeSfx2.getAudioSound().PLAYING:
             taskMgr.doMethodLater(1.5, self._quakeSfx2.loop, 'loopSecondQuakeSound', extraArgs=[])
             self.hackTemp = True

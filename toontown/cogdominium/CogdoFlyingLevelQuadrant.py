@@ -59,12 +59,12 @@ class CogdoFlyingLevelQuadrant:
         self._model.flattenMedium()
 
     def _initPlatforms(self, parent):
+        for platform in list(self.platforms.values()):
+            platform.destroy()
         platformModels = self._model.findAllMatches('**/%s' % Globals.Level.PlatformName)
         for platformModel in platformModels:
             platform = CogdoFlyingPlatform(platformModel, parent=parent)
             name = platform.getName()
-            if name in self.platforms:
-                self.platforms[name].destroy()
             self.platforms[name] = platform
 
     def _destroyPlatforms(self):
