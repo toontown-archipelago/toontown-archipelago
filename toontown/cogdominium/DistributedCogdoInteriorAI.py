@@ -715,14 +715,10 @@ class DistributedCogdoInteriorAI(DistributedObjectAI.DistributedObjectAI):
             return
 
         if self._game and (self._game.wasEnded() or self._game.isDoorOpen()):
-            sadToonIds = getattr(self._game, '_sadToonIds', ())
             for toonId in self.toons:
                 toon = self.air.doId2do.get(toonId)
-                if toon:
-                    if toon.getHp() <= 0 or toonId in sadToonIds:
-                        toon.stopDeathlinkDrain()
-                    if toon.getHp() <= 0:
-                        toon.b_setHp(1)
+                if toon and toon.getHp() <= 0:
+                    toon.b_setHp(1)
 
         if self._game and self._game.wasEnded():
             self.b_setState('Resting')

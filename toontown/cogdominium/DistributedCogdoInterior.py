@@ -706,8 +706,7 @@ class DistributedCogdoInterior(DistributedObject.DistributedObject):
         if not self.isBossFloor(self.currentFloor):
             if self._wantBarrelRoom:
                 place = base.cr.playGame.getPlace()
-                wasEntrance = bool(place and place.fsm.getCurrentState().getName() == 'entrance')
-                if wasEntrance:
+                if place and place.fsm.getCurrentState().getName() == 'entrance':
                     self.barrelRoom.placeToonsAtEntrance([base.localAvatar])
                 self.acceptOnce('localToonLeft', self.__handleLocalToonLeftBarrelRoom)
                 self.barrelRoom.activate()

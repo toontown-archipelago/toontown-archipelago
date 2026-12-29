@@ -257,7 +257,7 @@ class DistCogdoGameAI(DistCogdoGameBase, DistributedObjectAI):
         self._introBarrier = Barrier('intro', self.uniqueName('intro'), toonIds, 1 << 20, doneFunc = self._handleIntroBarrierDone)
         for toonId in toonIds:
             toon = self.air.doId2do.get(toonId)
-            if toon and (getattr(toon, 'isDisconnected', 0) or toon.getHp() <= 0 or toonId in self._sadToonIds):
+            if toon and (getattr(toon, 'isDisconnected', 0) or toonId in self._sadToonIds):
                 if getattr(self, '_introBarrier', None):
                     self._introBarrier.clear(toonId)
 
@@ -293,15 +293,6 @@ class DistCogdoGameAI(DistCogdoGameBase, DistributedObjectAI):
         self.fsm.request('Game')
 
     def enterGame(self):
-        for toonId in self.getToonIds():
-            toon = self.air.doId2do.get(toonId)
-            if toon and toon.getHp() <= 0 and toonId not in self._sadToonIds:
-                self._sadToonIds.add(toonId)
-                self.sendUpdate('setToonSad', [toonId])
-        if not self.getActiveToonIds():
-            self.fsm.requestFinalState()
-            self._interior.b_setState('Defeat')
-            return
         self.markStartTime()
         self.d_setGameState('Game', self.getStartTime())
         self.sendUpdate('setGameStart', [

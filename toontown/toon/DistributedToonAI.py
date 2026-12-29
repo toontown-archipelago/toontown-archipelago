@@ -417,7 +417,6 @@ class DistributedToonAI(DistributedPlayerAI.DistributedPlayerAI, DistributedSmoo
         taskMgr.remove(taskName)
         taskMgr.remove(self.uniqueName('flush-reconnect-checks'))
         self.stopToonUp()
-        self.stopDeathlinkDrain()
         del self.dna
         if self.inventory:
             self.inventory.unload()
@@ -2680,12 +2679,6 @@ class DistributedToonAI(DistributedPlayerAI.DistributedPlayerAI, DistributedSmoo
     def stopToonUp(self):
         taskMgr.remove(self.uniqueName('safeZoneToonUp'))
         self.ignore(self.air.getAvatarExitEvent(self.getDoId()))
-
-    def getDeathlinkDrainTaskName(self):
-        return self.uniqueName('deathlink-drainTick')
-
-    def stopDeathlinkDrain(self):
-        taskMgr.remove(self.getDeathlinkDrainTaskName())
 
     def startToonUp(self, healFrequency):
         self.stopToonUp()
@@ -5222,7 +5215,6 @@ class DistributedToonAI(DistributedPlayerAI.DistributedPlayerAI, DistributedSmoo
             return
         self.isDisconnected = disconnected
         if disconnected:
-            self.stopDeathlinkDrain()
             pos = self.getPos()
             hpr = self.getHpr()
             self.savedPosHpr = [pos.getX(), pos.getY(), pos.getZ(), hpr.getX(), hpr.getY(), hpr.getZ()]
