@@ -543,18 +543,30 @@ def FishGallery(state: CollectionState, locentr: LocEntrDef, world: MultiWorld, 
 @rule(Rule.DropSix,         ToontownItemName.DROP_FRAME, 6)
 @rule(Rule.DropSeven,       ToontownItemName.DROP_FRAME, 7)
 def GagTraining(state: CollectionState, locentr: LocEntrDef, world: MultiWorld, player: int, options, argument: Tuple = None):
+    levelToCogRule = {
+        1: True,
+        2: True,
+        3: True,
+        4: passes_rule(Rule.LevelFourCogs, state, locentr, world, player, options),
+        5: passes_rule(Rule.LevelFiveCogs, state, locentr, world, player, options),
+        6: passes_rule(Rule.LevelSixCogs, state, locentr, world, player, options),
+        7: passes_rule(Rule.LevelSevenCogs, state, locentr, world, player, options),
+    }
     # We need lure to be able to train trap :3
     if argument[0] == ToontownItemName.TRAP_FRAME:
         return state.has(argument[0].value, player, argument[1]) \
                and has_collected_items_for_gag_level(state, player, options, argument[1]) \
-               and state.has(ToontownItemName.LURE_FRAME.value, player)
+               and state.has(ToontownItemName.LURE_FRAME.value, player) \
+               and levelToCogRule[argument[1]]
     # We need a way to trigger an unlure for exp :3
     if argument[0] == ToontownItemName.LURE_FRAME:
         return state.has(argument[0].value, player, argument[1]) \
                and has_collected_items_for_gag_level(state, player, options, argument[1]) \
-               and (state.has(ToontownItemName.TRAP_FRAME.value, player) or state.has(ToontownItemName.SQUIRT_FRAME.value, player) or state.has(ToontownItemName.THROW_FRAME.value, player) or state.has(ToontownItemName.SOUND_FRAME.value, player))
+               and (state.has(ToontownItemName.TRAP_FRAME.value, player) or state.has(ToontownItemName.SQUIRT_FRAME.value, player) or state.has(ToontownItemName.THROW_FRAME.value, player) or state.has(ToontownItemName.SOUND_FRAME.value, player)) \
+               and levelToCogRule[argument[1]]
     return state.has(argument[0].value, player, argument[1]) \
-           and has_collected_items_for_gag_level(state, player, options, argument[1])
+           and has_collected_items_for_gag_level(state, player, options, argument[1]) \
+           and levelToCogRule[argument[1]]
 
 
 @rule(Rule.AnyGagLevelOne, 1)
