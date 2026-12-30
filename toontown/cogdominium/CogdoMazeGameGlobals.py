@@ -71,7 +71,7 @@ MazeBarriers = ([(7, 34),
   (34, 8),
   (34, 9),
   (34, 10)])
-ToonRunSpeed = 11.2
+ToonRunSpeed = 12.5
 CameraAngle = 60
 CameraRemoteToonRadius = 6
 CameraMinDistance = 40
@@ -115,8 +115,8 @@ SafezoneId2SuitDamage = {
     2000: {SuitTypes.Boss: 8, SuitTypes.SlowMinion: 5, SuitTypes.FastMinion: 3},
     1000: {SuitTypes.Boss: 10, SuitTypes.SlowMinion: 7, SuitTypes.FastMinion: 4},
     5000: {SuitTypes.Boss: 15, SuitTypes.SlowMinion: 10, SuitTypes.FastMinion: 6},
-    4000: {SuitTypes.Boss: 18, SuitTypes.SlowMinion: 12, SuitTypes.FastMinion: 7},
-    3000: {SuitTypes.Boss: 22, SuitTypes.SlowMinion: 15, SuitTypes.FastMinion: 9},
+    4000: {SuitTypes.Boss: 18, SuitTypes.SlowMinion: 12, SuitTypes.FastMinion: 8},
+    3000: {SuitTypes.Boss: 24, SuitTypes.SlowMinion: 16, SuitTypes.FastMinion: 11},
     9000: {SuitTypes.Boss: 30, SuitTypes.SlowMinion: 22, SuitTypes.FastMinion: 14},
 }
 DropShakeEnabled = True

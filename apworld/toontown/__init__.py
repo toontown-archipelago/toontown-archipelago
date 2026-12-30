@@ -879,6 +879,7 @@ class ToontownWorld(World):
             "catalog_price_rando": self.options.catalog_price_rando.value,
             "item_links": self.options.item_links.value,
             "fish_pity": self.options.fish_pity.value,
+            "logical_tasks_per_playground": self.options.logical_tasks_per_playground.value,
         }
 
     def calculate_starting_tracks(self, starting_gags: list):

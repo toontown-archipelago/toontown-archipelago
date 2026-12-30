@@ -59,6 +59,7 @@ class ArchipelagoRewardDisplay(DirectLabel):
 
     SHOW_DURATION = 10.0
     SLIDE_DURATION = .25
+    SLIDE_DURATION_CLICK = 0
 
     DEFAULT_IMAGE_PATH = 'phase_14/maps/ap_icon.png'
 
@@ -123,11 +124,11 @@ class ArchipelagoRewardDisplay(DirectLabel):
         self.setText(text)
 
     # Given a reward, update the elements immediately to represent this reward
-    def display_reward(self, reward: APRewardGift):
+    def display_reward(self, reward: APRewardGift, fast_queue=False):
         self._update_extra_items_remaining()
         self.setText(reward.get_display_string())
         self.display_image(reward.get_image_scale(), reward.get_image_pos(), reward.get_image_path())
-        self._do_slide_sequence()
+        self._do_slide_sequence(fast_queue)
 
     # Update the progress bar that signals how long this reward is going to be present on screen
     def _set_bar_progress(self, amt):
@@ -142,7 +143,7 @@ class ArchipelagoRewardDisplay(DirectLabel):
         self.additional_items_label['text'] = f"{str(len(self._reward_queue))}"
 
     # Perform a slide transition into view on screen to show the display
-    def _do_slide_sequence(self):
+    def _do_slide_sequence(self, fast_queue=False):
         self._cleanup_intervals()
 
         self._slide_sequence = Sequence(
@@ -153,6 +154,14 @@ class ArchipelagoRewardDisplay(DirectLabel):
             Func(self.hide),
             Func(self._process_queue),
         )
+        if fast_queue:
+            self._slide_sequence = Sequence(
+                Func(self.show),
+                LerpFunctionInterval(self._set_bar_progress, duration=self.SHOW_DURATION, fromData=100, toData=0),
+                LerpPosInterval(self, startPos=self.ONSCREEN_POS, pos=self.OFFSCREEN_POS, duration=self.SLIDE_DURATION, blendType='easeInOut'),
+                Func(self.hide),
+                Func(self._process_queue),
+            )
 
         self._set_bar_progress(100)
         self._slide_sequence.start()
@@ -166,13 +175,18 @@ class ArchipelagoRewardDisplay(DirectLabel):
 
         self._cleanup_intervals()
 
-        self._slide_sequence = Sequence(
-            Func(self.show),
-            LerpPosInterval(self, startPos=self.ONSCREEN_POS, pos=self.OFFSCREEN_POS, duration=self.SLIDE_DURATION, blendType='easeInOut'),
-            Func(self.hide),
-            Func(self._process_queue),
-        )
-        self._slide_sequence.start()
+        if len(self._reward_queue) <= 0:
+            self._slide_sequence = Sequence(
+                Func(self.show),
+                LerpPosInterval(self, startPos=self.ONSCREEN_POS, pos=self.OFFSCREEN_POS, duration=self.SLIDE_DURATION, blendType='easeInOut'),
+                Func(self.hide),
+                Func(self._process_queue),
+            )
+            self._slide_sequence.start()
+        else:
+            self.hide()
+            self._process_queue(fast_queue=True)
+
 
     # Called from elsewhere (LocalToon) to queue up a reward and display it if we already aren't
     def queue_reward(self, reward: APRewardGift):
@@ -183,7 +197,7 @@ class ArchipelagoRewardDisplay(DirectLabel):
         self._process_queue(fromSeq=False)
 
     # Called within this class to reshow the next item in queue or start the queue
-    def _process_queue(self, fromSeq=True):
+    def _process_queue(self, fromSeq=True, fast_queue=False):
 
         # There is currently a sequence in progress, when it finishes it will call this anyway
         if not fromSeq and self._slide_sequence:
@@ -196,7 +210,7 @@ class ArchipelagoRewardDisplay(DirectLabel):
 
         # No sequence playing, let's display the next item
         reward = self._reward_queue.pop(0)
-        self.display_reward(reward)
+        self.display_reward(reward, fast_queue)
 
     def _cleanup_intervals(self):
         if self._slide_sequence:
