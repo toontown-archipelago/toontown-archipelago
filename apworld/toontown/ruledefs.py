@@ -633,10 +633,12 @@ def PlaygroundCountRule(state: CollectionState, locentr: LocEntrDef, world: Mult
     ]
     return sum(int(state.can_reach(pg.value, None, player)) for pg in pgs) >= argument[0]
 
+
 @rule(Rule.TierOneCogs)
 @rule(Rule.TierTwoCogs)
 def TierOneCogs(state: CollectionState, locentr: LocEntrDef, world: MultiWorld, player: int, options, argument: Tuple = None):
     return passes_rule(Rule.HasLevelOneOffenseGag, state, locentr, world, player, options)
+
 
 @rule(Rule.TierThreeCogs, 3, None)
 @rule(Rule.TierFourCogs, 4, None)
@@ -739,9 +741,11 @@ def CanReachHighCogTier(state: CollectionState, locentr: LocEntrDef, world: Mult
     if isinstance(options, ToontownOptions):
         sellbot_fo = options.field_offices.value in (1, 4)
         lawbot_fo = options.field_offices.value in (2, 4)
+        logical_tasks = options.logical_tasks_per_playground.value
     else:
         sellbot_fo = options.get('field_offices', 0) in (1, 4)
         lawbot_fo = options.get('field_offices', 0) in (2, 4)
+        logical_tasks = options.get('logical_tasks_per_playground', 12)
     fos_enabled = bool(sellbot_fo or lawbot_fo)
     CanTTC = state.can_reach(ToontownRegionName.TTC.value, None, player)
     CanDD = state.can_reach(ToontownRegionName.DD.value, None, player)
@@ -768,6 +772,13 @@ def CanReachHighCogTier(state: CollectionState, locentr: LocEntrDef, world: Mult
     CanCFO = passes_rule(Rule.CanFightCFO, *args)
     CanCJ = passes_rule(Rule.CanFightCJ, *args)
     CanCEO = passes_rule(Rule.CanFightCEO, *args)
+    CanTTCFO = fos_enabled and passes_rule(Rule.CanTTCFieldOffice, *args)
+    CanDDFO = fos_enabled and passes_rule(Rule.CanDDFieldOffice, *args)
+    CanDGFO = fos_enabled and passes_rule(Rule.CanDGFieldOffice, *args)
+    CanMMLFO = fos_enabled and passes_rule(Rule.CanMMLFieldOffice, *args)
+    # checking logical tasks as well as fos_enabled here because
+    # the brrrgh task 12 exists so we'd be doing one there regardless
+    CanTBFO = ((logical_tasks == 12 and state.has(ToontownItemName.TB_ACCESS.value, player, 2)) or fos_enabled) and passes_rule(Rule.CanTBFieldOffice, *args)
     CanDDLFO = fos_enabled and passes_rule(Rule.CanDDLFieldOffice, *args)
 
     tier_to_info = {
@@ -847,6 +858,8 @@ def CanReachHighCogTier(state: CollectionState, locentr: LocEntrDef, world: Mult
                 CanCBHQ,
                 CanLBHQ,
                 CanBBHQ,
+                CanTTCFO,
+                CanDDFO
             ]
         },
         9: {
@@ -870,6 +883,8 @@ def CanReachHighCogTier(state: CollectionState, locentr: LocEntrDef, world: Mult
                 CanCFO,
                 CanLBHQ,
                 CanBBHQ,
+                CanDGFO,
+                CanMMLFO
             ]
         },
         11: {
@@ -878,6 +893,7 @@ def CanReachHighCogTier(state: CollectionState, locentr: LocEntrDef, world: Mult
             "rules": [
                 CanCJ,
                 CanBBHQ,
+                CanTBFO
             ]
         },
         12: {
@@ -888,6 +904,7 @@ def CanReachHighCogTier(state: CollectionState, locentr: LocEntrDef, world: Mult
                 CanCJ,
                 CanBackThree,
                 CanCEO,
+                CanTBFO
             ]
         },
         13: {
@@ -896,6 +913,7 @@ def CanReachHighCogTier(state: CollectionState, locentr: LocEntrDef, world: Mult
             "rules": [
                 CanCEO,
                 CanDDLFO,
+                CanTBFO
             ]
         },
         14: {
@@ -1361,7 +1379,7 @@ def CanReachBldg(state: CollectionState, locentr: LocEntrDef, world: MultiWorld,
 @rule(Rule.CanDDFieldOffice,  ToontownRegionName.DD,  Rule.Has30PercentMax, Rule.HasLevelFiveOffenseGag)
 @rule(Rule.CanDGFieldOffice,  ToontownRegionName.DG,  Rule.Has50PercentMax, Rule.HasLevelSixOffenseGag)
 @rule(Rule.CanMMLFieldOffice, ToontownRegionName.MML, Rule.Has50PercentMax, Rule.HasLevelSixOffenseGag)
-@rule(Rule.CanTBFieldOffice,  ToontownRegionName.TB,  Rule.Has60PercentMax, Rule.HasLevelSevenOffenseGag)
+@rule(Rule.CanTBFieldOffice,  ToontownRegionName.TB,  Rule.Has70PercentMax, Rule.HasLevelSevenOffenseGag)
 @rule(Rule.CanDDLFieldOffice, ToontownRegionName.DDL, Rule.Has80PercentMax, Rule.HasLevelEightOffenseGag)
 def CanDoFieldOffice(state: CollectionState, locentr: LocEntrDef, world: MultiWorld, player: int, options, argument: Tuple = None):
     args = (state, locentr, world, player, options)

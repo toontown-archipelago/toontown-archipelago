@@ -190,7 +190,12 @@ class CogdoFlyingLevelQuadrant:
 
         def initWalkingMinions():
             motionPaths = self._model.findAllMatches('**/%s' % Globals.Level.MinionWalkingPathName)
+            prevPath = "no-path"
             for motionPath in motionPaths:
+                # Prevents multiple cogs from being stacked on the same path
+                if prevPath in str(motionPath):
+                    continue
+                prevPath = str(motionPath)
                 obstacle = self._level.obstacleFactory.createWalkingMinion(motionPath=motionPath)
                 obstacle.model.reparentTo(parent)
                 obstacle.model.setPos(parent, motionPath.getPos(parent))
@@ -198,7 +203,12 @@ class CogdoFlyingLevelQuadrant:
 
         def initFlyingMinions():
             motionPaths = self._model.findAllMatches('**/%s' % Globals.Level.MinionFlyingPathName)
+            prevPath = "no-path"
             for motionPath in motionPaths:
+                # Prevents multiple cogs from being stacked on the same path
+                if prevPath in str(motionPath):
+                    continue
+                prevPath = str(motionPath)
                 obstacle = self._level.obstacleFactory.createFlyingMinion(motionPath=motionPath)
                 obstacle.model.reparentTo(parent)
                 obstacle.model.setPos(parent, motionPath.getPos(parent))

@@ -235,7 +235,8 @@ class CogdoFlyingMinion(CogdoFlyingObstacle):
         self.prop = None
         self.suit = Suit.Suit()
         d = SuitDNA.SuitDNA()
-        d.newSuit(Globals.Gameplay.MinionDnaName)
+        randomSuitName = random.choice(Globals.Gameplay.MinionDnaNames)
+        d.newSuit(randomSuitName)
         self.suit.setDNA(d)
         self.suit.setScale(Globals.Gameplay.MinionScale)
         swapAvatarShadowPlacer(self.suit, 'minion-%sShadowPlacer' % index)

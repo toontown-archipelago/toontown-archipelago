@@ -56,9 +56,9 @@ Gameplay.TimeRunningOutSeconds = 45.0
 Gameplay.IntroDurationSeconds = 24.0
 Gameplay.FinishDurationSeconds = 10.0
 Gameplay.GatherableFlashTime = 1.0
-Gameplay.ToonAcceleration = {'forward': 40.0,
- 'backward': 40.0,
- 'turning': 40.0,
+Gameplay.ToonAcceleration = {'forward': 45.0,
+ 'backward': 45.0,
+ 'turning': 45.0,
  'boostUp': 15.0,
  'fall': 10.0,
  'activeDropDown': 20.0,
@@ -68,9 +68,9 @@ Gameplay.ToonDeceleration = {'forward': 5.0,
  'backward': 3.0,
  'turning': 10.0,
  'fan': 25.0}
-Gameplay.ToonVelMax = {'forward': 15.0,
- 'backward': 6.0,
- 'turning': 10.0,
+Gameplay.ToonVelMax = {'forward': 18.0,
+ 'backward': 7.5,
+ 'turning': 12.0,
  'boost': 5.5,
  'fall': 10.0,
  'fallNoFuel': 70.0,
@@ -109,7 +109,7 @@ Gameplay.InvulBuffTime = 15.0
 Gameplay.InvulBlinkTime = 5.0
 Gameplay.InvulSingleBlinkTime = 0.5
 Gameplay.PropellerCollisionRadius = 3.0
-Gameplay.PropellerRespawnTime = 5.0
+Gameplay.PropellerRespawnTime = 1.0
 Gameplay.FuelBurnRate = 0.1
 Gameplay.DepleteFuelStates = ['FlyingUp']
 Gameplay.FuelNormalAmt = 1.0
@@ -131,7 +131,11 @@ Gameplay.BackpackState2TextureName = {Gameplay.BackpackStates.Normal: 'tt_t_ara_
  Gameplay.BackpackStates.Targeted: 'tt_t_ara_cfg_propellerPack_eagleTarget',
  Gameplay.BackpackStates.Attacked: 'tt_t_ara_cfg_propellerPack_eagleAttack',
  Gameplay.BackpackStates.Refuel: 'tt_t_ara_cfg_propellerPack_flash'}
-Gameplay.MinionDnaName = 'bf'
+Gameplay.MinionDnaNames = ('bf',
+    'b',
+    'dt',
+    'ac',
+    'bs')
 Gameplay.MinionScale = 0.8
 Gui = VariableContainer()
 Gui.FuelNumBladesPos2D = (-0.005, -0.017)
