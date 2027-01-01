@@ -183,7 +183,7 @@ def CanEnterFacility(state: CollectionState, locentr: LocEntrDef, world: MultiWo
         return passes_rule(itemToHQAccessRule[argument[0]], *args) \
                and passes_rule(itemToHQAccessRule[argument[0]], *args)
 
-
+@rule(Rule.Has10PercentMax, 0.1)
 @rule(Rule.Has20PercentMax, 0.2)
 @rule(Rule.Has30PercentMax, 0.3)
 @rule(Rule.Has40PercentMax, 0.4)
@@ -564,6 +564,9 @@ def GagTraining(state: CollectionState, locentr: LocEntrDef, world: MultiWorld, 
         or state.has(ToontownItemName.THROW_FRAME.value, player)
         or state.has(ToontownItemName.SOUND_FRAME.value, player)
     ):
+        return False
+    # We need proper laff to appropriately get toonup exp :3
+    if argument[0] == ToontownItemName.SOUND_FRAME and not passes_rule(Rule.Has10PercentMax, state, locentr, world, player, options):
         return False
     cog_rule = _GAG_LEVEL_TO_COG_RULE.get(level)
     return cog_rule is None or passes_rule(cog_rule, state, locentr, world, player, options)
