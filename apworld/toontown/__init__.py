@@ -119,17 +119,19 @@ class ToontownWorld(World):
             self.options.starting_gags.value = list(self.options.web_starting_gags.value) + ["randomized"] * self.options.web_random_gags.value
         if self.options.win_condition.value == self.options.win_condition.default:
             self.options.win_condition.value = self.convert_web_win_conditions()
+
+        rng = self.multiworld.random
             
         # We picked a randomized omitted gag, set to something new
         if self.options.omit_gag.value == 6:
-            self.options.omit_gag.value = random.randint(1, 5)
+            self.options.omit_gag.value = rng.randint(1, 5)
         # We picked a random single target gag to omit, set to something new
         elif self.options.omit_gag.value == 7:
-            self.options.omit_gag.value = random.choice([1, 3, 4, 5])
+            self.options.omit_gag.value = rng.choice([1, 3, 4, 5])
 
         # We randomized between field office options, pick one
         if self.options.field_offices.value == 3:
-            self.options.field_offices.value = self.random.randint(1, 2)
+            self.options.field_offices.value = rng.randint(1, 2)
 
         # Calculate what our starting gag tracks should be
         startingTracks = self.calculate_starting_tracks(self.options.starting_gags.value)
@@ -154,7 +156,7 @@ class ToontownWorld(World):
         self.startingAccess = startingOptionToAccess.get(self.options.starting_task_playground.value, StartingTaskOption.option_ttc)
         # If our starting PG is random, figure out which one to use
         if self.options.starting_task_playground.value == StartingTaskOption.option_randomized:
-            self.startingAccess = startingOptionToAccess.get(random.choice(list(startingOptionToAccess.keys())), StartingTaskOption.option_ttc)
+            self.startingAccess = startingOptionToAccess.get(rng.choice(list(startingOptionToAccess.keys())), StartingTaskOption.option_ttc)
 
     def calculate_bounties(self):
         required_bounties = self.options.bounties_required.value
@@ -245,6 +247,7 @@ class ToontownWorld(World):
 
     def create_regions(self) -> None:
         player = self.player
+        rng = self.multiworld.random
 
         # Create all regions.
         regions: Dict[ToontownRegionName, Region] = {}
@@ -327,10 +330,10 @@ class ToontownWorld(World):
             # Finally place our bounties
             for created_bounty in range(self.options.total_bounties.value):
                 if priority_bounties:
-                    bounty_choice = random.choice(priority_bounties)
+                    bounty_choice = rng.choice(priority_bounties)
                     priority_bounties.remove(bounty_choice)
                 else:
-                    bounty_choice = random.choice(self.valid_bounties)
+                    bounty_choice = rng.choice(self.valid_bounties)
                 self.valid_bounties.remove(bounty_choice)
                 self.inserted_bounties.append(bounty_choice)
 
@@ -717,6 +720,7 @@ class ToontownWorld(World):
         self.multiworld.itempool += pool
 
     def get_trap_item_name(self):
+        rng = self.multiworld.random
         trap_weights = {
             ToontownItemName.UBER_TRAP.value: self.options.uber_trap_weight,
             ToontownItemName.DRIP_TRAP.value: self.options.drip_trap_weight,
@@ -727,9 +731,10 @@ class ToontownWorld(World):
             ToontownItemName.DAMAGE_25.value: (self.options.damage_trap_weight/2),
         }
         trap_items = list(trap_weights.keys())
-        return random.choices(trap_items, weights=[trap_weights[i] for i in trap_items])[0]
+        return rng.choices(trap_items, weights=[trap_weights[i] for i in trap_items])[0]
 
     def get_filler_item_name(self):
+        rng = self.multiworld.random
         junk_weights = {
             ToontownItemName.MONEY_150.value: (self.options.bean_weight/4),
             ToontownItemName.MONEY_400.value: (self.options.bean_weight/4),
@@ -755,7 +760,7 @@ class ToontownWorld(World):
             ToontownItemName.FISH.value: self.options.fish_weight,
         }
         junk_items = list(junk_weights.keys())
-        return random.choices(junk_items, weights=[junk_weights[i] for i in junk_items])[0]
+        return rng.choices(junk_items, weights=[junk_weights[i] for i in junk_items])[0]
 
     def fill_slot_data(self) -> Dict[str, Any]:
         """
@@ -1039,13 +1044,14 @@ class ToontownWorld(World):
         }.get(self.options.omit_gag.value, -1)
 
     def get_random_tree_gardening_track(self) -> int:
+        rng = self.multiworld.random
         if self.options.tree_gardening_behavior.value != TreeGardeningBehavior.option_random_track:
             return -1
         tracks = list(range(7))
         omitted_track = self.get_omitted_tree_track()
         if omitted_track in tracks:
             tracks.remove(omitted_track)
-        return self.multiworld.random.choice(tracks)
+        return rng.choice(tracks)
 
     def is_enabled_estate_location(self, location_data: ToontownLocationDefinition) -> bool:
         if location_data.type == ToontownLocationType.GARDEN_FLOWER:
