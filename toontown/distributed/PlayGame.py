@@ -225,9 +225,10 @@ class PlayGame(StateData.StateData):
 
     def _destroyHood(self):
         self.ignore(self.hoodDoneEvent)
-        self.hood.exit()
-        self.hood.unload()
-        self.hood = None
+        if self.hood is not None:
+            self.hood.exit()
+            self.hood.unload()
+            self.hood = None
         base.cr.cache.flush()
         return
 
@@ -246,7 +247,7 @@ class PlayGame(StateData.StateData):
     def exitQuietZone(self):
         self.ignore(self._quietZoneLeftEvent)
         self.ignore(self._enterWaitForSetZoneResponseMsg)
-        if not self.quietZoneStateData.placeBeforeObjects:
+        if self.quietZoneStateData is not None and not self.quietZoneStateData.placeBeforeObjects:
             self.ignore(self.quietZoneDoneEvent)
             self.quietZoneStateData.exit()
             self.quietZoneStateData.unload()

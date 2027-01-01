@@ -985,7 +985,7 @@ class ToontownClientRepository(OTPClientRepository.OTPClientRepository):
         return OTPClientRepository.OTPClientRepository.generateWithRequiredOtherFields(self, dclass, doId, di, parentId, zoneId)
 
     def deleteObject(self, doId, ownerView = False):
-        if doId == getattr(self, 'localAvatarDoId', None):
+        if not ownerView and doId == getattr(self, 'localAvatarDoId', None):
             self.notify.debug('Ignoring deleteObject for localAvatar %s' % doId)
             return
         if doId in self.doId2do:

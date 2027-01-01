@@ -135,8 +135,8 @@ class DistributedLevel(DistributedObject.DistributedObject, Level.Level):
         if playGame is None:
             return False
         qz = getattr(playGame, 'quietZoneStateData', None)
-        if qz is not None and hasattr(qz, 'getRequestStatus'):
-            status = qz.getRequestStatus()
+        if qz is not None and hasattr(qz, '_requestStatus'):
+            status = qz._requestStatus
             if status and (status.get('resumePosHpr') or status.get('battleId')):
                 return True
         return False

@@ -104,6 +104,7 @@ class DistributedBattleBaseAI(DistributedObjectAI.DistributedObjectAI, BattleBas
         self.startTime = globalClock.getRealTime()
         self.adjustingTimer = Timer()
         self._pausedForDisconnect = False
+        self._autoPassedDisconnectedToons = set()
         return
 
     def getBattleDeathReason(self) -> DeathReason:
@@ -566,8 +567,6 @@ class DistributedBattleBaseAI(DistributedObjectAI.DistributedObjectAI, BattleBas
         self.accept('avatarReconnected-%d' % avId, self.__handleToonReconnected)
         self.newToons.append(avId)
         self.toons.append(avId)
-        if self._pausedForDisconnect and not getattr(toon, 'isDisconnected', 0):
-            self.__handleToonReconnected(avId)
         toon = simbase.air.doId2do.get(avId)
         if toon:
             if hasattr(self, 'doId'):
@@ -721,26 +720,15 @@ class DistributedBattleBaseAI(DistributedObjectAI.DistributedObjectAI, BattleBas
         if avId not in self.toons or not self.fsm:
             return
         cstate = self.fsm.getCurrentState().getName()
-        if self._allToonsDisconnected():
-            if cstate == 'WaitForInput':
+        if cstate == 'WaitForInput':
+            if self._allToonsDisconnected():
                 self.timer.stop()
                 self._pausedForDisconnect = True
-            elif cstate == 'PlayMovie':
-                if avId in self.responses and self.responses[avId] == 0:
-                    self.responses[avId] += 1
-                    if self.__allPendingActiveToonsResponded():
-                        self.__movieDone()
-            elif cstate in ('Reward', 'BuildingReward', 'FactoryReward', 'MintReward', 'StageReward', 'CountryClubReward'):
-                if avId in self.responses and self.responses[avId] == 0:
-                    self.responses[avId] += 1
-                    if self.__allActiveToonsResponded():
-                        self.handleRewardDone()
-            return
-        if cstate == 'WaitForInput' and not self.ignoreResponses:
-            if avId in self.activeToons and self.responses.get(avId, 0) == 0:
+            elif not self.ignoreResponses and avId in self.activeToons and self.responses.get(avId, 0) == 0:
                 self.toonAttacks[avId] = getToonAttack(avId, track=PASS)
                 self.d_setChosenToonAttacks()
                 self.responses[avId] += 1
+                self._autoPassedDisconnectedToons.add(avId)
                 if self.__allActiveToonsResponded():
                     self.__requestMovie()
         elif cstate == 'FaceOff' and not self.ignoreResponses:
@@ -767,9 +755,19 @@ class DistributedBattleBaseAI(DistributedObjectAI.DistributedObjectAI, BattleBas
     def __handleToonReconnected(self, avId):
         if avId not in self.toons or not self.fsm:
             return
+        if not hasattr(self, '_autoPassedDisconnectedToons'):
+            self._autoPassedDisconnectedToons = set()
+        cstate = self.fsm.getCurrentState().getName()
+        if cstate == 'WaitForInput' and not self.ignoreResponses and avId in self._autoPassedDisconnectedToons:
+            toon = self.air.doId2do.get(avId)
+            self._autoPassedDisconnectedToons.discard(avId)
+            if toon and toon.hp > 0 and avId in self.activeToons:
+                self.responses[avId] = 0
+                self.toonAttacks[avId] = getToonAttack(avId, track=NO_ATTACK)
+                self.d_setChosenToonAttacks()
         if self._pausedForDisconnect:
             self._pausedForDisconnect = False
-            if self.fsm.getCurrentState().getName() == 'WaitForInput':
+            if cstate == 'WaitForInput':
                 if not self.tutorialFlag:
                     self.timer.startCallback(SERVER_INPUT_TIMEOUT, self.__serverTimedOut)
                 if not self.ignoreResponses:
@@ -780,6 +778,7 @@ class DistributedBattleBaseAI(DistributedObjectAI.DistributedObjectAI, BattleBas
                             self.toonAttacks[toonId] = getToonAttack(toonId, track=PASS)
                             self.d_setChosenToonAttacks()
                             self.responses[toonId] += 1
+                            self._autoPassedDisconnectedToons.add(toonId)
                             autoPassed = True
                     if autoPassed and self.__allActiveToonsResponded():
                         self.__requestMovie()
@@ -982,6 +981,7 @@ class DistributedBattleBaseAI(DistributedObjectAI.DistributedObjectAI, BattleBas
 
     def resetResponses(self):
         self.responses = {}
+        self._autoPassedDisconnectedToons.clear()
         for t in self.toons:
             self.responses[t] = 0
 
@@ -1019,7 +1019,10 @@ class DistributedBattleBaseAI(DistributedObjectAI.DistributedObjectAI, BattleBas
         if self.ignoreResponses == 0 and len(self.toons) > 0:
             currStateName = self.fsm.getCurrentState().getName()
             if currStateName == 'WaitForInput':
-                if self.__allActiveToonsResponded():
+                if self._allToonsDisconnected():
+                    self.timer.stop()
+                    self._pausedForDisconnect = True
+                elif self.__allActiveToonsResponded():
                     self.notify.debug('removeResponse() - dont wait for movie')
                     self.__requestMovie()
             elif currStateName == 'PlayMovie':
@@ -1562,6 +1565,7 @@ class DistributedBattleBaseAI(DistributedObjectAI.DistributedObjectAI, BattleBas
                     self.toonAttacks[toonId] = getToonAttack(toonId, track=PASS)
                     self.d_setChosenToonAttacks()
                     self.responses[toonId] += 1
+                    self._autoPassedDisconnectedToons.add(toonId)
                     autoPassed = True
             if autoPassed and self.__allActiveToonsResponded():
                 self.__requestMovie()
@@ -1624,8 +1628,6 @@ class DistributedBattleBaseAI(DistributedObjectAI.DistributedObjectAI, BattleBas
         for avId in self.toons:
             toon = simbase.air.doId2do.get(avId)
             if toon:
-                if getattr(toon, 'isDisconnected', 0):
-                    self.responses[avId] = 1
                 self.battleSpeeds.append(toon.getBattleSpeed())
         # Catch possible edge case where list of speeds could potentially be empty
         if len(self.battleSpeeds) == 0:

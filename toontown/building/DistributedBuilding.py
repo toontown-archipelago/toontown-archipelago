@@ -47,7 +47,7 @@ class DistributedBuilding(DistributedObject.DistributedObject):
          State.State('waitForVictorsFromCogdo', self.enterWaitForVictorsFromCogdo, self.exitWaitForVictorsFromCogdo, ['becomingToonFromCogdo', 'becomingCogdoFromCogdo']),
          State.State('becomingToon', self.enterBecomingToon, self.exitBecomingToon, ['toon']),
          State.State('becomingToonFromCogdo', self.enterBecomingToonFromCogdo, self.exitBecomingToonFromCogdo, ['toon']),
-         State.State('toon', self.enterToon, self.exitToon, ['clearOutToonInterior', 'clearOutToonInteriorForCogdo']),
+         State.State('toon', self.enterToon, self.exitToon, ['clearOutToonInterior', 'clearOutToonInteriorForCogdo', 'cogdo']),
          State.State('clearOutToonInterior', self.enterClearOutToonInterior, self.exitClearOutToonInterior, ['becomingSuit']),
          State.State('becomingSuit', self.enterBecomingSuit, self.exitBecomingSuit, ['suit']),
          State.State('suit', self.enterSuit, self.exitSuit, ['waitForVictors', 'becomingToon']),

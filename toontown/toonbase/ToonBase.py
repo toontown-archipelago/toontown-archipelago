@@ -450,6 +450,10 @@ class ToonBase(OTPBase.OTPBase):
         self.resetMarginManager()
 
     def resetMarginManager(self):
+        oldManager = getattr(self, 'marginManager', None)
+        if oldManager is not None:
+            for popup in list(getattr(oldManager, 'm_popups', {}).keys()):
+                oldManager.unmanagePopup(popup)
         if getattr(self, 'margins', None) is not None:
             self.margins.removeNode()
         self.marginManager = MarginManager()

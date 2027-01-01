@@ -257,7 +257,7 @@ class Street(BattlePlace.BattlePlace):
         teleportDebug(requestStatus, 'Street.enterTeleportIn(%s)' % (requestStatus,))
         zoneId = requestStatus['zoneId']
         self._ttfToken = self.addSetZoneCompleteCallback(Functor(self._teleportToFriend, requestStatus))
-        if requestStatus.get('avId', -1) == -1 and 'resumePosHpr' not in requestStatus:
+        if requestStatus.get('avId', -1) == -1 and 'resumePosHpr' not in requestStatus and 'battleId' not in requestStatus:
             tunnelOrigin, tunnelZone = self._findPlaygroundTunnelAndZone()
             if tunnelZone is not None:
                 zoneId = tunnelZone
