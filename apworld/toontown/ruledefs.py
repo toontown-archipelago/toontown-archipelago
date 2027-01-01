@@ -575,7 +575,7 @@ def GagTraining(state: CollectionState, locentr: LocEntrDef, world: MultiWorld, 
     ):
         return False
     # We need proper laff to appropriately get toonup exp :3
-    if argument[0] == ToontownItemName.SOUND_FRAME and not passes_rule(Rule.Has10PercentMax, state, locentr, world, player, options):
+    if argument[0] == ToontownItemName.TOONUP_FRAME and not passes_rule(Rule.Has10PercentMax, state, locentr, world, player, options):
         return False
     cog_rule = _GAG_LEVEL_TO_COG_RULE.get(level)
     return cog_rule is None or passes_rule(cog_rule, state, locentr, world, player, options)
