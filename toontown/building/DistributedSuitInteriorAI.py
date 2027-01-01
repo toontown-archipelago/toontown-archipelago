@@ -287,6 +287,12 @@ class DistributedSuitInteriorAI(DistributedObjectAI.DistributedObjectAI):
 
     def enterWaitForAllToonsInside(self):
         self.__resetResponses()
+        for toonId in self.toons:
+            avatar = self.air.doId2do.get(toonId)
+            if avatar is not None and getattr(avatar, 'isDisconnected', 0):
+                self.savedByMap[toonId] = (avatar.getName(), avatar.dna.makeNetString(), avatar.isGM())
+        if self.toons and self.__allToonsResponded():
+            self.fsm.request('Elevator')
         return None
 
     def exitWaitForAllToonsInside(self):

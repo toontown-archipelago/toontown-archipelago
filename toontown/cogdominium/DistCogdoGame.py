@@ -59,7 +59,7 @@ class DistCogdoGame(DistCogdoGameBase, DistributedObject):
             self.exteriorZoneOverride = exteriorZoneOverride
 
     def setGameState(self, state, timestamp):
-        if not self.isGenerated() and state != 'Off':
+        if (not self.isGenerated() or not self._gotInterior.get()) and state != 'Off':
             self._pendingResumeState = (state, timestamp)
 
     def getInterior(self):
@@ -204,18 +204,32 @@ class DistCogdoGame(DistCogdoGameBase, DistributedObject):
         pass
 
     def enterOff(self):
-        pass
+        game = getattr(self, 'game', None)
+        if game is not None:
+            audioMgr = getattr(game, '_audioMgr', None) or getattr(game, 'audioMgr', None)
+            if audioMgr is not None:
+                audioMgr.stopMusic()
+            if hasattr(game, 'offstage') and getattr(self, '_isOnstage', False):
+                self._isOnstage = False
+                game.offstage()
 
     def exitOff(self):
         pass
 
     def setVisible(self):
+        if self._pendingResumeState is not None or not self._gotInterior.get():
+            self._pendingResumeState = ('Visible', 0)
+            return
         self.fsm.request('Visible')
 
     def setIntroStart(self):
+        if self._pendingResumeState is not None or not self._gotInterior.get():
+            self._pendingResumeState = ('Intro', 0)
+            return
         self.fsm.request('Intro')
 
     def enterVisible(self):
+        self._isOnstage = True
         self._toonsInEntranceElev.set(True)
 
     def exitVisible(self):
@@ -267,6 +281,9 @@ class DistCogdoGame(DistCogdoGameBase, DistributedObject):
 
     def setGameStart(self, timestamp):
         self._startTime = globalClockDelta.networkToLocalTime(timestamp)
+        if self._pendingResumeState is not None or not self._gotInterior.get():
+            self._pendingResumeState = ('Game', timestamp)
+            return
         self.fsm.request('Game')
         self._handleSadToons()
 
@@ -280,6 +297,7 @@ class DistCogdoGame(DistCogdoGameBase, DistributedObject):
         return self._startTime
 
     def enterGame(self):
+        self._toonsInEntranceElev.set(False)
         if SCHELLGAMES_DEV:
             self.acceptOnce('escape', messenger.send, ['magicWord', ['~endgame']])
 
@@ -289,6 +307,9 @@ class DistCogdoGame(DistCogdoGameBase, DistributedObject):
 
     def setGameFinish(self, timestamp):
         self._finishTime = globalClockDelta.networkToLocalTime(timestamp)
+        if self._pendingResumeState is not None or not self._gotInterior.get():
+            self._pendingResumeState = ('Finish', timestamp)
+            return
         self.fsm.request('Finish')
 
     def getFinishTime(self):

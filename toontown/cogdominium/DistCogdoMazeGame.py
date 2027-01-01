@@ -119,9 +119,14 @@ class DistCogdoMazeGame(DistCogdoGame, DistCogdoMazeGameBase):
         self.stashEntranceElevator()
 
     def _postResumeIntoGame(self):
+        droppedMemos = 0
         for suitNum in self._resumeDeadSuits:
             if suitNum in self.game.suitsById:
-                self.game.removeSuit(self.game.suitsById[suitNum])
+                suit = self.game.suitsById[suitNum]
+                droppedMemos += Globals.SuitData[suit.type]['memos']
+                self.game.removeSuit(suit)
+        if droppedMemos > 0:
+            self.game.setNextPickupSerial(droppedMemos)
         if self._resumeDoorOpen[0]:
             timeLeft = max(1.0, Globals.SecondsUntilGameEnds - globalClockDelta.localElapsedTime(self._resumeDoorOpen[1]))
             self.game.openDoor(timeLeft)

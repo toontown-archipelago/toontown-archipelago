@@ -1,4 +1,3 @@
-import functools
 import random
 from otp.ai.AIBaseGlobal import *
 from toontown.building import SuitBuildingGlobals
@@ -26,13 +25,12 @@ class SuitPlannerCogdoInteriorAI(SuitPlannerInteriorAI):
         for currFloor in range(totalFloors):
             isBossFloor = (currFloor == bossFloor)
             multIdx = 0
-            if isBossFloor:
-                multIdx = 2
-            elif isBossFloor and bldgTrack == "l":
+            if isBossFloor and bldgTrack == "l":
                 multIdx = 1
+            elif isBossFloor:
+                multIdx = 2
             lvlPool = random.randint(int(lvlPoolRange[0] * lvlPoolMults[multIdx]), int(lvlPoolRange[1] * lvlPoolMults[multIdx]))
             lvls = []
-            boss_lvl = 8
             if isBossFloor:
                 for guaranteedLvl in SuitBuildingGlobals.CogdoGuaranteedBossFloorLevels.get(difficulty, []):
                     lvls.append(guaranteedLvl)
@@ -41,12 +39,11 @@ class SuitPlannerCogdoInteriorAI(SuitPlannerInteriorAI):
                 newLvl = random.randint(suitLvls[0], min(lvlPool, suitLvls[1]))
                 lvls.append(newLvl)
                 lvlPool -= newLvl
-            if isBossFloor:
-                boss_lvl = random.randint(bossLvls[0], bossLvls[1])
             if not lvls:
                 lvls.append(suitLvls[0])
             random.shuffle(lvls)
-            lvls.append(boss_lvl)
+            if isBossFloor:
+                lvls.append(random.randint(bossLvls[0], bossLvls[1]))
 
             maxActive = min(4, len(lvls))
             if self.dbg_nSuits1stRound:

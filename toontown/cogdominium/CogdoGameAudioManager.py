@@ -51,6 +51,10 @@ class CogdoGameAudioManager:
     def destroy(self):
         del base.cogdoGameAudioMgr
         self.stopAll()
+        for audioSound in list(self._soundIvals.keys()):
+            self._cleanupSoundIval(audioSound)
+        self._soundIvals.clear()
+        self._listener = None
         self.currentMusic = None
         del self.currentMusic
         self._music.clear()
@@ -88,7 +92,9 @@ class CogdoGameAudioManager:
         return gameSfx
 
     def removeSound(self, audioSound):
-        self._audioSounds.remove(audioSound)
+        self.stopSound(audioSound)
+        if audioSound in self._audioSounds:
+            self._audioSounds.remove(audioSound)
 
     def _cleanupSoundIval(self, audioSound):
         if audioSound in self._soundIvals:

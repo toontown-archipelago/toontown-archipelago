@@ -19,7 +19,6 @@ from toontown.archipelago.packets.serverbound.get_packet import GetPacket
 from toontown.archipelago.packets.serverbound.set_notify_packet import SetNotifyPacket
 from toontown.archipelago.util import global_text_properties
 from toontown.archipelago.util.HintContainer import HintContainer
-from toontown.archipelago.util.global_text_properties import MinimalJsonMessagePart
 from toontown.archipelago.util.net_utils import ClientStatus
 from apworld.toontown.options import DeathLinkOption
 from toontown.archipelago.util.global_text_properties import MinimalJsonMessagePart, get_raw_formatted_string
@@ -37,6 +36,7 @@ class ArchipelagoSession:
 
         # If we want to ignore the version popup or not.
         self.ignore_version_mismatch: bool = False
+        self._last_server_url: str = None
 
         self.default_ip = os.getenv("ARCHIPELAGO_IP", "127.0.0.1")
         self.connect_tried = False
@@ -44,6 +44,9 @@ class ArchipelagoSession:
     def handle_connect(self, server_url: str = None):
         if server_url or not self.connect_tried:
             server_url = server_url or self.default_ip
+            if self._last_server_url is not None and server_url != self._last_server_url:
+                self.ignore_version_mismatch = False
+            self._last_server_url = server_url
             self.avatar.b_setArchipelagoIP(server_url)
             self.client.set_connect_url(server_url)
             self.connect_tried = True

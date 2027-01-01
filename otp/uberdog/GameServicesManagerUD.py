@@ -408,6 +408,11 @@ class RemoveAvatarOperation(GetAvatarsOperation):
             self.demand('Kill', 'Tried to remove an avatar not on the account!')
             return
 
+        if self.avId in self.gameServicesManager.disconnectedAvatars:
+            self.gameServicesManager.finalizeGhostedAvatar(self.avId, graceTimedOut=False)
+        elif self.avId in self.gameServicesManager.avatarSessionTokens:
+            self.gameServicesManager.unloadAvatarFromServer(self.target, self.avId, graceTimedOut=False)
+
         # Get the index of this avatar.
         index = self.avList.index(self.avId)
         self.avList[index] = 0
@@ -506,7 +511,7 @@ class LoadAvatarOperation(AvatarOperation):
         self._verifiedActive = False
         self._verifyTaskName = 'verify-active-av-%d-%d' % (self.target, self.avId)
         self.gameServicesManager.air.getActivated(self.avId, self.__handleVerifyActive)
-        taskMgr.doMethodLater(0.5, self.__handleVerifyActiveTimeout, self._verifyTaskName)
+        taskMgr.doMethodLater(2.5, self.__handleVerifyActiveTimeout, self._verifyTaskName)
 
     def exitVerifyActiveAvatar(self):
         if self._verifyTaskName:
@@ -530,10 +535,11 @@ class LoadAvatarOperation(AvatarOperation):
     def __handleVerifyActiveTimeout(self, task):
         if self.state != 'VerifyActiveAvatar':
             return task.done
-        self.notify.warning('Avatar %s was marked active/ghosted but is absent from StateServer RAM; clearing stale state.' % self.avId)
-        self.gameServicesManager.cancelGhostedAvatar(self.avId)
-        self.gameServicesManager.avatarSessionTokens.pop(self.avId, None)
-        self.gameServicesManager.avId2districtId.pop(self.avId, None)
+        self.notify.warning('Avatar %s was marked active/ghosted but verification timed out; forcing unload before reactivating.' % self.avId)
+        if self.avId in self.gameServicesManager.disconnectedAvatars:
+            self.gameServicesManager.finalizeGhostedAvatar(self.avId, graceTimedOut=False)
+        else:
+            self.gameServicesManager.unloadAvatarFromServer(self.target, self.avId, graceTimedOut=False)
         self._verifiedActive = False
         self.demand('SetAvatar')
         return task.done
@@ -562,7 +568,7 @@ class LoadAvatarOperation(AvatarOperation):
         if isReconnecting:
             self.gameServicesManager.cancelGhostedAvatar(self.avId)
 
-        alreadyActive = self._verifiedActive
+        alreadyActive = self._verifiedActive and (self.avId in self.gameServicesManager.avatarSessionTokens)
 
         # We will first assign a POST_REMOVE that will unload the
         # avatar in the event of them disconnecting while we are working.
@@ -878,7 +884,7 @@ class GameServicesManagerUD(DistributedObjectGlobalUD):
                 | set(self.avatarSessionTokens.keys())
                 | set(self.disconnectedAvatars.keys())
             )
-            if self.avId2districtId.get(avId) in (districtId, None)
+            if self.avId2districtId.get(avId) == districtId
         ]
         for avId in affectedAvIds:
             self.cancelGhostedAvatar(avId)

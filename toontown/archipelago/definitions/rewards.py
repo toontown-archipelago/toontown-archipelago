@@ -831,9 +831,8 @@ class BeanTaxTrapAward(APReward):
             av.d_playEmote(EmoteFuncDict['Happy'], 1)
         else:
             av.b_setHasPaidTaxes(False)
-            if av.getMoney() >= 100:
-                av.takeMoney(avMoney)
-                av.addMoney(100)
+            if avMoney > 100:
+                av.takeMoney(avMoney - 100)
             damage = av.getHp() - 1
             if av.getHp() > 0:
                 av.takeDamage(damage)

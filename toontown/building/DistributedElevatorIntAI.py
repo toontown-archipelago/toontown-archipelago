@@ -69,12 +69,22 @@ class DistributedElevatorIntAI(DistributedElevatorAI.DistributedElevatorAI):
                 count += 1
         return count
 
+    def _countConnectedSeated(self):
+        count = 0
+        for avId in self.seats:
+            if avId:
+                av = self.air.doId2do.get(avId)
+                if av and not getattr(av, 'isDisconnected', 0):
+                    count += 1
+        return count
+
     def __closeIfNecessary(self):
         numFullSeats = self.countFullSeats()
+        connectedSeated = self._countConnectedSeated()
         connectedCount = self._countConnectedAvIds()
         if not numFullSeats <= len(self.avIds):
             self.notify.warning('we are about to crash. self.seats=%s self.avIds=%s' % (self.seats, self.avIds))
-        if (connectedCount == 0 and numFullSeats == len(self.avIds)) or (connectedCount > 0 and numFullSeats >= connectedCount):
+        if (connectedCount == 0 and numFullSeats == len(self.avIds)) or (connectedCount > 0 and connectedSeated >= connectedCount):
             self.fsm.request('allAboard')
 
     def __handleAllAvsUnexpectedExit(self, avId):

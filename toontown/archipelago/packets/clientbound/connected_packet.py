@@ -187,10 +187,13 @@ class ConnectedPacket(ClientBoundPacketBase):
                 self.debug("WARNING: APWORLD VERSION DOESN'T MATCH THE GAME VERSION!")
                 client.av.d_setVersionMismatchMessage(ap_version, self.game_version, 'ignore')
             else:
-                self.debug("Successfully to the AP server, but you were disconnected due to a apworld and game version mismatch!")
+                self.debug("Successfully connected to the AP server, but you were disconnected due to a apworld and game version mismatch!")
                 client.av.d_setVersionMismatchMessage(ap_version, self.game_version, 'none')
                 client.av.archipelago_session.handle_disconnect(due_to_mismatch=True)
                 return
+        else:
+            self.debug(f"Successfully connected to the Archipelago server as {self.get_slot_info(self.slot).name}"
+                       f" playing {self.get_slot_info(self.slot).game}")
 
         # Store any information in the cache that we may need later
         self.update_client_slot_cache(client)

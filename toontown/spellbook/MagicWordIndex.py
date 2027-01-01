@@ -1191,11 +1191,15 @@ class ReclaimBuilding(MagicWord):
 
         savedBy = [[toon.doId, toon.getName(), toon.dna.makeNetString(), toon.isGM()]]
         if building.isCogdo():
+            if building.fsm.getCurrentState().getName() != 'cogdo':
+                return f"Field Office is currently in state '{building.fsm.getCurrentState().getName()}'; cannot reclaim right now."
             building.air.questManager.toonKilledCogdo(toon, building.difficulty, building.numFloors, building.zoneId, [toon], building.track)
             building.fsm.request('waitForVictorsFromCogdo', [[0, 0, 0, 0], savedBy])
             building.fsm.request('becomingToonFromCogdo')
             return "Reclaiming closest Field Office back to a Toon building!"
 
+        if building.fsm.getCurrentState().getName() != 'suit':
+            return f"Building is currently in state '{building.fsm.getCurrentState().getName()}'; cannot reclaim right now."
         building.fsm.request('waitForVictors', [[0, 0, 0, 0], savedBy])
         building.fsm.request('becomingToon')
         return "Reclaiming closest Cog building back to a Toon building!"
@@ -4055,29 +4059,33 @@ class FieldOfficeAPTest(MagicWord):
 
         if operation in ('on', 'enable'):
             slotData = dict(toon.slotData)
-            slotData['sellbot_field_office'] = True
-            slotData['lawbot_field_office'] = True
+            slotData['field_offices'] = 4
             toon.b_setSlotData(slotData)
-            return "Enabled Sellbot & Lawbot Field Office checks in slotData."
+            return "Enabled Sellbot & Lawbot Field Office checks in slotData (field_offices=4)."
 
         if operation in ('off', 'disable'):
             slotData = dict(toon.slotData)
-            slotData['sellbot_field_office'] = False
-            slotData['lawbot_field_office'] = False
+            slotData['field_offices'] = 0
             toon.b_setSlotData(slotData)
-            return "Disabled Sellbot & Lawbot Field Office checks in slotData."
+            return "Disabled Sellbot & Lawbot Field Office checks in slotData (field_offices=0)."
 
         if operation == 'sellbot':
             slotData = dict(toon.slotData)
-            slotData['sellbot_field_office'] = self._getBool(argument, not slotData.get('sellbot_field_office', False))
+            cur = slotData.get('field_offices', 0)
+            enabled = self._getBool(argument, cur not in (1, 4))
+            has_lawbot = cur in (2, 4)
+            slotData['field_offices'] = (4 if has_lawbot else 1) if enabled else (2 if has_lawbot else 0)
             toon.b_setSlotData(slotData)
-            return f"sellbot_field_office is now {slotData['sellbot_field_office']}."
+            return f"field_offices is now {slotData['field_offices']}."
 
         if operation == 'lawbot':
             slotData = dict(toon.slotData)
-            slotData['lawbot_field_office'] = self._getBool(argument, not slotData.get('lawbot_field_office', False))
+            cur = slotData.get('field_offices', 0)
+            enabled = self._getBool(argument, cur not in (2, 4))
+            has_sellbot = cur in (1, 4)
+            slotData['field_offices'] = (4 if has_sellbot else 2) if enabled else (1 if has_sellbot else 0)
             toon.b_setSlotData(slotData)
-            return f"lawbot_field_office is now {slotData['lawbot_field_office']}."
+            return f"field_offices is now {slotData['field_offices']}."
 
         if operation == 'nobosses':
             slotData = dict(toon.slotData)
@@ -4096,7 +4104,7 @@ class FieldOfficeAPTest(MagicWord):
         if operation == 'checks':
             from toontown.archipelago.definitions import util
             names = [util.ap_location_id_to_name(loc_id) for loc_id in toon.getCheckedLocations()]
-            fo_checks = [n for n in names if 'FO' in n or 'Level 1' in n]
+            fo_checks = [n for n in names if n and ('FO' in n or 'Level 1' in n)]
             if not fo_checks:
                 return "No Field Office or Level 10+ Cog checks recorded yet."
             return f"FO/High-Cog checks ({len(fo_checks)}): " + ", ".join(fo_checks)
@@ -4135,8 +4143,7 @@ class FieldOfficeAPTest(MagicWord):
 
         if operation == 'state':
             return (
-                f"sellbot_field_office={toon.slotData.get('sellbot_field_office', False)}, "
-                f"lawbot_field_office={toon.slotData.get('lawbot_field_office', False)}, "
+                f"field_offices={toon.slotData.get('field_offices', 0)}, "
                 f"checks_per_boss={toon.slotData.get('checks_per_boss', 4)}, "
                 f"win_condition={toon.slotData.get('win_condition', 1)}, "
                 f"checked={len(toon.getCheckedLocations())}"

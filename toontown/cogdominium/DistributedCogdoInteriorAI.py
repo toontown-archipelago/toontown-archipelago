@@ -1150,8 +1150,8 @@ class DistributedCogdoInteriorAI(DistributedObjectAI.DistributedObjectAI):
             toon = self.air.doId2do.get(v) if v else None
             if toon:
                 self.ignore(toon.getGoneSadMessage())
-                if toon.getHp() <= 0:
-                    toon.clearInstanceInfo(self.doId)
+                toon.clearInstanceInfo(self.doId)
+                if toon.getHp() <= 0 or getattr(toon, 'isDisconnected', 0):
                     victors.append(None)
                 else:
                     victors.append(v)

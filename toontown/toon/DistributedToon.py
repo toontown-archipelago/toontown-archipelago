@@ -243,6 +243,7 @@ class DistributedToon(DistributedPlayer.DistributedPlayer, Toon.Toon, Distribute
         return
 
     def disable(self):
+        taskMgr.remove(self.uniqueName('randomYap'))
         for soundSequence in self.soundSequenceList:
             soundSequence.finish()
 
@@ -1249,21 +1250,22 @@ class DistributedToon(DistributedPlayer.DistributedPlayer, Toon.Toon, Distribute
             base.playSfx(soundEffect)
 
     def sayRandomYaps(self):
-        if base.localAvatar == self:
+        if getattr(base, 'localAvatar', None) == self:
             taskMgr.remove(self.uniqueName('randomYap'))
             yapAmount = random.randint(1,3)
             self.wantedYaps += yapAmount
             self.sayYap()
 
     def sayYap(self, task=None):
-        randYapTime = random.randint(1,3)
-        if base.localAvatar == self:
+        if getattr(base, 'localAvatar', None) == self:
             yapKey = random.choice(list(CustomSCStrings.keys()))
             base.talkAssistant.sendOpenTalk(CustomSCStrings[yapKey])
             self.wantedYaps -= 1
             if self.wantedYaps > 0:
                 randYapTime = random.randint(3, 5)
                 taskMgr.doMethodLater(randYapTime, self.sayYap, self.uniqueName('randomYap'))
+        if task is not None:
+            return task.done
 
     def enableAPJump(self):
         if base.localAvatar == self:

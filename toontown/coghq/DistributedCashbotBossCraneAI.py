@@ -102,6 +102,10 @@ class DistributedCashbotBossCraneAI(DistributedObjectAI.DistributedObjectAI, FSM
         self.accept('avatarDisconnected-%d' % avId, self.__handleToonDisconnected)
         self.d_setState('C', avId)
 
+    def delete(self):
+        self.ignoreAll()
+        DistributedObjectAI.DistributedObjectAI.delete(self)
+
     def __handleToonDisconnected(self, avId):
         if avId != self.avId:
             return
@@ -109,7 +113,12 @@ class DistributedCashbotBossCraneAI(DistributedObjectAI.DistributedObjectAI, FSM
             obj = self.air.doId2do.get(self.objectId)
             self.objectId = 0
             if obj is not None:
-                obj.demand('Free')
+                if hasattr(obj, 'resetToInitialPosition'):
+                    obj.demand('Initial')
+                elif hasattr(obj, 'b_destroyGoon'):
+                    obj.b_destroyGoon()
+                else:
+                    obj.demand('Free')
         self.request('Free')
 
     def exitControlled(self):

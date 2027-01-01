@@ -663,6 +663,9 @@ class DistributedBattleBase(DistributedNode.DistributedNode, BattleBase):
         if getattr(toon, 'isDisconnected', 0) or (globalClock.getRealTime() - getattr(toon, '_lastReconnectTime', -999) < 15.0):
             self.ignore(toon.uniqueName('disable'))
             self.ignore(toon.uniqueName('died'))
+            if not hasattr(self, '_reconnectingToonIds'):
+                self._reconnectingToonIds = set()
+            self._reconnectingToonIds.add(toon.doId)
             self.accept(toon.GetPlayerGenerateEvent(), self.__handleReconnectedPlayerGenerate)
             return
         self.notify.warning('handleUnexpectedExit() - toon: %d' % toon.doId)
@@ -679,7 +682,12 @@ class DistributedBattleBase(DistributedNode.DistributedNode, BattleBase):
                     replaced = True
         if not replaced:
             return
-        self.ignore(newToon.GetPlayerGenerateEvent())
+        if hasattr(self, '_reconnectingToonIds'):
+            self._reconnectingToonIds.discard(avId)
+            if not self._reconnectingToonIds:
+                self.ignore(newToon.GetPlayerGenerateEvent())
+        else:
+            self.ignore(newToon.GetPlayerGenerateEvent())
         self.__listenForUnexpectedExit(newToon)
         if newToon in self.activeToons:
             toonPos, toonHpr = self.getActorPosHpr(newToon)
@@ -1170,7 +1178,8 @@ class DistributedBattleBase(DistributedNode.DistributedNode, BattleBase):
     def exitWaitForInput(self):
         self.notify.debug('exitWaitForInput()')
         if self.localToonActive():
-            self.townBattle.setState('Off')
+            if self._townBattleEntered():
+                self.townBattle.setState('Off')
             base.camLens.setMinFov(self.camFov / (4. / 3.))
             self.ignore(self.localToonBattleEvent)
             self.__stopTimer()

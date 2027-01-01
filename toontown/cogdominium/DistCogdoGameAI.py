@@ -301,11 +301,12 @@ class DistCogdoGameAI(DistCogdoGameBase, DistributedObjectAI):
         if not self.getActiveToonIds():
             self.fsm.requestFinalState()
             self._interior.b_setState('Defeat')
-            return
+            return False
         self.markStartTime()
         self.d_setGameState('Game', self.getStartTime())
         self.sendUpdate('setGameStart', [
             globalClockDelta.localToNetworkTime(self.getStartTime())])
+        return True
 
     def exitGame(self):
         pass

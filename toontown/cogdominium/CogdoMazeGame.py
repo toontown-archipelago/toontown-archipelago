@@ -87,7 +87,8 @@ class CogdoMazeGame(DirectObject):
             self.guiMgr.mazeMapGui.addWaterCooler(*tpos)
             self._collNode2waterCooler[waterCooler.collNode] = waterCooler
 
-        self.pickups = []
+        self.pickups = {}
+        self._nextPickupSerial = 0
         self.gagModel = CogdoUtil.loadMazeModel('waterBalloon')
         self._movie = CogdoMazeGameIntro(self.maze, self._exit, self.distGame.randomNumGen)
         self._movie.load()
@@ -147,8 +148,12 @@ class CogdoMazeGame(DirectObject):
         del self.toonId2Player
         if hasattr(self, 'localPlayer'):
             del self.localPlayer
-        for pickup in self.pickups:
+        if hasattr(self, '_movie') and self._movie:
+            self._movie.unload()
+            del self._movie
+        for pickup in self.pickups.values():
             pickup.destroy()
+        self.pickups.clear()
 
         self._destroyAudio()
         del self.distGame
@@ -179,6 +184,9 @@ class CogdoMazeGame(DirectObject):
             player.request('Ready')
 
     def startFinish(self):
+        if hasattr(self, '_movie') and self._movie:
+            self._movie.unload()
+            del self._movie
         self._movie = CogdoMazeGameFinish(self.localPlayer, self._exit)
         self._movie.load()
         self._movie.play()
@@ -298,7 +306,7 @@ class CogdoMazeGame(DirectObject):
         self.__updateGags()
         if Globals.QuakeSfxEnabled:
             self.__updateQuakeSound()
-        for pickup in self.pickups:
+        for pickup in self.pickups.values():
             pickup.update(dt)
 
         MazeSuit.thinkSuits(self.suits, self.distGame.getStartTime())
@@ -526,9 +534,14 @@ class CogdoMazeGame(DirectObject):
         self.localPlayer.handleToonEntersDoor(toonId, self._exit)
         player.request('Done')
 
+    def setNextPickupSerial(self, nextSerial):
+        self._nextPickupSerial = max(self._nextPickupSerial, nextSerial)
+
     def generatePickup(self, x, y):
-        pickup = CogdoMemo(len(self.pickups), pitch=-90)
-        self.pickups.append(pickup)
+        serialNum = self._nextPickupSerial
+        self._nextPickupSerial += 1
+        pickup = CogdoMemo(serialNum, pitch=-90)
+        self.pickups[serialNum] = pickup
         pickup.reparentTo(self.maze.maze)
         pickup.setPos(x, y, 1)
         pickup.enable()
@@ -541,8 +554,10 @@ class CogdoMazeGame(DirectObject):
 
     def pickUp(self, toonId, pickupNum, elapsedTime = 0.0):
         self.notify.debugCall()
-        player = self.toonId2Player[toonId]
-        pickup = self.pickups[pickupNum]
+        player = self.toonId2Player.get(toonId)
+        pickup = self.pickups.get(pickupNum)
+        if player is None or pickup is None:
+            return
         if not pickup.wasPickedUp():
             pickup.pickUp(player.toon, elapsedTime)
             self.localPlayer.handlePickUp(toonId)

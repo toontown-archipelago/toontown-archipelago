@@ -5222,6 +5222,7 @@ class DistributedToonAI(DistributedPlayerAI.DistributedPlayerAI, DistributedSmoo
             return
         self.isDisconnected = disconnected
         if disconnected:
+            taskMgr.remove(self.uniqueName('flush-reconnect-checks'))
             self.stopDeathlinkDrain()
             pos = self.getPos()
             hpr = self.getHpr()

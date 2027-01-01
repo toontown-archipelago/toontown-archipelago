@@ -124,6 +124,10 @@ class DistributedGolfCourseAI(DistributedObjectAI.DistributedObjectAI, FSM):
 
     def delete(self):
         self.notify.debug('GOLF COURSE: delete: deleting AI GolfCourse object')
+        for avId in list(self.avIdList):
+            toon = simbase.air.doId2do.get(avId)
+            if toon:
+                toon.clearInstanceInfo(self.doId if hasattr(self, 'doId') else None)
         if hasattr(self, 'rewardBarrier'):
             self.rewardBarrier.cleanup()
             del self.rewardBarrier
@@ -1042,13 +1046,21 @@ class DistributedGolfCourseAI(DistributedObjectAI.DistributedObjectAI, FSM):
     def __handleGolferDisconnected(self, avId):
         if avId not in self.avIdList:
             return
-        if len(self.getStillPlayingAvIds()) > 1:
+        connectedCount = sum(
+            1 for a in self.getStillPlayingAvIds()
+            if not getattr(simbase.air.doId2do.get(a), 'isDisconnected', 0)
+        )
+        if connectedCount > 0:
             barrier = getattr(self, '_DistributedGolfCourseAI__barrier', None)
             if barrier is not None:
                 barrier.clear(avId)
             rewardBarrier = getattr(self, 'rewardBarrier', None)
             if rewardBarrier is not None:
                 rewardBarrier.clear(avId)
+            if self.currentHole:
+                playbackBarrier = getattr(self.currentHole, 'barrierPlayback', None)
+                if playbackBarrier is not None:
+                    playbackBarrier.clear(avId)
 
     def __handleGolferReconnected(self, avId):
         if avId not in self.avIdList:

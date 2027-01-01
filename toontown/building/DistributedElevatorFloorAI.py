@@ -70,13 +70,23 @@ class DistributedElevatorFloorAI(DistributedElevatorFSMAI.DistributedElevatorFSM
     def avIsOKToBoard(self, av):
         return av.hp > 0 and self.accepting and not self.isLocked
 
+    def _countConnectedSeated(self):
+        count = 0
+        for avId in self.seats:
+            if avId:
+                av = self.air.doId2do.get(avId)
+                if av and not getattr(av, 'isDisconnected', 0):
+                    count += 1
+        return count
+
     def acceptBoarder(self, avId, seatIndex):
         DistributedElevatorFSMAI.DistributedElevatorFSMAI.acceptBoarder(self, avId, seatIndex)
         self.acceptOnce(self.air.getAvatarExitEvent(avId), self.__handleUnexpectedExit, extraArgs=[avId])
-        if self.state == 'WaitEmpty' and self.countFullSeats() < self.countAvsInZone():
+        connectedSeated = self._countConnectedSeated()
+        if self.state == 'WaitEmpty' and connectedSeated < self.countAvsInZone():
             self.request('WaitCountdown')
             self.bldg.elevatorAlert(avId)
-        elif self.state in ('WaitCountdown', 'WaitEmpty') and self.countFullSeats() >= self.countAvsInZone():
+        elif self.state in ('WaitCountdown', 'WaitEmpty') and connectedSeated >= self.countAvsInZone():
             taskMgr.doMethodLater(TOON_BOARD_ELEVATOR_TIME, self.goAllAboard, self.quickBoardTask)
 
     def countAvsInZone(self):
