@@ -59,7 +59,6 @@ class ArchipelagoRewardDisplay(DirectLabel):
 
     SHOW_DURATION = 10.0
     SLIDE_DURATION = .25
-    SLIDE_DURATION_CLICK = 0
 
     DEFAULT_IMAGE_PATH = 'phase_14/maps/ap_icon.png'
 
@@ -146,17 +145,19 @@ class ArchipelagoRewardDisplay(DirectLabel):
     def _do_slide_sequence(self, fast_queue=False):
         self._cleanup_intervals()
 
-        self._slide_sequence = Sequence(
-            Func(self.show),
-            LerpPosInterval(self, startPos=self.OFFSCREEN_POS, pos=self.ONSCREEN_POS, duration=self.SLIDE_DURATION, blendType='easeInOut'),
-            LerpFunctionInterval(self._set_bar_progress, duration=self.SHOW_DURATION, fromData=100, toData=0),
-            LerpPosInterval(self, startPos=self.ONSCREEN_POS, pos=self.OFFSCREEN_POS, duration=self.SLIDE_DURATION, blendType='easeInOut'),
-            Func(self.hide),
-            Func(self._process_queue),
-        )
         if fast_queue:
             self._slide_sequence = Sequence(
+                Func(self.setPos, self.ONSCREEN_POS),
                 Func(self.show),
+                LerpFunctionInterval(self._set_bar_progress, duration=self.SHOW_DURATION, fromData=100, toData=0),
+                LerpPosInterval(self, startPos=self.ONSCREEN_POS, pos=self.OFFSCREEN_POS, duration=self.SLIDE_DURATION, blendType='easeInOut'),
+                Func(self.hide),
+                Func(self._process_queue),
+            )
+        else:
+            self._slide_sequence = Sequence(
+                Func(self.show),
+                LerpPosInterval(self, startPos=self.OFFSCREEN_POS, pos=self.ONSCREEN_POS, duration=self.SLIDE_DURATION, blendType='easeInOut'),
                 LerpFunctionInterval(self._set_bar_progress, duration=self.SHOW_DURATION, fromData=100, toData=0),
                 LerpPosInterval(self, startPos=self.ONSCREEN_POS, pos=self.OFFSCREEN_POS, duration=self.SLIDE_DURATION, blendType='easeInOut'),
                 Func(self.hide),

@@ -57,10 +57,10 @@ class BouncedPacket(ClientBoundPacketBase):
         self.debug("Killing toon via deathlink.")
         deathLinkOption = toon.slotData.get('death_link', DeathLinkOption.option_off)
         if deathLinkOption in [DeathLinkOption.option_full, DeathLinkOption.option_one]:
+            toon.stopDeathlinkDrain()
             toon.setDeathReason(DeathReason.DEATHLINK)
             toon.d_broadcastHpString("DEATHLINKED!", (.8, .35, .35))
             if deathLinkOption == DeathLinkOption.option_full:
-                toon.stopDeathlinkDrain()
                 toon.takeDamage(toon.getMaxHp())
                 death_component = cause if cause is not None else f"{source} died!"
                 msg = global_text_properties.get_raw_formatted_string([

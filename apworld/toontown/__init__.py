@@ -129,7 +129,7 @@ class ToontownWorld(World):
 
         # We randomized between field office options, pick one
         if self.options.field_offices.value == 3:
-            self.options.field_offices.value = random.randint(1, 2)
+            self.options.field_offices.value = self.random.randint(1, 2)
 
         # Calculate what our starting gag tracks should be
         startingTracks = self.calculate_starting_tracks(self.options.starting_gags.value)
