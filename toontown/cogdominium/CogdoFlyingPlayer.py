@@ -135,7 +135,7 @@ class CogdoFlyingPlayer(FSM):
         self.blinkLoop.clearToInitial()
         if self.lastBackpackState == Globals.Gameplay.BackpackStates.Refuel:
             self.setPropellerSpinRateFunc()
-        if state in Globals.Gameplay.BackpackStates:
+        if state in tuple(Globals.Gameplay.BackpackStates):
             if state == Globals.Gameplay.BackpackStates.Normal:
                 pass
             elif state == Globals.Gameplay.BackpackStates.Targeted:
@@ -229,7 +229,7 @@ class CogdoFlyingPlayer(FSM):
             return False
 
     def setBlades(self, fuelState):
-        if fuelState not in Globals.Gameplay.FuelStates:
+        if fuelState not in tuple(Globals.Gameplay.FuelStates):
             return
         numBlades = fuelState - 1
         if len(self.activeBlades) != numBlades:
@@ -295,6 +295,11 @@ class CogdoFlyingPlayer(FSM):
         self.ignoreAll()
         if self.toon:
             self.toon.showName()
+            if getattr(self.toon, 'nametag3d', None) and not self.toon.nametag3d.isEmpty():
+                self.toon.nametag3d.show()
+            self.toon.setForceJumpIdle(False)
+            self.toon.setScale(1.0)
+            self.toon.unstash()
         self.backpackTextureCard.removeNode()
         del self.backpackTextureCard
         self.refuelSeq.clearToInitial()
@@ -327,6 +332,8 @@ class CogdoFlyingPlayer(FSM):
             prop.removeNode()
 
         del self.propInstances[:]
+        del self.blades[:]
+        del self.activeBlades[:]
         self.propeller.removeNode()
         del self.propeller
         for backpack in self.backpackInstances:
@@ -352,10 +359,23 @@ class CogdoFlyingPlayer(FSM):
         self.toon.startSmooth()
 
     def exit(self):
-        self.toon.setForceJumpIdle(False)
+        self.propellerSpinLerp.clearToInitial()
+        self.refuelSeq.clearToInitial()
+        self.blinkWarningSeq.clearToInitial()
+        self.blinkLoop.clearToInitial()
+        self.pulseBubbleSeq.clearToInitial()
+        self.popUpBubbleSeq.clearToInitial()
+        self.removeBubbleSeq.clearToInitial()
+        self.blinkBubbleSeq.clearToInitial()
+        self.blinkBubbleLoop.clearToInitial()
+        if self.deathInterval:
+            self.deathInterval.clearToInitial()
+        if self.spawnInterval:
+            self.spawnInterval.clearToInitial()
         self.propellerSmoke.reparentTo(hidden)
         self.propellerSmoke.stop()
         if self.toon:
+            self.toon.setForceJumpIdle(False)
             CogdoFlyingPlayer.resetToon(self)
             self.toon.setActiveShadow(0)
             self.toon.deleteDropShadow()

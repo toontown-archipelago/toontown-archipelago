@@ -36,11 +36,16 @@ class CogdoGameGatherable(NodePath, DirectObject):
 
     def destroy(self):
         self.disable()
-        del self._model
         if self._animSeq is not None:
-            self._animSeq.finish()
+            self._animSeq.clearToInitial()
             self._animSeq = None
+        if self._model is not self:
+            self._model.removeNode()
+        del self._model
         self.collNodePath.removeNode()
+        del self.collNodePath
+        del self.collNode
+        del self.collSphere
         self.removeNode()
         return
 
@@ -76,6 +81,9 @@ class CogdoGameGatherable(NodePath, DirectObject):
     def getModel(self):
         return self._model
 
+    def _clearAnimSeq(self):
+        self._animSeq = None
+
     def pickUp(self, toon, elapsedSeconds = 0.0):
         self._wasPickedUp = True
         if self._animSeq is not None:
@@ -89,7 +97,7 @@ class CogdoGameGatherable(NodePath, DirectObject):
                 self.setPos(self.getPos() + vec * t)
                 self.setScale(1.0 - t * 0.8)
 
-            self._animSeq = Sequence(LerpFunc(lerpFlyToToon, fromData=0.0, toData=1.0, duration=self._animDuration), Wait(0.1), Func(self.hide))
+            self._animSeq = Sequence(LerpFunc(lerpFlyToToon, fromData=0.0, toData=1.0, duration=self._animDuration), Wait(0.1), Func(self.hide), Func(self._clearAnimSeq))
             self._animSeq.start(elapsedSeconds)
         else:
             self.hide()

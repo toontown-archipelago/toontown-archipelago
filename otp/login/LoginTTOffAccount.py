@@ -11,7 +11,7 @@ class LoginTTOffAccount(LoginBase):
         self.cr.whiteListChatEnabled = 1  # Should this be set by the server instead?
 
     def supportsRelogin(self):
-        return 0
+        return 1
 
     def supportsAuthenticateDelete(self):
         return 0

@@ -15,8 +15,9 @@ class QuietZoneState(StateData.StateData):
     Disable = False
     Queue = []
 
-    def __init__(self, doneEvent):
+    def __init__(self, doneEvent, placeBeforeObjects=False):
         StateData.StateData.__init__(self, doneEvent)
+        self.placeBeforeObjects = placeBeforeObjects or base.placeBeforeObjects
         self.fsm = ClassicFSM.ClassicFSM('QuietZoneState', [State.State('off', self.enterOff, self.exitOff, ['waitForQuietZoneResponse']),
          State.State('waitForQuietZoneResponse', self.enterWaitForQuietZoneResponse, self.exitWaitForQuietZoneResponse, ['waitForZoneRedirect']),
          State.State('waitForZoneRedirect', self.enterWaitForZoneRedirect, self.exitWaitForZoneRedirect, ['waitForSetZoneResponse']),
@@ -289,7 +290,7 @@ class QuietZoneState(StateData.StateData):
             self.waitForDatabase('WaitForSetZoneComplete')
             self.setZoneDoneEvent = base.cr.getLastSetZoneDoneEvent()
             self.acceptOnce(self.setZoneDoneEvent, nextFunc)
-            if base.placeBeforeObjects:
+            if self.placeBeforeObjects:
                 self._leftQuietZoneCallbacks()
                 self._leftQuietZoneCallbacks = None
                 fdcs = self._leftQuietZoneLocalCallbacks.values()

@@ -81,6 +81,7 @@ class DistributedSellbotBossAI(DistributedBossCogAI.DistributedBossCogAI, FSM.FS
         avId = self.air.getAvatarIdFromSender()
         if not self.validate(avId, avId in self.involvedToons, 'DistributedSellbotBossAI.hitBoss from unknown avatar'):
             return
+        self.markToonParticipated(avId)
         self.validate(avId, bossDamage == 1, 'invalid bossDamage %s' % bossDamage)
         bossDamage = int(round(bossDamage * self.pieDamageMult))
         if bossDamage < 1:
@@ -436,20 +437,31 @@ class DistributedSellbotBossAI(DistributedBossCogAI.DistributedBossCogAI, FSM.FS
         return
 
     def __doneVictory(self, avIds):
+        eligibleIds = {
+            toonId for toonId in self.involvedToons
+            if (toon := self.air.doId2do.get(toonId)) and self.isEligibleForVictoryCredit(toon)
+        }
         self.d_setBattleExperience()
         self.b_setState('Reward')
         BattleExperienceAI.assignRewards(self.involvedToons, self.toonSkillPtsGained, self.suitsKilled, ToontownGlobals.dept2cogHQ(self.dept), self.helpfulToons)
         for toonId in self.involvedToons:
             toon = self.air.doId2do.get(toonId)
             if toon:
-                toon.addCheckedLocations([ap_location_name_to_id(location) for location in [
+                toon.clearInstanceInfo(self.doId)
+                if toonId not in eligibleIds:
+                    continue
+                victoryChecks = [ap_location_name_to_id(location) for location in [
                     locations.ToontownLocationName.SELLBOT_PROOF_1.value,
                     locations.ToontownLocationName.SELLBOT_PROOF_2.value,
                     locations.ToontownLocationName.SELLBOT_PROOF_3.value,
                     locations.ToontownLocationName.SELLBOT_PROOF_4.value,
                     locations.ToontownLocationName.SELLBOT_PROOF_5.value,
                     locations.ToontownLocationName.FIGHT_VP.value
-                ]])
+                ]]
+                if getattr(toon, 'isDisconnected', 0):
+                    toon.queueReconnectChecks(victoryChecks)
+                else:
+                    toon.addCheckedLocations(victoryChecks)
 
                 configMax = simbase.config.GetInt('max-sos-cards', 16)
                 if configMax == 8:
@@ -505,7 +517,7 @@ class DistributedSellbotBossAI(DistributedBossCogAI.DistributedBossCogAI, FSM.FS
         for toonId in self.involvedToons:
             toon = simbase.air.doId2do.get(toonId)
             if toon:
-                toon.d_setPieType(4)
+                toon.b_setPieType(4)
 
     def takeAwayPies(self):
         for toonId in self.involvedToons:

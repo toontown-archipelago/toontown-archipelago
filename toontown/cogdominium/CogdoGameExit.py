@@ -40,6 +40,8 @@ class CogdoGameExit(NodePath):
         del self._openSfx
         del self._closeSfx
         del self._elevatorPoints
+        del self._toon2track
+        self.removeNode()
         return
 
     def isOpen(self):
@@ -89,6 +91,7 @@ class CogdoGameExit(NodePath):
         helperNode.reparentTo(toon.getParent())
         helperNode.lookAt(self)
         lookAtH = helperNode.getH(self._model)
+        helperNode.removeNode()
         toonH = toon.getH(self._model)
         hDiff = abs(lookAtH - toonH)
         distanceFromElev = toon.getDistance(self._model)

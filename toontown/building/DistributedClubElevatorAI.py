@@ -43,6 +43,7 @@ class DistributedClubElevatorAI(DistributedElevatorFSMAI.DistributedElevatorFSMA
         self.latchRoom = None
         self.setLatch(markerId)
         self.zoneId = bldg.zoneId
+        self._initCountdownPause(avIds)
         return
 
     def generate(self):
@@ -70,13 +71,23 @@ class DistributedClubElevatorAI(DistributedElevatorFSMAI.DistributedElevatorFSMA
     def avIsOKToBoard(self, av):
         return av.hp > 0 and self.accepting and not self.isLocked
 
+    def _countConnectedSeated(self):
+        count = 0
+        for avId in self.seats:
+            if avId:
+                av = self.air.doId2do.get(avId)
+                if av and not getattr(av, 'isDisconnected', 0):
+                    count += 1
+        return count
+
     def acceptBoarder(self, avId, seatIndex):
         DistributedElevatorFSMAI.DistributedElevatorFSMAI.acceptBoarder(self, avId, seatIndex)
         self.acceptOnce(self.air.getAvatarExitEvent(avId), self.__handleUnexpectedExit, extraArgs=[avId])
-        if self.state == 'WaitEmpty' and self.countFullSeats() < self.countAvsInZone():
+        connectedSeated = self._countConnectedSeated()
+        if self.state == 'WaitEmpty' and connectedSeated < self.countAvsInZone():
             self.request('WaitCountdown')
             self.bldg.elevatorAlert(avId)
-        elif self.state in ('WaitCountdown', 'WaitEmpty') and self.countFullSeats() >= self.countAvsInZone():
+        elif self.state in ('WaitCountdown', 'WaitEmpty') and connectedSeated >= self.countAvsInZone():
             taskMgr.doMethodLater(ElevatorConstants.TOON_BOARD_ELEVATOR_TIME, self.goAllAboard, self.quickBoardTask)
 
     def countAvsInZone(self):
@@ -84,7 +95,7 @@ class DistributedClubElevatorAI(DistributedElevatorFSMAI.DistributedElevatorFSMA
         for avId in self.bldg.avIds:
             av = self.air.doId2do.get(avId)
             if av:
-                if av.zoneId == self.bldg.zoneId:
+                if av.zoneId == self.bldg.zoneId and not getattr(av, 'isDisconnected', 0):
                     matchingZones += 1
 
         return matchingZones
@@ -154,7 +165,12 @@ class DistributedClubElevatorAI(DistributedElevatorFSMAI.DistributedElevatorFSMA
     def enterWaitCountdown(self):
         self.lastState = self.state
         DistributedElevatorFSMAI.DistributedElevatorFSMAI.enterWaitCountdown(self)
-        taskMgr.doMethodLater(self.countdownTime, self.timeToGoTask, self.uniqueName('countdown-timer'))
+        if self._countConnectedAvIds() == 0:
+            self._countdownPaused = True
+            self._pausedTimeLeft = self.countdownTime
+        else:
+            self._clearCountdownPause()
+            taskMgr.doMethodLater(self.countdownTime, self.timeToGoTask, self.uniqueName('countdown-timer'))
         if self.lastState == 'WaitCountdown':
             pass
 

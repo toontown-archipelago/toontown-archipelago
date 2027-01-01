@@ -534,7 +534,7 @@ dclass DistributedPlayer : DistributedAvatar {
   setWhisperSCEmoteFrom(uint32, uint16) ownrecv clsend;
   setSystemMessage(uint32, string(0-256)) ownrecv;
   setArchipelagoHintMessage(string(0-256)) ownrecv;
-  setVersionMismatchMessage(string(0-256), string(0-256)) ownrecv;
+  setVersionMismatchMessage(string(0-256), string(0-256), string(0-256)) ownrecv;
   setCommonChatFlags(uint8) broadcast ownrecv ram airecv;
   setWhitelistChatFlags(uint8) broadcast ownrecv ram airecv;
   setSC(uint16) broadcast ownsend airecv;
@@ -815,6 +815,10 @@ dclass GameServicesManager : DistributedObject {
   requestRemoveAvatar(uint32) clsend;
   requestPlayAvatar(uint32) clsend;
   receiveAccountDays(uint32);
+  requestCleanDisconnect() clsend;
+  handleAvatarConnectionLost(uint32, uint32, uint32);
+  handleDistrictDown(uint32);
+  setAvatarDistrict(uint32, uint32);
 }
 
 dclass CentralLogger : DistributedObject {
@@ -1077,6 +1081,7 @@ dclass DistributedToon : DistributedPlayer {
   setCheesyEffect(int16 = 0, uint32 = 0, uint32 = 0) required broadcast ownrecv db;
   setGhostMode(uint8) broadcast ownrecv ram;
   playSound(char [0-1024]) ownrecv;
+  sayRandomYaps() ownrecv;
   enableAPJump() ownrecv;
   disableJump() ownrecv;
   checkWinCondition() ownrecv;
@@ -1201,6 +1206,11 @@ dclass DistributedToon : DistributedPlayer {
   setDeathReason(string) airecv clsend;
   addCheckedLocation(int64) airecv clsend;
   clientDied() airecv clsend;
+  setDisconnectedState(uint8 = 0) required broadcast ownrecv ram airecv;
+  setGraceTimedOut(uint8 = 0) airecv;
+  setResumeContext(string = "") required ownrecv ram;
+  requestSameInstanceTeleport(uint32) ownsend airecv;
+  sameInstanceTeleportResponse(uint32, uint8, string) ownrecv;
 };
 
 dclass DistributedCCharBase : DistributedObject {
@@ -2300,6 +2310,7 @@ dclass DistributedSuitInterior : DistributedObject {
   setExtZoneId(uint32) required broadcast ram;
   setDistBldgDoId(uint32) required broadcast ram;
   setNumFloors(int8) required broadcast ram;
+  setCurrentFloor(int8 = 0) required broadcast ram;
   setToons(uint32[], uint16) broadcast ram;
   setSuits(uint32[], uint32[], uint16[]) broadcast ram;
   setState(string, int16) required broadcast ram;
@@ -2321,9 +2332,10 @@ dclass DistributedCogdoInterior : DistributedObject {
   setExtZoneId(uint32) required broadcast ram;
   setDistBldgDoId(uint32) required broadcast ram;
   setNumFloors(int8) required broadcast ram;
+  setCurrentFloor(int8 = 0) required broadcast ram;
   setShopOwnerNpcId(uint32) required broadcast ram;
-  setSOSNpcId(uint32) broadcast ram;
-  setFOType(int8) broadcast ram;
+  setSOSNpcId(uint32) required broadcast ram;
+  setFOType(int8) required broadcast ram;
   setToons(uint32[], uint16) broadcast ram;
   setSuits(uint32[], uint32[], uint16[]) broadcast ram;
   setState(string, int16) required broadcast ram;
@@ -2343,6 +2355,7 @@ dclass DistCogdoGame : DistributedObject {
   setInteriorId(uint32) required broadcast ram;
   setExteriorZone(uint32) broadcast ram required;
   setDifficultyOverrides(int32, int32) broadcast ram required;
+  setGameState(string = "Off", int16 = 0) required broadcast ram;
   setVisible() broadcast;
   setIntroStart() broadcast;
   setToonSad(uint32) broadcast;
@@ -2359,6 +2372,8 @@ dclass DistCogdoMazeGame : DistCogdoGame {
   requestAction(uint8, uint32) airecv clsend;
   doAction(uint8, uint32, int16) broadcast;
   setNumSuits(uint8 [3]) required broadcast;
+  setDeadSuits(uint8[] = []) required broadcast ram;
+  setDoorOpen(uint8 = 0, int16 = 0) required broadcast ram;
   requestUseGag(int16/10, int16/10, int16/10, int16) clsend airecv;
   toonUsedGag(uint32, int16/10, int16/10, int16/10, int16) broadcast;
   requestSuitHitByGag(uint8, uint8) clsend airecv;

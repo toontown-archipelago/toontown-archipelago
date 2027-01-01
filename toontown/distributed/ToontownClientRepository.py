@@ -1,3 +1,4 @@
+import math
 import types
 import time
 from typing import List, Union
@@ -44,6 +45,7 @@ from . import HoodMgr
 from . import PlayGame
 from toontown.toontowngui import ToontownLoadingBlocker
 from toontown.hood import StreetSign
+from toontown.hood import ZoneUtil
 from ..archipelago.distributed.DistributedArchipelagoManager import DistributedArchipelagoManager
 from ..friends.OnlinePlayerManager import OnlinePlayerManager
 from ..friends.OnlineToon import OnlineToon
@@ -129,7 +131,7 @@ class ToontownClientRepository(OTPClientRepository.OTPClientRepository):
         state.addTransition('skipTutorialRequest')
         state = self.gameFSM.getStateNamed('playGame')
         state.addTransition('skipTutorialRequest')
-        # self.wantCogdominiums = base.config.GetBool('want-cogdominiums', 1)
+        self.wantCogdominiums = base.config.GetBool('want-cogdominiums', 1)
         self.wantEmblems = base.config.GetBool('want-emblems', 0)
         if base.config.GetBool('tt-node-check', 0):
             for species in ToonDNA.toonSpeciesTypes:
@@ -398,12 +400,56 @@ class ToontownClientRepository(OTPClientRepository.OTPClientRepository):
 
         pad.delayDelete.destroy()
 
+    def _sanitizeResumeContext(self, resumeCtx):
+        if not isinstance(resumeCtx, dict):
+            return None
+        validLoaders = ('safeZoneLoader', 'townLoader', 'cogHQLoader', 'suitInterior', 'cogdoInterior')
+        loaderName = resumeCtx.get('loader')
+        whereName = resumeCtx.get('where')
+        hoodId = resumeCtx.get('hoodId')
+        zoneId = resumeCtx.get('zoneId')
+        shardId = resumeCtx.get('shardId')
+        if not isinstance(loaderName, str) or loaderName not in validLoaders:
+            return None
+        if not isinstance(whereName, str) or not whereName:
+            return None
+        if not isinstance(hoodId, int) or hoodId <= 0:
+            return None
+        if not isinstance(zoneId, int) or zoneId < 100 or zoneId in (OTPGlobals.QuietZone, OTPGlobals.UberZone):
+            return None
+        if zoneId >= DynamicZonesBegin and (shardId is None or shardId not in self.activeDistrictMap):
+            return None
+        if base.localAvatar.hp <= 0:
+            return None
+        sanitized = dict(resumeCtx)
+        posHpr = sanitized.get('posHpr')
+        if posHpr is not None:
+            if not (isinstance(posHpr, (list, tuple)) and len(posHpr) == 6 and all(isinstance(v, (int, float)) and math.isfinite(v) for v in posHpr)):
+                sanitized.pop('posHpr', None)
+        return sanitized
+
     def enterPlayingGame(self, *args, **kArgs):
         OTPClientRepository.OTPClientRepository.enterPlayingGame(self, *args, **kArgs)
-        self.gameFSM.request('waitOnEnterResponses', [None,
-         base.localAvatar.defaultZone,
-         base.localAvatar.defaultZone,
-         -1])
+        resumeCtx = getattr(base.localAvatar, 'pendingResumeContext', None)
+        base.localAvatar.pendingResumeContext = None
+        resumeCtx = self._sanitizeResumeContext(resumeCtx)
+        if resumeCtx:
+            self.pendingResumeStatus = resumeCtx
+            shardId = resumeCtx.get('shardId')
+            hoodId = resumeCtx.get('hoodId', base.localAvatar.defaultZone)
+            zoneId = resumeCtx.get('zoneId', base.localAvatar.defaultZone)
+            self.gameFSM.request('waitOnEnterResponses', [shardId,
+             hoodId,
+             zoneId,
+             -1])
+        else:
+            self.pendingResumeStatus = None
+            defaultZone = base.localAvatar.defaultZone
+            hoodId = ZoneUtil.getHoodId(defaultZone)
+            self.gameFSM.request('waitOnEnterResponses', [None,
+             hoodId,
+             defaultZone,
+             -1])
         self._userLoggingOut = False
         if not self.streetSign:
             self.streetSign = StreetSign.StreetSign()
@@ -416,6 +462,8 @@ class ToontownClientRepository(OTPClientRepository.OTPClientRepository):
             self.objectManager = None
         ToontownFriendSecret.unloadFriendSecret()
         FriendsListPanel.unloadFriendsList()
+        if getattr(self, 'onlinePlayerManager', None) is not None:
+            self.onlinePlayerManager.clearOnlineToons()
         messenger.send('cancelFriendInvitation')
         base.removeGlitchMessage()
         taskMgr.remove('avatarRequestQueueTask')
@@ -424,7 +472,8 @@ class ToontownClientRepository(OTPClientRepository.OTPClientRepository):
             camera.reparentTo(render)
             camera.setPos(0, 0, 0)
             camera.setHpr(0, 0, 0)
-            del self.doId2do[base.localAvatar.getDoId()]
+            if base.localAvatar.getDoId() in self.doId2do:
+                del self.doId2do[base.localAvatar.getDoId()]
             if base.localAvatar.getDelayDeleteCount() != 0:
                 self.notify.error('could not delete localAvatar, delayDeletes=%s' % (base.localAvatar.getDelayDeleteNames(),))
             base.localAvatar.deleteOrDelay()
@@ -432,6 +481,9 @@ class ToontownClientRepository(OTPClientRepository.OTPClientRepository):
             NametagGlobals.setToon(base.cam)
             del base.localAvatar
             del __builtins__['localAvatar']
+        self.localAvatarDoId = None
+        if hasattr(base, 'resetMarginManager'):
+            base.resetMarginManager()
         loader.abortBulkLoad()
         base.transitions.noTransitions()
         if self._userLoggingOut:
@@ -733,6 +785,8 @@ class ToontownClientRepository(OTPClientRepository.OTPClientRepository):
         self.friendsOnline = {}
         self.friendsMapPending = 0
         self.friendsListError = 0
+        if getattr(self, 'onlinePlayerManager', None) is not None:
+            self.onlinePlayerManager.clearOnlineToons()
 
     def sendGetFriendsListRequest(self):
         self.friendsMapPending = 1
@@ -798,6 +852,9 @@ class ToontownClientRepository(OTPClientRepository.OTPClientRepository):
         return 'leftQuietZone-%s' % (id(self),)
 
     def sendSetZoneMsg(self, zoneId, visibleZoneList = None):
+        if not hasattr(base, 'localAvatar') or getattr(base.localAvatar, 'cr', None) is None:
+            self.notify.warning('sendSetZoneMsg(%s) aborted: localAvatar missing or deleted (cr=%s)' % (zoneId, getattr(getattr(base, 'localAvatar', None), 'cr', None)))
+            return
         event = self.getNextSetZoneDoneEvent()
         self.setZonesEmulated += 1
         parentId = base.localAvatar.defaultShard
@@ -823,6 +880,8 @@ class ToontownClientRepository(OTPClientRepository.OTPClientRepository):
         self.setZoneQueue.push([op, args, event])
         if len(self.setZoneQueue) == 1:
             self._sendNextSetZone()
+        else:
+            self.notify.warning('_addInterestOpToQueue: setZoneQueue backlog len=%d top=%s' % (len(self.setZoneQueue), self.setZoneQueue.top()))
 
     def _sendNextSetZone(self):
         op, args, event = self.setZoneQueue.top()
@@ -911,7 +970,24 @@ class ToontownClientRepository(OTPClientRepository.OTPClientRepository):
         doId = di.getUint32()
         self.deleteObject(doId)
 
+    def generateWithRequiredFields(self, dclass, doId, di, parentId, zoneId):
+        if doId == getattr(self, 'localAvatarDoId', None) and doId in self.doId2do:
+            distObj = self.doId2do[doId]
+            distObj.setLocation(parentId, zoneId)
+            return distObj
+        return OTPClientRepository.OTPClientRepository.generateWithRequiredFields(self, dclass, doId, di, parentId, zoneId)
+
+    def generateWithRequiredOtherFields(self, dclass, doId, di, parentId = None, zoneId = None):
+        if doId == getattr(self, 'localAvatarDoId', None) and doId in self.doId2do:
+            distObj = self.doId2do[doId]
+            distObj.setLocation(parentId, zoneId)
+            return distObj
+        return OTPClientRepository.OTPClientRepository.generateWithRequiredOtherFields(self, dclass, doId, di, parentId, zoneId)
+
     def deleteObject(self, doId, ownerView = False):
+        if not ownerView and doId == getattr(self, 'localAvatarDoId', None):
+            self.notify.debug('Ignoring deleteObject for localAvatar %s' % doId)
+            return
         if doId in self.doId2do:
             obj = self.doId2do[doId]
             del self.doId2do[doId]
@@ -981,6 +1057,8 @@ class ToontownClientRepository(OTPClientRepository.OTPClientRepository):
     """
 
     def onToonCameOnline(self, onlineToon: OnlineToon):
+        if not hasattr(base, 'localAvatar') or base.localAvatar is None:
+            return
         # Send our local toon a message.
         color = None
 
@@ -991,6 +1069,8 @@ class ToontownClientRepository(OTPClientRepository.OTPClientRepository):
         base.localAvatar.displayWhisper(onlineToon.avId, OTPLocalizer.WhisperFriendComingOnline % onlineToon.name, WhisperType.WTSystem, colorProfileOverride=color)
 
     def onToonWentOffline(self, offlineToon: OnlineToon):
+        if not hasattr(base, 'localAvatar') or base.localAvatar is None:
+            return
         # Send our local toon a message.
         color = None
 

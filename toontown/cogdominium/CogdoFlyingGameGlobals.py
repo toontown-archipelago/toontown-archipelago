@@ -12,30 +12,30 @@ AI.GameActions = IntEnum('GameActions', ('LandOnWinPlatform', 'WinStateFinished'
 )
 
 AI.BroadcastPeriod = 0.3
-AI.SafezoneId2DeathDamage = {2000: 1,
- 1000: 2,
- 5000: 4,
- 4000: 8,
- 3000: 12,
- 9000: 16}
-AI.SafezoneId2WhirlwindDamage = {2000: 1,
- 1000: 2,
- 5000: 4,
- 4000: 8,
- 3000: 12,
- 9000: 16}
-AI.SafezoneId2LegalEagleDamage = {2000: 2,
- 1000: 4,
- 5000: 8,
- 4000: 16,
+AI.SafezoneId2DeathDamage = {2000: 5,
+ 1000: 6,
+ 5000: 9,
+ 4000: 11,
+ 3000: 14,
+ 9000: 18}
+AI.SafezoneId2WhirlwindDamage = {2000: 5,
+ 1000: 6,
+ 5000: 9,
+ 4000: 11,
+ 3000: 14,
+ 9000: 18}
+AI.SafezoneId2LegalEagleDamage = {2000: 10,
+ 1000: 12,
+ 5000: 16,
+ 4000: 18,
  3000: 24,
- 9000: 32}
-AI.SafezoneId2MinionDamage = {2000: 1,
- 1000: 2,
- 5000: 4,
- 4000: 8,
- 3000: 12,
- 9000: 16}
+ 9000: 30}
+AI.SafezoneId2MinionDamage = {2000: 5,
+ 1000: 6,
+ 5000: 9,
+ 4000: 11,
+ 3000: 14,
+ 9000: 18}
 Camera = VariableContainer()
 Camera.Angle = 12.5
 Camera.Distance = 20
@@ -56,9 +56,9 @@ Gameplay.TimeRunningOutSeconds = 45.0
 Gameplay.IntroDurationSeconds = 24.0
 Gameplay.FinishDurationSeconds = 10.0
 Gameplay.GatherableFlashTime = 1.0
-Gameplay.ToonAcceleration = {'forward': 40.0,
- 'backward': 40.0,
- 'turning': 40.0,
+Gameplay.ToonAcceleration = {'forward': 45.0,
+ 'backward': 45.0,
+ 'turning': 45.0,
  'boostUp': 15.0,
  'fall': 10.0,
  'activeDropDown': 20.0,
@@ -68,9 +68,9 @@ Gameplay.ToonDeceleration = {'forward': 5.0,
  'backward': 3.0,
  'turning': 10.0,
  'fan': 25.0}
-Gameplay.ToonVelMax = {'forward': 15.0,
- 'backward': 6.0,
- 'turning': 10.0,
+Gameplay.ToonVelMax = {'forward': 18.0,
+ 'backward': 7.5,
+ 'turning': 12.0,
  'boost': 5.5,
  'fall': 10.0,
  'fallNoFuel': 70.0,
@@ -99,17 +99,17 @@ Gameplay.WalkingMinionCollisionHeightOffset = 2.0
 Gameplay.MemoCollisionRadius = 1.5
 Gameplay.MemoSpinRate = 60.0
 Gameplay.DoesToonDieWithFuel = True
-Gameplay.SafezoneId2LaffPickupHealAmount = {2000: 1,
- 1000: 2,
- 5000: 4,
- 4000: 8,
+Gameplay.SafezoneId2LaffPickupHealAmount = {2000: 5,
+ 1000: 6,
+ 5000: 8,
+ 4000: 10,
  3000: 12,
  9000: 16}
 Gameplay.InvulBuffTime = 15.0
 Gameplay.InvulBlinkTime = 5.0
 Gameplay.InvulSingleBlinkTime = 0.5
 Gameplay.PropellerCollisionRadius = 3.0
-Gameplay.PropellerRespawnTime = 5.0
+Gameplay.PropellerRespawnTime = 1.0
 Gameplay.FuelBurnRate = 0.1
 Gameplay.DepleteFuelStates = ['FlyingUp']
 Gameplay.FuelNormalAmt = 1.0
@@ -131,7 +131,11 @@ Gameplay.BackpackState2TextureName = {Gameplay.BackpackStates.Normal: 'tt_t_ara_
  Gameplay.BackpackStates.Targeted: 'tt_t_ara_cfg_propellerPack_eagleTarget',
  Gameplay.BackpackStates.Attacked: 'tt_t_ara_cfg_propellerPack_eagleAttack',
  Gameplay.BackpackStates.Refuel: 'tt_t_ara_cfg_propellerPack_flash'}
-Gameplay.MinionDnaName = 'bf'
+Gameplay.MinionDnaNames = ('bf',
+    'b',
+    'dt',
+    'ac',
+    'bs')
 Gameplay.MinionScale = 0.8
 Gui = VariableContainer()
 Gui.FuelNumBladesPos2D = (-0.005, -0.017)
@@ -181,11 +185,11 @@ Dev.Invincibility = False
 Dev.NoLegalEagleAttacks = False
 Audio = VariableContainer()
 Audio.Cutoff = 75.0
-Audio.MusicFiles = {'normal': 'phase_9/audio/bgm/CHQ_FACT_bg.ogg',
- 'end': 'phase_7/audio/bgm/encntr_toon_winning_indoor.ogg',
- 'waiting': 'phase_7/audio/bgm/encntr_toon_winning_indoor.ogg',
- 'invul': 'phase_9/audio/bgm/encntr_toon_winning.ogg',
- 'timeRunningOut': 'phase_7/audio/bgm/encntr_suit_winning_indoor.ogg'}
+Audio.MusicFiles = {'normal': 'fo-flying-normal',
+ 'end': 'fo-flying-end',
+ 'waiting': 'fo-flying-waiting',
+ 'invul': 'fo-flying-invul',
+ 'timeRunningOut': 'fo-flying-time-running-out'}
 Audio.SfxFiles = {'propeller': 'phase_4/audio/sfx/TB_propeller.ogg',
  'propeller_damaged': 'phase_5/audio/sfx/tt_s_ara_cfg_propellers_damaged.ogg',
  'fan': 'phase_4/audio/sfx/target_wind_float_loop.ogg',

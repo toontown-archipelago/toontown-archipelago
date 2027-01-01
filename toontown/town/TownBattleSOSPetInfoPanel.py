@@ -58,7 +58,8 @@ class TownBattleSOSPetInfoPanel(StateData.StateData):
         self.trickMenu.setScale(0.055)
         self.trickMenu.setBin('gui-popup', 0)
         self.trickMenu.finalizeAll()
-        localAvatar.chatMgr.chatInputSpeedChat.whisperAvatarId = None
+        if getattr(localAvatar, 'chatMgr', None) and getattr(localAvatar.chatMgr, 'chatInputSpeedChat', None):
+            localAvatar.chatMgr.chatInputSpeedChat.whisperAvatarId = None
         self.petDetailPanel = None
         return
 
@@ -93,7 +94,8 @@ class TownBattleSOSPetInfoPanel(StateData.StateData):
         self.frame.show()
         self.accept(self.trickMenuEventName, self.__handleTrickMenuEvent)
         self.trickMenu.reparentTo(aspect2dp, DGG.FOREGROUND_SORT_INDEX)
-        localAvatar.chatMgr.chatInputSpeedChat.whisperAvatarId = None
+        if getattr(localAvatar, 'chatMgr', None) and getattr(localAvatar.chatMgr, 'chatInputSpeedChat', None):
+            localAvatar.chatMgr.chatInputSpeedChat.whisperAvatarId = None
         self.detailButton['state'] = DGG.NORMAL
         return
 

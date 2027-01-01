@@ -396,11 +396,11 @@ class BountiesRequired(Range):
     """
     How many bounties we must have before being able to talk to Flippy to complete the game
     Unused if win_condition is not bounty
-    Range 0 to 34
+    Range 0 to 38
     """
     display_name = "Bounties Required"
     range_start = 0
-    range_end = 37
+    range_end = 38
     default = 7
 
 
@@ -409,11 +409,11 @@ class TotalBounties(Range):
     How many bounties are in the pool.
     Unused if win_condition is not bounty
     Must be equal to or above bounties_required
-    Range 1 to 34
+    Range 1 to 38
     """
     display_name = "Total Bounties"
     range_start = 1
-    range_end = 37
+    range_end = 38
     default = 15
 
 
@@ -610,6 +610,24 @@ class WantCGCMazes(Toggle):
     """
     display_name = "Want CGC Mazes"
     default = False
+
+
+class FieldOffices(Choice):
+    """
+    Set what type of field offices would be enabled in a run.
+    - none: (default) FOs are disabled.
+    - sellbot: Sellbot FOs are enabled.
+    - lawbot: Lawbot FOs are enabled.
+    - randomized: A random choice between Sellbot or Lawbot FOs are enabled.
+    - both: Both types FOs are enabled.
+    """
+    display_name = "Field Offices"
+    option_none = 0
+    option_sellbot = 1
+    option_lawbot = 2
+    option_randomized = 3
+    option_both = 4
+    default = 0
 
 
 class FishLocations(Choice):
@@ -1007,6 +1025,28 @@ class SummonWeightOption(Range):
     default = 60
 
 
+class RandomYapWeightOption(Range):
+    """
+    Weight of random yap items in the junk pool.
+    """
+
+    display_name = "Random Yap Junk Weight"
+    range_start = 0
+    range_end = 100
+    default = 50
+
+
+class InterestWeightOption(Range):
+    """
+    Weight of bank interest items in the junk pool.
+    """
+
+    display_name = "Bank Interest Junk Weight"
+    range_start = 0
+    range_end = 100
+    default = 100
+
+
 class HealWeightOption(Range):
     """
     Weight of healing items in the junk pool.
@@ -1117,6 +1157,7 @@ class ToontownOptions(PerGameCommonOptions):
     maxed_cog_gallery_quota: MaxedCogGalleryQuota
     facility_locking: FacilityLocking
     want_cgc_mazes: WantCGCMazes
+    field_offices: FieldOffices
     fish_locations: FishLocations
     fish_checks: FishChecks
     fish_progression: FishProgression
@@ -1140,6 +1181,8 @@ class ToontownOptions(PerGameCommonOptions):
     fire_weight: FireWeightOption
     summon_weight: SummonWeightOption
     heal_weight: HealWeightOption
+    bank_interest_weight: InterestWeightOption
+    random_yap_weight: RandomYapWeightOption
     fish_weight: FishWeightOption
     death_link: DeathLinkOption
     ring_link: RingLinkOption
@@ -1184,13 +1227,13 @@ toontown_option_groups: list[OptionGroup] = [
     OptionGroup("Check/Item Behavior", [
         TPSanity, RestrictJump, TreasuresPerLocation, DisguisePartsToggle, ChecksPerBoss, GagTrainingCheckBehavior,
         GagTrainingFrameBehavior, LogicalTasksPerPlayground, LogicalMaxedCogGallery,
-        MaxedCogGalleryQuota, FacilityLocking, WantCGCMazes, FishChecks, FishLocations,
+        MaxedCogGalleryQuota, FacilityLocking, WantCGCMazes, FieldOffices, FishChecks, FishLocations,
         FishProgression, FishPity, RacingOption, GolfingOption, TrolleyOption, SeedGenerationTypeOption,
         JokesPerStreet, JokeBookToggle, CatalogChecks, NeedCatalog,
         FlowerGardening, TreeGardening, TreeGardeningBehavior
     ], False),
     OptionGroup("Junk Weights", [
-        BeanWeightOption, GagExpWeightOption, SOSWeightOption, UniteWeightOption, SummonWeightOption, FireWeightOption, HealWeightOption, FishWeightOption
+        BeanWeightOption, GagExpWeightOption, SOSWeightOption, UniteWeightOption, SummonWeightOption, FireWeightOption, HealWeightOption, FishWeightOption, InterestWeightOption, RandomYapWeightOption
     ], True),
     OptionGroup("Trap Weights", [
         UberWeightOption, DripWeightOption, TaxWeightOption, ShuffleWeightOption, DamageWeightOption

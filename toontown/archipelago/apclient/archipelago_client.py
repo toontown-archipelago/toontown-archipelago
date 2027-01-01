@@ -78,6 +78,9 @@ class ArchipelagoClient(DirectObject):
         self.global_data_package: GlobalDataPackage = GlobalDataPackage()
         self.location_scouts_cache: LocationScoutsCache = LocationScoutsCache()
         self.all_locations = []
+        self._debug_dump_count = 0
+        self._debug_dump_window_start = 0.0
+        self._debug_dump_window_count = 0
 
     def has_slot_info(self, slot_id: int) -> bool:
         return slot_id in self.slot_id_to_slot_name
@@ -354,17 +357,40 @@ class ArchipelagoClient(DirectObject):
         assert packet.valid()
 
         # DEBUG
-        self.__debug_dump_raw_packet_contents(packet.raw_data)
+        if self.av.debug_ap_logs:
+            self.__debug_dump_raw_packet_contents(packet.raw_data)
 
         # Handle the packet
         packet.handle(self)
 
     def __debug_dump_raw_packet_contents(self, json_data):
         import json
+        import re
         from pathlib import Path
-        Path(f'output/{json_data["cmd"]}').mkdir(parents=True, exist_ok=True)
-        with open(f'output/{json_data["cmd"]}/{json_data["cmd"]}-{int(time.time())}.json', 'w') as f:
-            json.dump(json_data, f, indent=4)
+
+        now = time.time()
+        if self._debug_dump_count >= 200:
+            self.av.debug_ap_logs = False
+            self.av.d_setSystemMessage(0, "Debug AP Logs automatically disabled after reaching the 200-packet session limit.")
+            return
+        if now - self._debug_dump_window_start >= 60.0:
+            self._debug_dump_window_start = now
+            self._debug_dump_window_count = 0
+        if self._debug_dump_window_count >= 20:
+            return
+
+        raw_cmd = str(json_data.get("cmd", "unknown"))
+        safe_cmd = re.sub(r'[^A-Za-z0-9_-]', '_', raw_cmd)[:64] or "unknown"
+        serialized = json.dumps(json_data, indent=4)
+        if len(serialized) > 256 * 1024:
+            return
+
+        out_dir = Path('output') / safe_cmd
+        out_dir.mkdir(parents=True, exist_ok=True)
+        out_path = out_dir / f'{safe_cmd}-{int(now)}.json'
+        out_path.write_text(serialized)
+        self._debug_dump_window_count += 1
+        self._debug_dump_count += 1
 
     def send_packet(self, packet: ServerBoundPacketBase):
         """

@@ -38,6 +38,7 @@ class Hood(StateData.StateData):
         zoneId = requestStatus['zoneId']
         hoodText = self.getHoodText(zoneId)
         self.titleText = OnscreenText.OnscreenText(hoodText, fg=self.titleColor, font=getSignFont(), pos=(0, -0.5), scale=TTLocalizer.HtitleText, drawOrder=0, mayChange=1)
+        self.titleText.hide()
         self.fsm.request(requestStatus['loader'], [requestStatus])
         localAvatar.inventory.setDefaultBattleCreditMultiplier()
 
@@ -103,9 +104,10 @@ class Hood(StateData.StateData):
 
     def unload(self):
         if hasattr(self, 'loader'):
-            self.notify.info('Aggressively cleaning up loader: %s' % self.loader)
-            self.loader.exit()
-            self.loader.unload()
+            if self.loader and not isinstance(self.loader, str):
+                self.notify.info('Aggressively cleaning up loader: %s' % self.loader)
+                self.loader.exit()
+                self.loader.unload()
             del self.loader
         del self.fsm
         del self.parentFSM

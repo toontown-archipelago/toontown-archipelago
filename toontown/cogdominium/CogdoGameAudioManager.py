@@ -41,9 +41,7 @@ class CogdoGameAudioManager:
         self._listener = listener
         self._cutoff = cutoff
         self.currentMusic = None
-        self._music = {}
-        for name, filePath in musicFiles.items():
-            self._music[name] = base.loader.loadMusic(filePath)
+        self._music = dict(musicFiles)
 
         self._audioSounds = []
         self._soundIvals = {}
@@ -53,6 +51,10 @@ class CogdoGameAudioManager:
     def destroy(self):
         del base.cogdoGameAudioMgr
         self.stopAll()
+        for audioSound in list(self._soundIvals.keys()):
+            self._cleanupSoundIval(audioSound)
+        self._soundIvals.clear()
+        self._listener = None
         self.currentMusic = None
         del self.currentMusic
         self._music.clear()
@@ -63,18 +65,24 @@ class CogdoGameAudioManager:
     def stopMusic(self):
         if self.currentMusic is not None:
             base.contentPackMusicManager.stopMusic()
+            self.currentMusic = None
         return
 
     def playMusic(self, name, loop = True, swap = False):
+        musicKey = self._music[name]
+        curMusic = base.contentPackMusicManager.getCurMusic()
+        if self.currentMusic == musicKey and musicKey in curMusic:
+            curSound = curMusic[musicKey]
+            if curSound is not None and curSound.status() == AudioSound.PLAYING:
+                curSound.setLoop(bool(loop))
+                return
         time = 0.0
         if self.currentMusic is not None:
-            if swap:
-                time = self.currentMusic.getTime()
+            if swap and self.currentMusic in curMusic:
+                time = base.contentPackMusicManager.getTime(self.currentMusic)
             self.stopMusic()
-        self.currentMusic = self._music[name]
-        self.currentMusic.setTime(time)
-        self.currentMusic.setLoop(loop)
-        self.currentMusic.play()
+        self.currentMusic = musicKey
+        base.contentPackMusicManager.playMusic(musicKey, looping=bool(loop), volume=0.8, interrupt=True, time=time)
         return
 
     def createSfx(self, name, source = None):
@@ -84,7 +92,9 @@ class CogdoGameAudioManager:
         return gameSfx
 
     def removeSound(self, audioSound):
-        self._audioSounds.remove(audioSound)
+        self.stopSound(audioSound)
+        if audioSound in self._audioSounds:
+            self._audioSounds.remove(audioSound)
 
     def _cleanupSoundIval(self, audioSound):
         if audioSound in self._soundIvals:
@@ -101,7 +111,7 @@ class CogdoGameAudioManager:
     def _createSoundIval(self, audioSound, volume = 1.0, duration = 0.0, startTime = 0.0, source = None, register = False, cutoff = None):
         if cutoff == None:
             cutoff = self._cutoff
-        ival = SoundInterval(audioSound, node=source, duration=duration, startTime=startTime, cutOff=cutoff, seamlessLoop=True, listenerNode=self._listener)
+        ival = SoundInterval(audioSound, node=source, volume=volume, duration=duration, startTime=startTime, cutOff=cutoff, seamlessLoop=True, listenerNode=self._listener)
         return ival
 
     def playSound(self, audioSound, loop = False, source = None, playRate = 1.0, volume = 1.0):

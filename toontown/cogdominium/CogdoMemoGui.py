@@ -11,13 +11,17 @@ class CogdoMemoGui(DirectFrame):
 
     def __init__(self, parent, guiType='joke_card'):
         DirectFrame.__init__(self, parent=parent, relief=None, state=DGG.NORMAL, sortOrder=DGG.BACKGROUND_SORT_INDEX)
+        self._pulseIval = None
         self._initModel(guiType)
         self.hide()
         return
 
     def destroy(self):
+        if self._pulseIval is not None:
+            self._pulseIval.clearToInitial()
+            self._pulseIval = None
         ToontownIntervals.cleanup('memocount_pulse')
-        self._countLabel.removeNode()
+        self._countLabel.destroy()
         del self._countLabel
         self._memoIcon.removeNode()
         del self._memoIcon
@@ -37,5 +41,7 @@ class CogdoMemoGui(DirectFrame):
     def setCount(self, count):
         self._countLabel['text'] = str(count)
         self._countLabel.setText()
+        if self._pulseIval is not None:
+            self._pulseIval.clearToInitial()
         ToontownIntervals.cleanup('memocount_pulse')
-        ToontownIntervals.start(ToontownIntervals.getPulseLargerIval(self._memoIcon, 'memocount_pulse', scale=MEMOICON_SCALE))
+        self._pulseIval = ToontownIntervals.start(ToontownIntervals.getPulseLargerIval(self._memoIcon, 'memocount_pulse', scale=MEMOICON_SCALE))

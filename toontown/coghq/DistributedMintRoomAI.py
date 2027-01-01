@@ -126,7 +126,10 @@ class DistributedMintRoomAI(DistributedLevelAI.DistributedLevelAI, MintRoomBase.
         for toon in activeVictors:
             ap_check_id = get_facility_id(self.mintId)
             if ap_check_id >= 0:
-                toon.addCheckedLocation(ap_check_id)
+                if getattr(toon, 'isDisconnected', 0):
+                    toon.queueReconnectChecks([ap_check_id])
+                else:
+                    toon.addCheckedLocation(ap_check_id)
             simbase.air.questManager.toonDefeatedMint(toon, self.mintId, activeVictors)
 
         return

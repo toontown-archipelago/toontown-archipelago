@@ -28,7 +28,7 @@ class SellbotCogHQLoader(CogHQLoader.CogHQLoader):
 
         self.fsm.addState(State.State('factoryInterior', self.enterFactoryInterior, self.exitFactoryInterior, ['quietZone', 'factoryExterior']))
         self.fsm.addState(State.State('factoryInteriorSide', self.enterFactoryInteriorSide, self.exitFactoryInteriorSide, ['quietZone', 'factoryExterior']))
-        for stateName in ['quietZone']:
+        for stateName in ['start', 'quietZone']:
             state = self.fsm.getStateNamed(stateName)
             state.addTransition('factoryInterior')
             state.addTransition('factoryInteriorSide')

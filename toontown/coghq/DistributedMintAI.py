@@ -36,6 +36,17 @@ class DistributedMintAI(DistributedObjectAI.DistributedObjectAI):
         description = '%s|%s|%s' % (self.mintId, self.floorNum, self.avIds)
         for avId in self.avIds:
             self.air.writeServerEvent('mintEntered', avId, description)
+            toon = self.air.doId2do.get(avId)
+            if toon:
+                toon.setInstanceInfo({
+                    'type': 'mint',
+                    'doId': self.doId,
+                    'hoodId': ToontownGlobals.CashbotHQ,
+                    'zoneId': self.zoneId,
+                    'loader': 'cogHQLoader',
+                    'where': 'mintInterior',
+                    'extra': {'mintId': self.mintId},
+                })
 
     def requestDelete(self):
         self.notify.info('requestDelete: %s' % self.doId)
@@ -46,6 +57,10 @@ class DistributedMintAI(DistributedObjectAI.DistributedObjectAI):
 
     def delete(self):
         self.notify.info('delete: %s' % self.doId)
+        for avId in self.avIds:
+            toon = self.air.doId2do.get(avId)
+            if toon:
+                toon.clearInstanceInfo(self.doId)
         if __dev__:
             if hasattr(simbase, 'mint') and simbase.mint is self:
                 del simbase.mint

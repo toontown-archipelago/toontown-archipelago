@@ -98,11 +98,37 @@ class CogdoFlyingLevel(DirectObject):
         self.collNodePath.removeNode()
         del self.collNodePath
         del self.collNode
+        if hasattr(self, 'gatherableFactory'):
+            self.gatherableFactory.destroy()
+            del self.gatherableFactory
+        if hasattr(self, 'obstacleFactory'):
+            self.obstacleFactory.destroy()
+            del self.obstacleFactory
+        if hasattr(self, 'startPlatform'):
+            self.startPlatform.destroy()
+            del self.startPlatform
+        if hasattr(self, 'endPlatform'):
+            self.endPlatform.destroy()
+            del self.endPlatform
         for quadrant in self.quadrants:
             quadrant.destroy()
+        del self.quadrants[:]
+        del self.visibleQuadIndices[:]
 
         self._exit.destroy()
         del self._exit
+        self._frameModel.removeNode()
+        del self._frameModel
+        self._startPlatformModel.removeNode()
+        del self._startPlatformModel
+        self._endPlatformModel.removeNode()
+        del self._endPlatformModel
+        self.wallR = None
+        self.wallL = None
+        self.quadrantRoot.removeNode()
+        del self.quadrantRoot
+        self._camera = None
+        self.parent = None
         self.root.removeNode()
         del self.root
 

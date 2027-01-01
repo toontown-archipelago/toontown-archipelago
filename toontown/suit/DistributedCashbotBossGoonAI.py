@@ -276,6 +276,7 @@ class DistributedCashbotBossGoonAI(DistributedGoonAI.DistributedGoonAI, Distribu
             return
         if avId not in self.boss.involvedToons:
             return
+        self.boss.markToonParticipated(avId)
         if self.state == 'Stunned' or self.state == 'Grabbed':
             # Already stunned, or just picked up by a magnet; don't
             # stun again.
@@ -307,6 +308,7 @@ class DistributedCashbotBossGoonAI(DistributedGoonAI.DistributedGoonAI, Distribu
         self.validate(avId, 1.0 >= impact >= 0, 'invalid hitBoss impact %s' % impact)
         if avId not in self.boss.involvedToons:
             return
+        self.boss.markToonParticipated(avId)
 
         self.boss.debug(doId=avId, content='Goon hit with impact=%.2f' % impact)
 

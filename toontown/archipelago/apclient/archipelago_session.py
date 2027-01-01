@@ -19,9 +19,9 @@ from toontown.archipelago.packets.serverbound.get_packet import GetPacket
 from toontown.archipelago.packets.serverbound.set_notify_packet import SetNotifyPacket
 from toontown.archipelago.util import global_text_properties
 from toontown.archipelago.util.HintContainer import HintContainer
-from toontown.archipelago.util.global_text_properties import MinimalJsonMessagePart
 from toontown.archipelago.util.net_utils import ClientStatus
 from apworld.toontown.options import DeathLinkOption
+from toontown.archipelago.util.global_text_properties import MinimalJsonMessagePart, get_raw_formatted_string
 
 if TYPE_CHECKING:
     from toontown.toon.DistributedToonAI import DistributedToonAI
@@ -34,12 +34,19 @@ class ArchipelagoSession:
         self.client = ArchipelagoClient(self.avatar, self.avatar.getName())  # The client responsible for socket communication
         self.hint_container: HintContainer = HintContainer(self.avatar.doId)
 
+        # If we want to ignore the version popup or not.
+        self.ignore_version_mismatch: bool = False
+        self._last_server_url: str = None
+
         self.default_ip = os.getenv("ARCHIPELAGO_IP", "127.0.0.1")
         self.connect_tried = False
 
     def handle_connect(self, server_url: str = None):
         if server_url or not self.connect_tried:
             server_url = server_url or self.default_ip
+            if self._last_server_url is not None and server_url != self._last_server_url:
+                self.ignore_version_mismatch = False
+            self._last_server_url = server_url
             self.avatar.b_setArchipelagoIP(server_url)
             self.client.set_connect_url(server_url)
             self.connect_tried = True
@@ -50,9 +57,12 @@ class ArchipelagoSession:
         except Exception as e:
             self.avatar.d_setSystemMessage(0, f"{e}")
 
-    def handle_disconnect(self):
+    def handle_disconnect(self, due_to_mismatch=False):
         if self.client.is_connected():
             self.avatar.d_setSystemMessage(0, "Disconnected from the Archipelago session.")
+        if due_to_mismatch:
+            self.avatar.d_sendArchipelagoMessage(get_raw_formatted_string([MinimalJsonMessagePart(f"DISCONNECTED: Version mismatch between game and apworld.", color='red')]))
+            self.ignore_version_mismatch = True
         self.client.team = 999
         self.client.stop()
 

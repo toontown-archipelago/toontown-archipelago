@@ -50,11 +50,14 @@ class BouncedPacket(ClientBoundPacketBase):
         # If our source is the same as the UUID eval, stop
         if self.caused_by_toon(source, toonId):
             return
+        if getattr(toon, 'isDisconnected', 0):
+            return
 
         # All checks passed, kill the toon
         self.debug("Killing toon via deathlink.")
         deathLinkOption = toon.slotData.get('death_link', DeathLinkOption.option_off)
         if deathLinkOption in [DeathLinkOption.option_full, DeathLinkOption.option_one]:
+            toon.stopDeathlinkDrain()
             toon.setDeathReason(DeathReason.DEATHLINK)
             toon.d_broadcastHpString("DEATHLINKED!", (.8, .35, .35))
             if deathLinkOption == DeathLinkOption.option_full:
@@ -85,12 +88,15 @@ class BouncedPacket(ClientBoundPacketBase):
                 MinimalJsonMessagePart("You feel your happiness draining because "),
                 MinimalJsonMessagePart(f"{death_component}", color='salmon')
             ])
+            toon.stopDeathlinkDrain()
             self.hpToDrain = toon.getHp()
-            self.drainRate = 0.33
-            # We'll take 0.01 seconds off each tick for each 10 laff we are going to drain
-            rateToRemove = 0.015 * (self.hpToDrain/10)
-            self.drainRate = max(0.01, (0.33 - rateToRemove))
-            taskMgr.doMethodLater(self.drainRate, self.handle_link_drain, toonId + '-deathlink-drainTick', extraArgs=[toon, toonId])
+            if self.hpToDrain > 0:
+                self.drainRate = 0.33
+                # We'll take 0.01 seconds off each tick for each 10 laff we are going to drain
+                rateToRemove = 0.015 * (self.hpToDrain/10)
+                self.drainRate = max(0.01, (0.33 - rateToRemove))
+                taskName = toon.getDeathlinkDrainTaskName()
+                taskMgr.doMethodLater(self.drainRate, self.handle_link_drain, taskName, extraArgs=[toon, taskName])
         else:
             # This should not happen! But just in case.
             msg = global_text_properties.get_raw_formatted_string([
@@ -99,15 +105,16 @@ class BouncedPacket(ClientBoundPacketBase):
             ])
         toon.d_sendArchipelagoMessage(msg)
 
-    def handle_link_drain(self, toon, toonId):
-        if toon.getHp() <= 0 or self.hpToDrain <= 0:
+    def handle_link_drain(self, toon, taskName):
+        if toon.isDeleted() or toon.getHp() <= 0 or self.hpToDrain <= 0 or getattr(toon, 'isDisconnected', 0):
             return
         # We set the death reason to deathlink on every tick just to avoid any really stupid edge cases that probably dont exist
         # Hashtag #ConfirmationBias
         toon.setDeathReason(DeathReason.DEATHLINK)
         toon.takeDamage(1)
         self.hpToDrain -= 1
-        taskMgr.doMethodLater(self.drainRate, self.handle_link_drain, toonId + '-deathlink-drainTick', extraArgs=[toon, toonId])
+        if not toon.isDeleted() and toon.getHp() > 0 and self.hpToDrain > 0 and not getattr(toon, 'isDisconnected', 0):
+            taskMgr.doMethodLater(self.drainRate, self.handle_link_drain, taskName, extraArgs=[toon, taskName])
 
     def handle_ringlink(self, client):
         self.debug("Received ringlink packet")
@@ -121,6 +128,8 @@ class BouncedPacket(ClientBoundPacketBase):
 
         # If our source is the same as the UUID eval, stop
         if self.caused_by_toon(source, toonId):
+            return
+        if getattr(toon, 'isDisconnected', 0):
             return
 
         # All checks passed, change the currency.

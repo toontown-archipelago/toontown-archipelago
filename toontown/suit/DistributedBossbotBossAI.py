@@ -295,7 +295,7 @@ class DistributedBossbotBossAI(DistributedBossCogAI.DistributedBossCogAI, FSM.FS
     def requestGetFood(self, beltIndex, foodIndex, foodNum):
         grantRequest = False
         avId = self.air.getAvatarIdFromSender()
-        if self.state != 'BattleTwo':
+        if self.state != 'BattleTwo' or avId not in self.involvedToons:
             grantRequest = False
         elif (beltIndex, foodNum) not in self.toonFoodStatus.values():
             if avId not in self.toonFoodStatus:
@@ -310,17 +310,22 @@ class DistributedBossbotBossAI(DistributedBossCogAI.DistributedBossCogAI, FSM.FS
              foodNum])
         return
 
+    def onToonDisconnected(self, avId):
+        if avId in self.toonFoodStatus:
+            self.toonFoodStatus[avId] = None
+
     def requestServeFood(self, tableIndex, chairIndex):
         grantRequest = False
         avId = self.air.getAvatarIdFromSender()
-        if self.state != 'BattleTwo':
+        if self.state != 'BattleTwo' or avId not in self.involvedToons:
             grantRequest = False
-        elif tableIndex < len(self.tables):
+        elif 0 <= tableIndex < len(self.tables):
             table = self.tables[tableIndex]
-            dinerStatus = table.getDinerStatus(chairIndex)
-            if dinerStatus in (table.HUNGRY, table.ANGRY):
-                if self.toonFoodStatus[avId]:
-                    grantRequest = True
+            if 0 <= chairIndex < table.numDiners:
+                dinerStatus = table.getDinerStatus(chairIndex)
+                if dinerStatus in (table.HUNGRY, table.ANGRY):
+                    if self.toonFoodStatus.get(avId):
+                        grantRequest = True
         if grantRequest:
             self.toonFoodStatus[avId] = None
             table.foodServed(chairIndex)
@@ -499,6 +504,7 @@ class DistributedBossbotBossAI(DistributedBossCogAI.DistributedBossCogAI, FSM.FS
         avId = self.air.getAvatarIdFromSender()
         if not self.validate(avId, avId in self.involvedToons, 'hitBoss from unknown avatar'):
             return
+        self.markToonParticipated(avId)
         self.validate(avId, bossDamage <= 3, 'invalid bossDamage %s' % bossDamage)
         if bossDamage not in (1, 2, 3):
             return
@@ -600,6 +606,7 @@ class DistributedBossbotBossAI(DistributedBossCogAI.DistributedBossCogAI, FSM.FS
         avId = self.air.getAvatarIdFromSender()
         if not self.validate(avId, avId in self.involvedToons, 'hitBoss from unknown avatar'):
             return
+        self.markToonParticipated(avId)
         if speedDamage < 1:
             return
         currState = self.getCurrentOrNextState()
@@ -639,20 +646,31 @@ class DistributedBossbotBossAI(DistributedBossCogAI.DistributedBossCogAI, FSM.FS
         return
 
     def __doneVictory(self, avIds):
+        eligibleIds = {
+            toonId for toonId in self.involvedToons
+            if (toon := self.air.doId2do.get(toonId)) and self.isEligibleForVictoryCredit(toon)
+        }
         self.d_setBattleExperience()
         self.b_setState('Reward')
         BattleExperienceAI.assignRewards(self.involvedToons, self.toonSkillPtsGained, self.suitsKilled, ToontownGlobals.dept2cogHQ(self.dept), self.helpfulToons)
         for toonId in self.involvedToons:
             toon = self.air.doId2do.get(toonId)
             if toon:
-                toon.addCheckedLocations([ap_location_name_to_id(location) for location in [
+                toon.clearInstanceInfo(self.doId)
+                if toonId not in eligibleIds:
+                    continue
+                victoryChecks = [ap_location_name_to_id(location) for location in [
                     locations.ToontownLocationName.BOSSBOT_PROOF_1.value,
                     locations.ToontownLocationName.BOSSBOT_PROOF_2.value,
                     locations.ToontownLocationName.BOSSBOT_PROOF_3.value,
                     locations.ToontownLocationName.BOSSBOT_PROOF_4.value,
                     locations.ToontownLocationName.BOSSBOT_PROOF_5.value,
                     locations.ToontownLocationName.FIGHT_CEO.value
-                ]])
+                ]]
+                if getattr(toon, 'isDisconnected', 0):
+                    toon.queueReconnectChecks(victoryChecks)
+                else:
+                    toon.addCheckedLocations(victoryChecks)
                 self.givePinkSlipReward(toon)
                 toon.b_promote(self.deptIndex)
 

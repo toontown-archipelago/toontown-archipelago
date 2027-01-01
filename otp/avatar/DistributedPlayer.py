@@ -53,6 +53,7 @@ class DistributedPlayer(DistributedAvatar.DistributedAvatar, PlayerBase.PlayerBa
             self.whiteListEnabled = base.config.GetBool('whitelist-chat-enabled', 1)
             self.apVersion = ""
             self.gameVersion = ""
+            self.versionMismatchIgnored = ""
         return
 
     def isPlayerControlled(self):
@@ -99,7 +100,7 @@ class DistributedPlayer(DistributedAvatar.DistributedAvatar, PlayerBase.PlayerBa
     def setLocation(self, parentId, zoneId):
         DistributedAvatar.DistributedAvatar.setLocation(self, parentId, zoneId)
         if not (parentId in (0, None) and zoneId in (0, None)):
-            if not self.cr._isValidPlayerLocation(parentId, zoneId):
+            if self is not getattr(base, 'localAvatar', None) and not self.cr._isValidPlayerLocation(parentId, zoneId):
                 self.cr.disableDoId(self.doId)
                 self.cr.deleteObject(self.doId)
         return None
@@ -149,13 +150,14 @@ class DistributedPlayer(DistributedAvatar.DistributedAvatar, PlayerBase.PlayerBa
         if base.settings.get('new-popup'):
             taskMgr.doMethodLater(0.15, self.displayArchipelagoMessage, 'secondMessage')
 
-    def setVersionMismatchMessage(self, ap_version: str, game_version: str):
+    def setVersionMismatchMessage(self, ap_version: str, game_version: str, ignored: str):
         self.apVersion = ap_version
         self.gameVersion = game_version
-        # Only immediately display the version mismatch if we don't have a connect popup
-        if not base.settings.get('new-popup'):
+        self.versionMismatchIgnored = ignored
+        # Show immediately if disconnected (no welcome popup is sent) or if welcome popup is disabled
+        if ignored != 'ignore' or not base.settings.get('new-popup'):
             base.localAvatar.chatMgr.mimicHideAPGui()
-            taskMgr.doMethodLater(0.15, self.displayVersionMessage, 'versionMessage', extraArgs=[self.apVersion, self.gameVersion])
+            taskMgr.doMethodLater(0.15, self.displayVersionMessage, 'versionMessage', extraArgs=[self.apVersion, self.gameVersion, self.versionMismatchIgnored])
 
     def displayArchipelagoMessage(self, task):
         self.accept('archipelagoAckDlg', self.__handleArchipelagoAckDlg)
@@ -165,11 +167,19 @@ class DistributedPlayer(DistributedAvatar.DistributedAvatar, PlayerBase.PlayerBa
         self.hintMessage = TTDialog.TTGlobalDialog(message=(boxText + boxTextCont + boxTextCont2), doneEvent='archipelagoAckDlg', style=TTDialog.Acknowledge)
         self.hintMessage.show()
 
-    def displayVersionMessage(self, ap_version: str, game_version: str):
+    def displayVersionMessage(self, ap_version: str, game_version: str, ignored: str):
+        if getattr(self, 'versionMessage', None):
+            self.versionMessage.cleanup()
+            self.versionMessage = None
         self.accept('versionAckDlg', self.__handleVersionAckDlg)
-        boxText = f"GAME VERSION DOESN'T MATCH APWORLD!"
+
         boxTextCont = f"\n\nGame Version: {game_version}\nApworld Version: {ap_version}"
-        boxTextCont2 = "\n\nRegenerate the seed with the correct apworld version or switch to the proper game version!"
+        if ignored == 'ignore':
+            boxText = f"WARNING!\nGAME VERSION DOESN'T MATCH APWORLD!"
+            boxTextCont2 = "\n\nRegenerate the seed with the correct apworld version or switch to the proper game version!\n\nYou will not receive support for AP-related issues if this popup occurs."
+        else:
+            boxText = f"DISCONNECTED!\nGAME VERSION DOESN'T MATCH APWORLD!"
+            boxTextCont2 = "\n\nRegenerate the seed with the correct apworld version or switch to the proper game version!\n\nYou were disconnected from AP, but you may reconnect to ignore this."
         self.versionMessage = TTDialog.TTGlobalDialog(message=(boxText + boxTextCont + boxTextCont2), doneEvent='versionAckDlg', style=TTDialog.Acknowledge)
         self.versionMessage.show()
 
@@ -179,7 +189,7 @@ class DistributedPlayer(DistributedAvatar.DistributedAvatar, PlayerBase.PlayerBa
             self.hintMessage = None
             # Only attmept to display the apworld warning if we sent a version over
             if self.apVersion != "":
-                taskMgr.doMethodLater(0.1, self.displayVersionMessage, 'versionMessage', extraArgs=[self.apVersion, self.gameVersion])
+                taskMgr.doMethodLater(0.1, self.displayVersionMessage, 'versionMessage', extraArgs=[self.apVersion, self.gameVersion, self.versionMismatchIgnored])
 
     def __handleVersionAckDlg(self):
         if self.versionMessage:

@@ -120,49 +120,52 @@ class TownBattleToonPanel(DirectFrame):
             self.gagNode.show()
             invButton = base.localAvatar.inventory.buttonLookup(track, level)
             self.gag = invButton.instanceUnderNode(self.gagNode, 'gag')
-            if self.avatar.trackBonusLevel[track] >= level:
+            trackBonusLevel = getattr(self.avatar, 'trackBonusLevel', None)
+            isOrganic = trackBonusLevel is not None and trackBonusLevel[track] >= level
+            if isOrganic:
                 self.organicText.show()
             else:
                 self.organicText.hide()
             self.gag.setScale(0.8)
             self.gag.setPos(0, 0, 0.02)
             self.hasGag = 1
-            dmg = getAvPropDamage(track, level, self.avatar.experience, self.avatar.trackBonusLevel[track] >= level, toonDamageMultiplier=self.avatar.getDamageMultiplier(), overflowMod=self.avatar.getOverflowMod())
-            if track == SOUND_TRACK:
-                if self.avatar.trackBonusLevel[track] >= level:
-                    ogDamage = getAvOriginalDamage(track, level, self.avatar.experience,
-                                                   toonDamageMultiplier=self.avatar.getDamageMultiplier(),
-                                                   organicBonus=(self.avatar.trackBonusLevel[track] >= level))
-                    mult = ((avgLevel * 4) / 100)
-                    addedDmg = ogDamage * mult
-                    dmg += addedDmg
-                soundMults = [100, 80, 70, 60]
-                dmg = math.ceil(dmg * (soundMults[numSounds-1] / 100))
-            if track in (THROW_TRACK, SQUIRT_TRACK):
-                if highestKb > 0:
-                    ogDamage = getAvOriginalDamage(track, level, self.avatar.experience,
-                                                   toonDamageMultiplier=self.avatar.getDamageMultiplier(),
-                                                   organicBonus=(self.avatar.trackBonusLevel[track] >= level))
-                    # Squirt has an additional 30% knockback bonus when organic
-                    if track == SQUIRT_TRACK and (self.avatar.trackBonusLevel[track] >= level):
-                        highestKb += 30
-                    kbDamage = math.ceil(ogDamage * (highestKb / 100))
-                    self.kbDamageText['text'] = "-" + str(kbDamage)
-                    self.kbDamageText.show()
-            operator = '+' if track == HEAL_TRACK else '-'
-            if track == LURE_TRACK:
-                operator = '%'
-                color = (1, 0.5, 0, 1)
-            if track == HEAL_TRACK:
-                color = (0, 1, 0, 1)
-            elif track != LURE_TRACK:
-                color = (1, 0, 0, 1)
-            if track == LURE_TRACK:
-                self.gagDamageText['text'] = f"{int(dmg)}{operator}"
-            else:
-                self.gagDamageText['text'] = f"{operator}{int(dmg)}"
-            self.gagDamageText['text_fg'] = color
-            self.gagDamageText.show()
+            if hasattr(self.avatar, 'experience'):
+                dmg = getAvPropDamage(track, level, self.avatar.experience, isOrganic, toonDamageMultiplier=self.avatar.getDamageMultiplier(), overflowMod=self.avatar.getOverflowMod())
+                if track == SOUND_TRACK:
+                    if isOrganic:
+                        ogDamage = getAvOriginalDamage(track, level, self.avatar.experience,
+                                                       toonDamageMultiplier=self.avatar.getDamageMultiplier(),
+                                                       organicBonus=isOrganic)
+                        mult = ((avgLevel * 4) / 100)
+                        addedDmg = ogDamage * mult
+                        dmg += addedDmg
+                    soundMults = [100, 80, 70, 60]
+                    dmg = math.ceil(dmg * (soundMults[numSounds-1] / 100))
+                if track in (THROW_TRACK, SQUIRT_TRACK):
+                    if highestKb > 0:
+                        ogDamage = getAvOriginalDamage(track, level, self.avatar.experience,
+                                                       toonDamageMultiplier=self.avatar.getDamageMultiplier(),
+                                                       organicBonus=isOrganic)
+                        # Squirt has an additional 30% knockback bonus when organic
+                        if track == SQUIRT_TRACK and isOrganic:
+                            highestKb += 30
+                        kbDamage = math.ceil(ogDamage * (highestKb / 100))
+                        self.kbDamageText['text'] = "-" + str(kbDamage)
+                        self.kbDamageText.show()
+                operator = '+' if track == HEAL_TRACK else '-'
+                if track == LURE_TRACK:
+                    operator = '%'
+                    color = (1, 0.5, 0, 1)
+                if track == HEAL_TRACK:
+                    color = (0, 1, 0, 1)
+                elif track != LURE_TRACK:
+                    color = (1, 0, 0, 1)
+                if track == LURE_TRACK:
+                    self.gagDamageText['text'] = f"{int(dmg)}{operator}"
+                else:
+                    self.gagDamageText['text'] = f"{operator}{int(dmg)}"
+                self.gagDamageText['text_fg'] = color
+                self.gagDamageText.show()
             if numTargets is not None and targetIndex is not None and localNum is not None:
                 self.whichText.show()
                 self.whichText['text'] = self.determineWhichText(numTargets, targetIndex, localNum, index)

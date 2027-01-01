@@ -210,8 +210,15 @@ class DistributedCountryClub(DistributedObject.DistributedObject):
                     room.getGeom().unstash()
             elif not room.getGeom().isEmpty():
                 room.getGeom().stash()
-
         self.lastCamEnterRoom = roomNum
+
+    def unstashAllRooms(self):
+        blockRoomsAboveThisNumber = len(self.allRooms)
+        if self.allBlockedRooms and self.doBlockRooms:
+            blockRoomsAboveThisNumber = self.allBlockedRooms[0]
+        for i, room in enumerate(self.allRooms):
+            if i <= blockRoomsAboveThisNumber and not room.getGeom().isEmpty():
+                room.getGeom().unstash()
 
     def setBossConfronted(self, avId):
         if avId == base.localAvatar.doId:

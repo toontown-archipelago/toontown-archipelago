@@ -64,6 +64,7 @@ class PurchaseManagerAI(DistributedObjectAI.DistributedObjectAI):
         for avId in self.getInvolvedPlayerIds():
             if avId > 3 and avId in self.air.doId2do:
                 self.acceptOnce(self.air.getAvatarExitEvent(avId), self.__handleUnexpectedExit, extraArgs=[avId])
+                self.acceptOnce('avatarDisconnected-%d' % avId, self.__handleUnexpectedExit)
                 av = self.air.doId2do[avId]
                 avIndex = self.findAvIndex(avId)
                 money = av.getMoney()

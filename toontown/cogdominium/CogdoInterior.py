@@ -1,4 +1,5 @@
 from panda3d.core import ModelPool, TexturePool
+from libotp import NametagGlobals
 from direct.task.Task import Task
 from direct.directnotify import DirectNotifyGlobal
 from direct.fsm import ClassicFSM, State
@@ -15,11 +16,12 @@ class CogdoInterior(Place.Place):
 
     def __init__(self, loader, parentFSM, doneEvent):
         Place.Place.__init__(self, loader, doneEvent)
-        self.fsm = ClassicFSM.ClassicFSM('CogdoInterior', [State.State('entrance', self.enterEntrance, self.exitEntrance, ['Game', 'walk']),
+        self.fsm = ClassicFSM.ClassicFSM('CogdoInterior', [State.State('entrance', self.enterEntrance, self.exitEntrance, ['Game', 'walk', 'battle', 'stopped', 'died']),
          State.State('Elevator', self.enterElevator, self.exitElevator, ['Game',
           'battle',
           'walk',
-          'crane']),
+          'crane',
+          'died']),
          State.State('Game', self.enterGame, self.exitGame, ['battle',
           'died',
           'crane',
@@ -57,7 +59,7 @@ class CogdoInterior(Place.Place):
          State.State('DFAReject', self.enterDFAReject, self.exitDFAReject, ['walk']),
          State.State('teleportIn', self.enterTeleportIn, self.exitTeleportIn, ['walk']),
          State.State('teleportOut', self.enterTeleportOut, self.exitTeleportOut, ['teleportIn']),
-         State.State('stopped', self.enterStopped, self.exitStopped, ['walk', 'elevatorOut', 'battle']),
+         State.State('stopped', self.enterStopped, self.exitStopped, ['walk', 'elevatorOut', 'battle', 'died']),
          State.State('died', self.enterDied, self.exitDied, []),
          State.State('elevatorOut', self.enterElevatorOut, self.exitElevatorOut, [])], 'entrance', 'elevatorOut')
         self.parentFSM = parentFSM
@@ -87,13 +89,13 @@ class CogdoInterior(Place.Place):
         del self.parentFSM
         del self.fsm
         self.ignoreAll()
-        ModelPool.garbageCollect()
-        TexturePool.garbageCollect()
         self.townBattle.unload()
         self.townBattle.cleanup()
         del self.townBattle
         for i in range(1, 3):
             Suit.unloadSuits(i)
+        ModelPool.garbageCollect()
+        TexturePool.garbageCollect()
 
     def setState(self, state, battleEvent = None):
         if battleEvent:
@@ -165,8 +167,9 @@ class CogdoInterior(Place.Place):
         base.localAvatar.laffMeter.stop()
 
     def enterBattle(self, event):
-        mult = ToontownBattleGlobals.getInteriorCreditMultiplier(self.numFloors)
+        mult = ToontownBattleGlobals.getCogdoCreditMultiplier(self.zoneId)
         self.townBattle.enter(event, self.fsm.getStateNamed('battle'), bldg=1, creditMultiplier=mult)
+        self.enterFLM()
         base.localAvatar.b_setAnimState('off', 1)
         base.localAvatar.cantLeaveGame = 1
 
@@ -187,6 +190,11 @@ class CogdoInterior(Place.Place):
         Place.Place.enterWalk(self, teleportIn)
         self.ignore('teleportQuery')
         base.localAvatar.setTeleportAvailable(0)
+        NametagGlobals.setMasterArrowsOn(1)
+
+    def exitWalk(self):
+        Place.Place.exitWalk(self)
+        NametagGlobals.setMasterArrowsOn(0)
 
     def enterStickerBook(self, page = None):
         Place.Place.enterStickerBook(self, page)

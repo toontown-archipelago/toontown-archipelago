@@ -45,7 +45,9 @@ class CogPageManagerAI:
                         toon.addCheckedLocation(location_id)
 
                     if suit['level'] > 0:
-                        toon.addCheckedLocation(self.checkKilledCogLevel(suit['level']))
+                        level_loc = self.checkKilledCogLevel(suit['level'])
+                        if level_loc > 0:
+                            toon.addCheckedLocation(level_loc)
 
                     suitIndex = SuitDNA.suitHeadTypes.index(suit['type'])
                     suitDept = SuitDNA.suitDepts.index(suit['track'])
@@ -87,8 +89,11 @@ class CogPageManagerAI:
             ap_location_name_to_id(locations.ToontownLocationName.LEVEL_TWELVE_COG_DEFEATED.value),
             ap_location_name_to_id(locations.ToontownLocationName.LEVEL_THIRTEEN_COG_DEFEATED.value),
             ap_location_name_to_id(locations.ToontownLocationName.LEVEL_FOURTEEN_COG_DEFEATED.value),
+            ap_location_name_to_id(locations.ToontownLocationName.LEVEL_FIFTEEN_COG_DEFEATED.value),
         ]
-        return levelToLocation[level - 1]
+        if 1 <= level <= len(levelToLocation):
+            return levelToLocation[level - 1]
+        return 0
 
     def updateRadar(self, toon):
         cogRadar = toon.getCogRadar()

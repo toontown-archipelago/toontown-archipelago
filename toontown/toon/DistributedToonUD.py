@@ -553,3 +553,18 @@ class DistributedToonUD(DistributedObjectUD):
     def pingresp(self, todo0):
         pass
 
+    def setDisconnectedState(self, todo0):
+        pass
+
+    def setGraceTimedOut(self, todo0):
+        pass
+
+    def setResumeContext(self, todo0):
+        pass
+
+    def requestSameInstanceTeleport(self, todo0):
+        pass
+
+    def sameInstanceTeleportResponse(self, todo0, todo1, todo2):
+        pass
+

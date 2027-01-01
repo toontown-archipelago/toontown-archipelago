@@ -1,4 +1,5 @@
 from panda3d.core import Vec4
+from direct.interval.IntervalManager import ivalMgr
 from direct.interval.MetaInterval import Sequence, Parallel
 from direct.interval.FunctionInterval import Wait, Func
 
@@ -8,6 +9,8 @@ PULSE_GUI_CHANGE = 0.5
 
 def cleanup(name):
     taskMgr.remove(name)
+    if name:
+        ivalMgr.finishIntervalsMatching(name)
 
 
 def start(ival):
@@ -24,7 +27,7 @@ def loop(ival):
 
 def getPulseLargerIval(np, name, duration=PULSE_GUI_DURATION, scale=1):
     return Parallel(
-        getPulseIval(np.container, name, 1 + PULSE_GUI_CHANGE, duration=duration, scale=scale),
+        getPulseIval(getattr(np, 'container', np), name, 1 + PULSE_GUI_CHANGE, duration=duration, scale=scale),
         Sequence(
             np.colorScaleInterval(PULSE_GUI_DURATION, Vec4(0, 1.0, 0, 1), startColorScale=Vec4(1.0, 1.0, 1.0, 1.0),
                                   blendType='easeOut', name=name),
@@ -36,7 +39,7 @@ def getPulseLargerIval(np, name, duration=PULSE_GUI_DURATION, scale=1):
 
 def getPulseSmallerIval(np, name, duration=PULSE_GUI_DURATION, scale=1):
     return Parallel(
-        getPulseIval(np.container, name, 1 - PULSE_GUI_CHANGE, duration=duration, scale=scale),
+        getPulseIval(getattr(np, 'container', np), name, 1 - PULSE_GUI_CHANGE, duration=duration, scale=scale),
         Sequence(
             np.colorScaleInterval(PULSE_GUI_DURATION, Vec4(1.0, 0, 0, 1), startColorScale=Vec4(1.0, 1.0, 1.0, 1.0),
                                   blendType='easeOut', name=name),

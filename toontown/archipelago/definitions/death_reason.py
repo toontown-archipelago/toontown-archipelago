@@ -10,6 +10,9 @@ class DeathReason(Enum):
     BATTLING = "%s went sad while battling the Cogs."
 
     BATTLE_BUILDING = "%s went sad while battling cogs in a Cog Building."
+    BATTLE_FIELD_OFFICE = "%s went sad while battling Cogs in a Field Office."
+    FO_MAZE = "%s went sad in a Sellbot Field Office Maze."
+    FO_FLYING = "%s went sad in a Lawbot Field Office Flying Game."
 
     BATTLE_FACTORY = "%s went sad while battling Cogs in a Sellbot Factory."
     BATTLE_MINT = "%s went sad while battling Cogs in a Cashbot Mint."

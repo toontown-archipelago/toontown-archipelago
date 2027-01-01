@@ -15,7 +15,7 @@ class CogdoFlyingLevelQuadrant:
         self._model.reparentTo(self._root)
         self._root.reparentTo(parent)
         self._visible = True
-        self.platforms = {}
+        self.platforms = []
         self.gatherables = []
         self.obstacles = []
         self._playing = False
@@ -59,14 +59,18 @@ class CogdoFlyingLevelQuadrant:
         self._model.flattenMedium()
 
     def _initPlatforms(self, parent):
+        for platform in self.platforms:
+            platform.destroy()
+        self.platforms.clear()
         platformModels = self._model.findAllMatches('**/%s' % Globals.Level.PlatformName)
         for platformModel in platformModels:
             platform = CogdoFlyingPlatform(platformModel, parent=parent)
-            self.platforms[platform.getName()] = platform
+            self.platforms.append(platform)
 
     def _destroyPlatforms(self):
-        for platform in list(self.platforms.values()):
+        for platform in self.platforms:
             platform.destroy()
+        self.platforms.clear()
 
         del self.platforms
 
@@ -84,9 +88,7 @@ class CogdoFlyingLevelQuadrant:
             pickup.setPos(parent, nest.getPos(parent) + offset)
             if Globals.Level.AddSparkleToPowerups:
                 sparkles = self._level.gatherableFactory.createSparkles(Vec4(1, 1, 1, 1), Vec4(1, 1, 0, 1), 10.0)
-                sparkles.reparentTo(pickup)
-                sparkles.setPos(0, 0, 1)
-                sparkles.start()
+                pickup.setSparkles(sparkles)
             self.gatherables.append(pickup)
 
     def generateGatherables(self, gatherableModel, parent = None, spread = Globals.Level.GatherablesDefaultSpread):
@@ -132,7 +134,7 @@ class CogdoFlyingLevelQuadrant:
             gatherables = gatherableModel.findAllMatches('**/%s' % Globals.Level.PropellerName)
             for gatherable in gatherables:
                 pickup = self._level.gatherableFactory.createPropeller()
-                pickup.reparentTo(gatherable.getParent())
+                pickup.reparentTo(parent)
                 pickup.setPos(parent, gatherable.getPos(parent))
                 self.gatherables.append(pickup)
                 gatherable.removeNode()
@@ -148,9 +150,7 @@ class CogdoFlyingLevelQuadrant:
                     pickup.setPos(parent, gatherable.getPos(parent))
                     if Globals.Level.AddSparkleToPowerups:
                         sparkles = self._level.gatherableFactory.createSparkles(Vec4(1, 1, 1, 1), Vec4(1, 1, 0, 1), 10.0)
-                        sparkles.reparentTo(pickup)
-                        sparkles.setPos(0, 0, 1)
-                        sparkles.start()
+                        pickup.setSparkles(sparkles)
                     self.gatherables.append(pickup)
                     gatherable.removeNode()
 
@@ -185,14 +185,18 @@ class CogdoFlyingLevelQuadrant:
                 obstacle.setBlowDirection()
                 if Globals.Level.AddParticlesToStreamers:
                     particles = self._level.obstacleFactory.createStreamerParticles(Vec4(1, 1, 1, 1), Vec4(1, 1, 1, 1), 10.0)
-                    particles.reparentTo(obstacle.model)
-                    particles.start()
+                    obstacle.setParticles(particles)
                 self.obstacles.append(obstacle)
                 obstacleLoc.removeNode()
 
         def initWalkingMinions():
             motionPaths = self._model.findAllMatches('**/%s' % Globals.Level.MinionWalkingPathName)
+            prevPath = "no-path"
             for motionPath in motionPaths:
+                # Prevents multiple cogs from being stacked on the same path
+                if prevPath in str(motionPath):
+                    continue
+                prevPath = str(motionPath)
                 obstacle = self._level.obstacleFactory.createWalkingMinion(motionPath=motionPath)
                 obstacle.model.reparentTo(parent)
                 obstacle.model.setPos(parent, motionPath.getPos(parent))
@@ -200,7 +204,12 @@ class CogdoFlyingLevelQuadrant:
 
         def initFlyingMinions():
             motionPaths = self._model.findAllMatches('**/%s' % Globals.Level.MinionFlyingPathName)
+            prevPath = "no-path"
             for motionPath in motionPaths:
+                # Prevents multiple cogs from being stacked on the same path
+                if prevPath in str(motionPath):
+                    continue
+                prevPath = str(motionPath)
                 obstacle = self._level.obstacleFactory.createFlyingMinion(motionPath=motionPath)
                 obstacle.model.reparentTo(parent)
                 obstacle.model.setPos(parent, motionPath.getPos(parent))
@@ -220,10 +229,14 @@ class CogdoFlyingLevelQuadrant:
         self._destroyPlatforms()
         for obstacle in self.obstacles:
             obstacle.destroy()
+        del self.obstacles[:]
 
         for gatherable in self.gatherables:
             gatherable.destroy()
+        del self.gatherables[:]
 
+        self._model.removeNode()
+        del self._model
         self._root.removeNode()
         del self._root
         del self._gatherablesRoot

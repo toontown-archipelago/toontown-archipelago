@@ -1,5 +1,5 @@
 from direct.distributed.ClockDelta import globalClockDelta
-from toontown.toonbase import TTLocalizer
+from toontown.toonbase import TTLocalizer, ToontownGlobals
 from .CogdoFlyingGame import CogdoFlyingGame
 from .DistCogdoGame import DistCogdoGame
 from . import CogdoFlyingGameGlobals
@@ -25,6 +25,8 @@ class DistCogdoFlyingGame(DistCogdoGame):
         return TTLocalizer.CogdoFlyingGameInstructions
 
     def placeEntranceElev(self, elev):
+        if not hasattr(self, 'game') or self.isDisabled():
+            return
         self.game.placeEntranceElevator(elev)
 
     def d_sendRequestAction(self, action, data):
@@ -114,7 +116,6 @@ class DistCogdoFlyingGame(DistCogdoGame):
         DistCogdoGame.enterLoaded(self)
         self._remoteActionEventName = self.uniqueName('doAction')
         self.game.load()
-        self.game.initPlayers()
 
     def exitLoaded(self):
         self.ignoreAll()
@@ -123,7 +124,16 @@ class DistCogdoFlyingGame(DistCogdoGame):
 
     def enterVisible(self):
         DistCogdoGame.enterVisible(self)
+        if not self.game.players:
+            self.game.initPlayers()
         self.game.onstage()
+
+    def _prepareResumeIntoGame(self):
+        base.camLens.setMinFov(ToontownGlobals.DefaultCameraFov / (4. / 3.))
+        self.game.audioMgr.playMusic('normal')
+        self.game.localPlayer.ready()
+        self.game.level.update(0.0)
+        self.stashEntranceElevator()
 
     def exitVisible(self):
         DistCogdoGame.exitVisible(self)

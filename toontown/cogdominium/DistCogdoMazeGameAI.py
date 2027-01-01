@@ -1,6 +1,7 @@
 from panda3d.core import Vec3, NodePath
 from direct.distributed.ClockDelta import globalClockDelta
 from otp.avatar.SpeedMonitor import SpeedMonitor
+from toontown.archipelago.definitions.death_reason import DeathReason
 from toontown.cogdominium.CogdoMaze import CogdoMazeFactory
 from toontown.cogdominium.DistCogdoMazeGameBase import DistCogdoMazeGameBase
 from .DistCogdoGameAI import DistCogdoGameAI
@@ -26,13 +27,17 @@ class DistCogdoMazeGameAI(DistCogdoGameAI, DistCogdoMazeGameBase):
         self.pickupsDropped = 0
         self.maxPickups = 0
         self.numPickedUp = 0
+        self.bossesDestroyed = 0
         self.suits = {}
+        self.suitTypes = {}
         self.lastRequestId = None
         self.requestStartTime = globalClock.getFrameTime()
         self.requestCount = None
         self.jokeLastRequestId = None
         self.jokeRequestStartTime = globalClock.getFrameTime()
         self.jokeRequestCount = None
+        self._deadSuits = []
+        self._doorOpenNetworkTime = 0
         if __debug__ and simbase.config.GetBool('schellgames-dev', True):
             self.accept('onCodeReload', self.__sgOnCodeReload)
 
@@ -52,20 +57,23 @@ class DistCogdoMazeGameAI(DistCogdoGameAI, DistCogdoMazeGameBase):
         self.bosses = self._numSuits[0]
         for i in range(self._numSuits[0]):
             self.suits[serialNum] = Globals.SuitData[Globals.SuitTypes.Boss]['hp']
+            self.suitTypes[serialNum] = Globals.SuitTypes.Boss
             serialNum += 1
 
         for i in range(self._numSuits[1]):
             self.suits[serialNum] = Globals.SuitData[Globals.SuitTypes.FastMinion]['hp']
+            self.suitTypes[serialNum] = Globals.SuitTypes.FastMinion
             serialNum += 1
 
         for i in range(self._numSuits[2]):
             self.suits[serialNum] = Globals.SuitData[Globals.SuitTypes.SlowMinion]['hp']
+            self.suitTypes[serialNum] = Globals.SuitTypes.SlowMinion
             serialNum += 1
 
         self._totalSuits = serialNum
-        self.maxPickups = self._numSuits[0] * Globals.SuitData[0]['memos']
-        self.maxPickups += self._numSuits[1] * Globals.SuitData[1]['memos']
-        self.maxPickups += self._numSuits[2] * Globals.SuitData[2]['memos']
+        self.maxPickups = self._numSuits[0] * Globals.SuitData[Globals.SuitTypes.Boss]['memos']
+        self.maxPickups += self._numSuits[1] * Globals.SuitData[Globals.SuitTypes.FastMinion]['memos']
+        self.maxPickups += self._numSuits[2] * Globals.SuitData[Globals.SuitTypes.SlowMinion]['memos']
 
     def generate(self):
         DistCogdoGameAI.generate(self)
@@ -101,7 +109,11 @@ class DistCogdoMazeGameAI(DistCogdoGameAI, DistCogdoMazeGameBase):
         return toonId in self.toonsInDoor
 
     def areAllToonsInDoor(self):
-        return self.getNumPlayers() == len(self.toonsInDoor)
+        toonIds = self.getConnectedActiveToonIds()
+        if not toonIds:
+            return False
+
+        return all(toonId in self.toonsInDoor for toonId in toonIds)
 
     def getCurrentNetworkTime(self):
         return globalClockDelta.localToNetworkTime(globalClock.getRealTime())
@@ -135,21 +147,30 @@ class DistCogdoMazeGameAI(DistCogdoGameAI, DistCogdoMazeGameBase):
             self.requestCount = 1
             self.requestStartTime = globalClock.getFrameTime()
         if result:
+            authoritativeType = self.suitTypes.get(suitNum, suitType)
             self.suits[suitNum] -= 1
             hp = self.suits[suitNum]
             if hp <= 0:
-                self.suitDestroyed(suitType, suitNum)
+                self.suitDestroyed(authoritativeType, suitNum)
 
         return result
 
     def suitDestroyed(self, suitType, suitNum):
         if suitType == Globals.SuitTypes.Boss:
             self.bosses -= 1
+            self.bossesDestroyed += 1
+            if self.bossesDestroyed == 2:
+                self._interior.awardFieldOfficeCheck('movers_2')
+            elif self.bossesDestroyed == 4:
+                self._interior.awardFieldOfficeCheck('movers_4')
             if self.bosses <= 0:
                 self.openDoor()
 
         self.createPickups(suitType)
         del self.suits[suitNum]
+        self.suitTypes.pop(suitNum, None)
+        self._deadSuits.append(suitNum)
+        self.sendUpdate('setDeadSuits', [self._deadSuits])
 
     def createPickups(self, suitType):
         for i in range(Globals.SuitData[suitType]['memos']):
@@ -157,6 +178,8 @@ class DistCogdoMazeGameAI(DistCogdoGameAI, DistCogdoMazeGameBase):
             self.pickupsDropped += 1
 
     def _removeToonFromGame(self, toonId):
+        if toonId in self.toonsInDoor:
+            self.toonsInDoor.remove(toonId)
         if self.fsm.getCurrentState().getName() == 'Game':
             if toonId not in self._toonId2speedToken:
                 simbase.air.writeServerEvent('avoid_crash', toonId, 'CogdoMazeGame._removeToonFromGame: toon not in _toonId2speedToken')
@@ -170,12 +193,24 @@ class DistCogdoMazeGameAI(DistCogdoGameAI, DistCogdoMazeGameBase):
         DistCogdoGameAI.handleToonDisconnected(self, toonId)
         self._removeToonFromGame(toonId)
 
+    def handleToonTemporarilyDisconnected(self, toonId):
+        if toonId in self.toonsInDoor:
+            self.toonsInDoor.remove(toonId)
+        if self.fsm.getCurrentState().getName() == 'Game' and self.areAllToonsInDoor():
+            self._handleGameFinished()
+
     def handleToonWentSad(self, toonId):
         DistCogdoGameAI.handleToonWentSad(self, toonId)
         self._removeToonFromGame(toonId)
 
     def getNumSuits(self):
         return list(self._numSuits)
+
+    def getDeadSuits(self):
+        return list(self._deadSuits)
+
+    def getDoorOpen(self):
+        return [1 if self.doorIsOpen else 0, self._doorOpenNetworkTime]
 
     def d_broadcastPickup(self, senderId, pickupNum, networkTime):
         self.sendUpdate('pickUp', [
@@ -242,13 +277,18 @@ class DistCogdoMazeGameAI(DistCogdoGameAI, DistCogdoMazeGameBase):
             self.logSuspiciousEvent(senderId, 'CogdoMazeGameAI.requestSuitHitByGag outside of Game state')
             return False
 
-        if suitType not in Globals.SuitTypes:
+        if suitType not in tuple(Globals.SuitTypes):
             self.logSuspiciousEvent(senderId, 'CogdoMazeGameAI.requestSuitHitByGag: invalid suit type %s' % suitType)
             return False
 
         if suitNum not in list(self.suits.keys()):
             self.logSuspiciousEvent(senderId, 'CogdoMazeGameAI.requestSuitHitByGag: invalid suit num %s' % suitNum)
             return False
+
+        authoritativeType = self.suitTypes.get(suitNum)
+        if authoritativeType is not None and suitType != authoritativeType:
+            self.logSuspiciousEvent(senderId, 'CogdoMazeGameAI.requestSuitHitByGag: mismatched suit type %s (expected %s) for suit %s' % (suitType, authoritativeType, suitNum))
+            suitType = authoritativeType
 
         resultValid = self.suitHit(suitType, suitNum)
         if resultValid:
@@ -269,7 +309,7 @@ class DistCogdoMazeGameAI(DistCogdoGameAI, DistCogdoMazeGameBase):
             self.logSuspiciousEvent(senderId, 'CogdoMazeGameAI.requestHitBySuit outside of Game state')
             return False
 
-        if suitType not in Globals.SuitTypes:
+        if suitType not in tuple(Globals.SuitTypes):
             self.logSuspiciousEvent(senderId, 'CogdoMazeGameAI.requestHitBySuit: invalid suit type %s' % suitType)
             return False
 
@@ -279,8 +319,13 @@ class DistCogdoMazeGameAI(DistCogdoGameAI, DistCogdoMazeGameBase):
 
         toon = self.air.doId2do[senderId]
         self.d_broadcastToonHitBySuit(senderId, suitType, suitNum, networkTime)
-        damage = Globals.SuitData[suitType]['toonDamage']
-        damage += int(round(damage * Globals.DamageModifier * self.difficulty))
+        szDamageMap = Globals.SafezoneId2SuitDamage.get(self.getSafezoneId())
+        if szDamageMap and suitType in szDamageMap:
+            damage = szDamageMap[suitType]
+        else:
+            damage = Globals.SuitData[suitType]['toonDamage']
+            damage += int(round(damage * Globals.DamageModifier * self.difficulty))
+        toon.setDeathReason(DeathReason.FO_MAZE)
         toon.takeDamage(damage, quietly = 0)
 
     def d_broadcastToonHitBySuit(self, toonId, suitType, suitNum, networkTime):
@@ -383,11 +428,14 @@ class DistCogdoMazeGameAI(DistCogdoGameAI, DistCogdoMazeGameBase):
             self.jokeRequestStartTime = globalClock.getFrameTime()
         if result:
             self.numPickedUp += 1
+            if self.numPickedUp >= 10:
+                self._interior.awardFieldOfficeCheck('jokes_10')
             self.pickups.remove(pickupNum)
             self.d_broadcastPickup(senderId, pickupNum, self.getCurrentNetworkTime())
 
     def enterGame(self):
-        DistCogdoGameAI.enterGame(self)
+        if not DistCogdoGameAI.enterGame(self):
+            return
         endTime = Globals.SecondsUntilTimeout - (globalClock.getRealTime() - self.getStartTime())
         self._countdownTimerTask = taskMgr.doMethodLater(endTime - Globals.SecondsForTimeAlert, self.handleCountdownTimer, self.taskName(DistCogdoMazeGameAI.CountdownTimerTaskName), [])
         self._startGameTimer()
@@ -440,7 +488,9 @@ class DistCogdoMazeGameAI(DistCogdoGameAI, DistCogdoMazeGameBase):
         self._removeTimeoutTimerTask()
         self._removeCountdownTimerTask()
         self.doorIsOpen = True
-        self.d_broadcastDoAction(Globals.GameActions.OpenDoor, networkTime = self.getCurrentNetworkTime())
+        self._doorOpenNetworkTime = self.getCurrentNetworkTime()
+        self.sendUpdate('setDoorOpen', [1, self._doorOpenNetworkTime])
+        self.d_broadcastDoAction(Globals.GameActions.OpenDoor, networkTime = self._doorOpenNetworkTime)
         self._gameTimerExpiredTask = taskMgr.doMethodLater(Globals.SecondsUntilGameEnds, self.handleEndGameTimerExpired, self.taskName(DistCogdoMazeGameAI.TimerExpiredTaskName), [])
 
     def handleCountdownTimer(self):
@@ -455,6 +505,7 @@ class DistCogdoMazeGameAI(DistCogdoGameAI, DistCogdoMazeGameBase):
             self._speedMonitor.removeNodepath(token)
 
         self._toonId2speedToken = {}
+        self._removeCountdownTimerTask()
         self._removeTimeoutTimerTask()
         self._removeEndGameTimerTask()
 

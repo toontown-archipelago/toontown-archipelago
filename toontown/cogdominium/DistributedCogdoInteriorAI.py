@@ -6,6 +6,10 @@ from direct.distributed.ClockDelta import *
 from direct.fsm import ClassicFSM, State
 from direct.task import Timer
 from toontown.toon import NPCToons
+from toontown.toon.DistributedToonAI import DistributedToonAI
+from toontown.archipelago.definitions.death_reason import DeathReason
+from toontown.archipelago.definitions import util
+from apworld.toontown import locations
 from otp.ai.AIBaseGlobal import *
 from toontown.ai import ToonBarrier
 from toontown.battle import BattleBase
@@ -13,9 +17,9 @@ from toontown.cogdominium import DistributedCogdoBattleBldgAI
 from toontown.building.ElevatorConstants import *
 from toontown.suit.SuitDNA import SuitDNA
 from toontown.toonbase.ToontownBattleGlobals import *
+from toontown.toonbase import ToontownGlobals
 from toontown.hood import ZoneUtil
 from toontown.minigame.MinigameGlobals import SafeZones
-from toontown.toon import NPCToons
 from .DistributedCogdoElevatorIntAI import DistributedCogdoElevatorIntAI
 from toontown.cogdominium import CogdoBarrelRoomConsts
 from toontown.cogdominium import CogdoBarrelRoomAI
@@ -36,6 +40,81 @@ IntGames = set([
     'defense'])
 simbase.forcedCogdoGame = config.GetString('cogdo-game', '')
 GameRequests = {}
+
+FO_CHECK_LOCATIONS = {
+    (ToontownGlobals.ToontownCentral, 's'): {
+        'movers_2': locations.ToontownLocationName.TTC_SELLBOT_FO_2_MOVERS,
+        'movers_4': locations.ToontownLocationName.TTC_SELLBOT_FO_4_MOVERS,
+        'jokes_10': locations.ToontownLocationName.TTC_SELLBOT_FO_10_JOKES,
+        'victory': locations.ToontownLocationName.TTC_SELLBOT_FO_VICTORY,
+    },
+    (ToontownGlobals.DonaldsDock, 's'): {
+        'movers_2': locations.ToontownLocationName.DD_SELLBOT_FO_2_MOVERS,
+        'movers_4': locations.ToontownLocationName.DD_SELLBOT_FO_4_MOVERS,
+        'jokes_10': locations.ToontownLocationName.DD_SELLBOT_FO_10_JOKES,
+        'victory': locations.ToontownLocationName.DD_SELLBOT_FO_VICTORY,
+    },
+    (ToontownGlobals.DaisyGardens, 's'): {
+        'movers_2': locations.ToontownLocationName.DG_SELLBOT_FO_2_MOVERS,
+        'movers_4': locations.ToontownLocationName.DG_SELLBOT_FO_4_MOVERS,
+        'jokes_10': locations.ToontownLocationName.DG_SELLBOT_FO_10_JOKES,
+        'victory': locations.ToontownLocationName.DG_SELLBOT_FO_VICTORY,
+    },
+    (ToontownGlobals.MinniesMelodyland, 's'): {
+        'movers_2': locations.ToontownLocationName.MML_SELLBOT_FO_2_MOVERS,
+        'movers_4': locations.ToontownLocationName.MML_SELLBOT_FO_4_MOVERS,
+        'jokes_10': locations.ToontownLocationName.MML_SELLBOT_FO_10_JOKES,
+        'victory': locations.ToontownLocationName.MML_SELLBOT_FO_VICTORY,
+    },
+    (ToontownGlobals.TheBrrrgh, 's'): {
+        'movers_2': locations.ToontownLocationName.TB_SELLBOT_FO_2_MOVERS,
+        'movers_4': locations.ToontownLocationName.TB_SELLBOT_FO_4_MOVERS,
+        'jokes_10': locations.ToontownLocationName.TB_SELLBOT_FO_10_JOKES,
+        'victory': locations.ToontownLocationName.TB_SELLBOT_FO_VICTORY,
+    },
+    (ToontownGlobals.DonaldsDreamland, 's'): {
+        'movers_2': locations.ToontownLocationName.DDL_SELLBOT_FO_2_MOVERS,
+        'movers_4': locations.ToontownLocationName.DDL_SELLBOT_FO_4_MOVERS,
+        'jokes_10': locations.ToontownLocationName.DDL_SELLBOT_FO_10_JOKES,
+        'victory': locations.ToontownLocationName.DDL_SELLBOT_FO_VICTORY,
+    },
+    (ToontownGlobals.ToontownCentral, 'l'): {
+        'memos_20': locations.ToontownLocationName.TTC_LAWBOT_FO_20_MEMOS,
+        'flying': locations.ToontownLocationName.TTC_LAWBOT_FO_FLYING,
+        'first_battle': locations.ToontownLocationName.TTC_LAWBOT_FO_FIRST_BATTLE,
+        'victory': locations.ToontownLocationName.TTC_LAWBOT_FO_VICTORY,
+    },
+    (ToontownGlobals.DonaldsDock, 'l'): {
+        'memos_20': locations.ToontownLocationName.DD_LAWBOT_FO_20_MEMOS,
+        'flying': locations.ToontownLocationName.DD_LAWBOT_FO_FLYING,
+        'first_battle': locations.ToontownLocationName.DD_LAWBOT_FO_FIRST_BATTLE,
+        'victory': locations.ToontownLocationName.DD_LAWBOT_FO_VICTORY,
+    },
+    (ToontownGlobals.DaisyGardens, 'l'): {
+        'memos_20': locations.ToontownLocationName.DG_LAWBOT_FO_20_MEMOS,
+        'flying': locations.ToontownLocationName.DG_LAWBOT_FO_FLYING,
+        'first_battle': locations.ToontownLocationName.DG_LAWBOT_FO_FIRST_BATTLE,
+        'victory': locations.ToontownLocationName.DG_LAWBOT_FO_VICTORY,
+    },
+    (ToontownGlobals.MinniesMelodyland, 'l'): {
+        'memos_20': locations.ToontownLocationName.MML_LAWBOT_FO_20_MEMOS,
+        'flying': locations.ToontownLocationName.MML_LAWBOT_FO_FLYING,
+        'first_battle': locations.ToontownLocationName.MML_LAWBOT_FO_FIRST_BATTLE,
+        'victory': locations.ToontownLocationName.MML_LAWBOT_FO_VICTORY,
+    },
+    (ToontownGlobals.TheBrrrgh, 'l'): {
+        'memos_20': locations.ToontownLocationName.TB_LAWBOT_FO_20_MEMOS,
+        'flying': locations.ToontownLocationName.TB_LAWBOT_FO_FLYING,
+        'first_battle': locations.ToontownLocationName.TB_LAWBOT_FO_FIRST_BATTLE,
+        'victory': locations.ToontownLocationName.TB_LAWBOT_FO_VICTORY,
+    },
+    (ToontownGlobals.DonaldsDreamland, 'l'): {
+        'memos_20': locations.ToontownLocationName.DDL_LAWBOT_FO_20_MEMOS,
+        'flying': locations.ToontownLocationName.DDL_LAWBOT_FO_FLYING,
+        'first_battle': locations.ToontownLocationName.DDL_LAWBOT_FO_FIRST_BATTLE,
+        'victory': locations.ToontownLocationName.DDL_LAWBOT_FO_VICTORY,
+    },
+}
 
 class DistributedCogdoInteriorAI(DistributedObjectAI.DistributedObjectAI):
     notify = DirectNotifyGlobal.directNotify.newCategory('DistributedCogdoInteriorAI')
@@ -93,10 +172,12 @@ class DistributedCogdoInteriorAI(DistributedObjectAI.DistributedObjectAI):
             State.State('WaitForAllToonsInside', self.enterWaitForAllToonsInside, self.exitWaitForAllToonsInside, [
                 'Elevator']),
             State.State('Elevator', self.enterElevator, self.exitElevator, [
-                'Game']),
+                'Game',
+                'Defeat']),
             State.State('Game', self.enterGame, self.exitGame, [
                 'Resting',
                 'Failed',
+                'Defeat',
                 'BattleIntro',
                 'Off']),
             State.State('BarrelRoomIntro', self.enterBarrelRoomIntro, self.exitBarrelRoomIntro, [
@@ -104,6 +185,8 @@ class DistributedCogdoInteriorAI(DistributedObjectAI.DistributedObjectAI):
                 'Off']),
             State.State('CollectBarrels', self.enterCollectBarrels, self.exitCollectBarrels, [
                 'BarrelRoomReward',
+                'Battle',
+                'BattleIntro',
                 'Off']),
             State.State('BarrelRoomReward', self.enterBarrelRoomReward, self.exitBarrelRoomReward, [
                 'Battle',
@@ -133,6 +216,8 @@ class DistributedCogdoInteriorAI(DistributedObjectAI.DistributedObjectAI):
                 'Off']),
             State.State('Failed', self.enterFailed, self.exitFailed, [
                 'Off']),
+            State.State('Defeat', self.enterDefeat, self.exitDefeat, [
+                'Off']),
             State.State('Off', self.enterOff, self.exitOff, [
                 'WaitForAllToonsInside'])], 'Off', 'Off', onUndefTransition = ClassicFSM.ClassicFSM.ALLOW)
         self.fsm.enterInitialState()
@@ -147,8 +232,24 @@ class DistributedCogdoInteriorAI(DistributedObjectAI.DistributedObjectAI):
         self._disCleanupTask = None
         self._sadCleanupTask = None
         DistributedObjectAI.DistributedObjectAI.generateWithRequired(self, zoneId)
+        for toonId in self.toons:
+            toon = self.air.doId2do.get(toonId)
+            if toon:
+                toon.setInstanceInfo({
+                    'type': 'cogdoInterior',
+                    'doId': self.doId,
+                    'hoodId': ZoneUtil.getHoodId(self.extZoneId),
+                    'zoneId': self.zoneId,
+                    'loader': 'cogdoInterior',
+                    'where': 'cogdoInterior',
+                    'extra': {'zoneId': self.zoneId},
+                })
 
     def delete(self):
+        for toonId in list(self.toons):
+            toon = self.air.doId2do.get(toonId)
+            if toon:
+                toon.clearInstanceInfo(self.doId if hasattr(self, 'doId') else None)
         self.ignoreAll()
         self.toons = []
         self.toonIds = []
@@ -186,11 +287,34 @@ class DistributedCogdoInteriorAI(DistributedObjectAI.DistributedObjectAI):
     def getSOSNpcId(self):
         return self.SOSCard
 
+    def getFOType(self):
+        return ord(self.bldg.track)
+
+    def awardFieldOfficeCheck(self, checkKey, toonIds=None):
+        hoodId = ZoneUtil.getCanonicalHoodId(self.extZoneId)
+        locName = FO_CHECK_LOCATIONS.get((hoodId, self.bldg.track), {}).get(checkKey)
+        if not locName:
+            return
+        locId = util.ap_location_name_to_id(locName.value)
+        for toonId in (toonIds if toonIds is not None else self.toons):
+            if not toonId:
+                continue
+            toon = self.air.doId2do.get(toonId)
+            if toon:
+                if getattr(toon, 'isDisconnected', 0):
+                    toon.queueReconnectChecks([locId])
+                else:
+                    toon.addCheckedLocation(locId)
+
     def __handleUnexpectedExit(self, toonId):
         self.notify.warning('toon: %d exited unexpectedly' % toonId)
         self.__removeToon(toonId)
         if self._game:
             self._game.handleToonDisconnected(toonId)
+            if self.toons and not self._game.getActiveToonIds():
+                self._game.fsm.requestFinalState()
+                self.b_setState('Defeat')
+                return
 
         if len(self.toons) == 0:
             self.timer.stop()
@@ -206,21 +330,15 @@ class DistributedCogdoInteriorAI(DistributedObjectAI.DistributedObjectAI):
         return task.done
 
     def _handleToonWentSad(self, toonId):
+        if toonId not in self.toons:
+            return
         self.notify.info('toon: %d went sad' % toonId)
-        self.__removeToon(toonId)
-        toon = self.air.getDo(toonId)
-        if toon:
-            self.ignore(toon.getGoneSadMessage())
-
         if self._game:
+            if not self._game.getActiveToonIds():
+                self._game.fsm.requestFinalState()
+                self.b_setState('Defeat')
+                return
             self._game.handleToonWentSad(toonId)
-
-        if len(self.toons) == 0:
-            self.timer.stop()
-            if self.fsm.getCurrentState().getName() == 'Resting':
-                pass
-            elif self.battle == None:
-                self._sadCleanupTask = taskMgr.doMethodLater(20, self._cleanupAfterLastToonWentSad, self.uniqueName('sadcleanup'))
 
     def _cleanupAfterLastToonWentSad(self, task):
         self._sadCleanupTask = None
@@ -236,6 +354,7 @@ class DistributedCogdoInteriorAI(DistributedObjectAI.DistributedObjectAI):
         self.avatarExitEvents.append(event)
         self.accept(event, self.__handleUnexpectedExit, extraArgs = [
             toonId])
+        self.accept('avatarDisconnected-%d' % toonId, self.__handleToonDisconnected)
         self.toons.append(toonId)
         self.responses[toonId] = 0
 
@@ -254,11 +373,41 @@ class DistributedCogdoInteriorAI(DistributedObjectAI.DistributedObjectAI):
             self.avatarExitEvents.remove(event)
 
         self.ignore(event)
+        self.ignore('avatarDisconnected-%d' % toonId)
+        toon = self.air.doId2do.get(toonId)
+        if toon:
+            toon.clearInstanceInfo(self.doId if hasattr(self, 'doId') else None)
+
+    def __handleToonDisconnected(self, toonId):
+        if toonId not in self.toons:
+            return
+        stateName = self.fsm.getCurrentState().getName()
+        if stateName == 'Game' and self._game:
+            self._game.handleToonTemporarilyDisconnected(toonId)
+        elif stateName in ('BarrelRoomIntro', 'BarrelRoomReward') and hasattr(self, 'brBarrier'):
+            self.brBarrier.clear(toonId)
+        elif stateName in ('WaitForAllToonsInside', 'Elevator', 'ReservesJoining'):
+            if toonId in self.responses and self.responses[toonId] == 0:
+                self.responses[toonId] += 1
+                if self.__allToonsResponded():
+                    if stateName == 'WaitForAllToonsInside':
+                        self.fsm.request('Elevator')
+                    elif stateName == 'Elevator':
+                        self.fsm.request('Game')
+                    elif stateName == 'ReservesJoining':
+                        self.b_setState('Battle')
+
+    def getCurrentFloor(self):
+        return self.currentFloor
+
+    def d_setCurrentFloor(self, floor):
+        self.sendUpdate('setCurrentFloor', [floor])
 
     def __resetResponses(self):
         self.responses = {}
-        for toon in self.toons:
-            self.responses[toon] = 0
+        for toonId in self.toons:
+            toon = self.air.doId2do.get(toonId)
+            self.responses[toonId] = 1 if (toon and getattr(toon, 'isDisconnected', 0)) else 0
 
         self.ignoreResponses = 0
 
@@ -347,7 +496,6 @@ class DistributedCogdoInteriorAI(DistributedObjectAI.DistributedObjectAI):
             return
 
         if self.fsm.getCurrentState().getName() != 'WaitForAllToonsInside':
-            self.air.writeServerEvent('suspicious', avId, 'CogdoInteriorAI.setAvatarJoined: not in wait state')
             return
 
         avatar = self.air.doId2do.get(avId)
@@ -538,15 +686,20 @@ class DistributedCogdoInteriorAI(DistributedObjectAI.DistributedObjectAI):
         return self._gameScore
 
     def _gameDone(self):
+        if not self.toons or self.fsm.getCurrentState().getName() == 'Defeat':
+            return
         self.__calcLaff()
         for (toonId, reward) in self._rewardedLaff.items():
             if reward:
                 av = self.air.doId2do.get(toonId)
-                av.toonUp(reward)
+                if av:
+                    av.toonUp(reward)
 
         for (toonId, penalty) in self._penaltyLaff.items():
             if penalty:
                 av = self.air.doId2do.get(toonId)
+                if not av:
+                    continue
                 if config.GetBool('want-cogdo-maze-no-sad', 1):
                     avHp = av.getHp()
                     if avHp < 1:
@@ -557,6 +710,19 @@ class DistributedCogdoInteriorAI(DistributedObjectAI.DistributedObjectAI):
 
                 if penalty:
                     av.takeDamage(penalty, quietly = 0)
+
+        if self.fsm.getCurrentState().getName() == 'Defeat':
+            return
+
+        if self._game and (self._game.wasEnded() or self._game.isDoorOpen()):
+            sadToonIds = getattr(self._game, '_sadToonIds', ())
+            for toonId in self.toons:
+                toon = self.air.doId2do.get(toonId)
+                if toon:
+                    if toon.getHp() <= 0 or toonId in sadToonIds:
+                        toon.stopDeathlinkDrain()
+                    if toon.getHp() <= 0:
+                        toon.b_setHp(1)
 
         if self._game and self._game.wasEnded():
             self.b_setState('Resting')
@@ -583,7 +749,8 @@ class DistributedCogdoInteriorAI(DistributedObjectAI.DistributedObjectAI):
                 maxToAward = self._game.getDifficulty() * CogdoGameConsts.LaffRewardRange + CogdoGameConsts.LaffRewardMin
                 reward = score * maxToAward
                 for toonId in self.toons:
-                    if self._game.isToonInDoor(toonId):
+                    toon = self.air.doId2do.get(toonId)
+                    if toon and toon.getHp() > 0 and self._game.isToonInDoor(toonId):
                         self._rewardedLaff[toonId] = reward
 
                 if self._rewardedLaff:
@@ -591,7 +758,8 @@ class DistributedCogdoInteriorAI(DistributedObjectAI.DistributedObjectAI):
 
             penalty = self._game.getDifficulty() * CogdoGameConsts.LaffPenalty
             for toonId in self.toons:
-                if not self._game.isToonInDoor(toonId):
+                toon = self.air.doId2do.get(toonId)
+                if toon and toon.getHp() > 0 and not self._game.isToonInDoor(toonId):
                     self._penaltyLaff[toonId] = penalty
 
             if self._penaltyLaff:
@@ -621,6 +789,12 @@ class DistributedCogdoInteriorAI(DistributedObjectAI.DistributedObjectAI):
         if self._wantBarrelRoom and not self.isBossFloor(self.currentFloor):
             self.barrelRoom.setScore(1.0)
             self.brBarrier = ToonBarrier.ToonBarrier('waitBrIntroDone', self.uniqueName('waitBrIntroDone'), self.toons, CogdoBarrelRoomConsts.BarrelRoomIntroTimeout, doneFunc = self.__brIntroDone)
+            for toonId in list(self.toons):
+                if not hasattr(self, 'brBarrier'):
+                    break
+                toon = self.air.doId2do.get(toonId)
+                if toon and getattr(toon, 'isDisconnected', 0):
+                    self.brBarrier.clear(toonId)
         else:
             self.__brIntroDone()
 
@@ -632,7 +806,7 @@ class DistributedCogdoInteriorAI(DistributedObjectAI.DistributedObjectAI):
     def __endCollectBarrels(self):
         if len(self.toons) > 0:
             self.notify.info('%d toons in barrel room.' % len(self.toons))
-            self.b_setState('BarrelRoomReward')
+            self.__brRewardDone()
         else:
             self.notify.warning('0 toons in barrel room.')
             self.bldg.deleteCogdoInterior()
@@ -694,11 +868,7 @@ class DistributedCogdoInteriorAI(DistributedObjectAI.DistributedObjectAI):
             self.bldg.deleteCogdoInterior()
 
     def enterBarrelRoomReward(self):
-        if self._wantBarrelRoom and not self.isBossFloor(self.currentFloor):
-            self.sendUpdate('setBarrelRoomReward', self.barrelRoom.results)
-            self.brBarrier = ToonBarrier.ToonBarrier('waitBrRewardDone', self.uniqueName('waitBrRewardDone'), self.toons, CogdoBarrelRoomConsts.RewardUiTime + 5.0, doneFunc = self.__brRewardDone)
-        else:
-            self.__brRewardDone()
+        self.__brRewardDone()
 
     def exitBarrelRoomReward(self):
         if hasattr(self, 'brBarrier'):
@@ -713,6 +883,7 @@ class DistributedCogdoInteriorAI(DistributedObjectAI.DistributedObjectAI):
             self.notify.info('%d toon(s) in barrel battle' % len(self.toons))
             bossBattle = 0
         self.battle = DistributedCogdoBattleBldgAI.DistributedCogdoBattleBldgAI(self.air, self.zoneId, self.__handleRoundDone, self.__handleBattleDone, bossBattle = bossBattle)
+        self.battle.setBattleDeathReason(DeathReason.BATTLE_FIELD_OFFICE)
         self.battle.suitsKilled = self.suitsKilled
         self.battle.suitsKilledPerFloor = self.suitsKilledPerFloor
         self.battle.battleCalc.toonSkillPtsGained = self.toonSkillPtsGained
@@ -725,8 +896,16 @@ class DistributedCogdoInteriorAI(DistributedObjectAI.DistributedObjectAI):
         self.battle.helpfulToons = self.helpfulToons
         self.battle.setInitialMembers(self.toons, self.suits)
         self.battle.generateWithRequired(self.zoneId)
-        mult = getInteriorCreditMultiplier(self._numFloors)
+        battleHoodId = ZoneUtil.getCanonicalHoodId(self.extZoneId)
+        mult = getCogdoCreditMultiplier(battleHoodId)
+        mult *= getHoodSkillCreditMultiplier(battleHoodId)
+        if self.air.holidayManager.isMoreXpHolidayRunning():
+            mult += getMoreXpHolidayMultiplier()
         self.battle.battleCalc.setSkillCreditMultiplier(mult)
+        for toonId in self.toons:
+            toon = self.air.getDo(toonId)
+            if isinstance(toon, DistributedToonAI):
+                toon.b_setBattleId(self.battle.getDoId())
 
     def __cleanupFloorBattle(self):
         for suit in self.suits:
@@ -750,7 +929,8 @@ class DistributedCogdoInteriorAI(DistributedObjectAI.DistributedObjectAI):
             totalMaxHp += suit.maxHP
 
         for suit in deadSuits:
-            self.activeSuits.remove(suit)
+            if suit in self.activeSuits:
+                self.activeSuits.remove(suit)
 
         if len(self.reserveSuits) > 0 and len(self.activeSuits) < 4:
             self.joinedReserves = []
@@ -842,8 +1022,11 @@ class DistributedCogdoInteriorAI(DistributedObjectAI.DistributedObjectAI):
             self.bldg.deleteCogdoInterior()
         elif self.isTopFloor(self.currentFloor):
             self.notify.info('%d Toon(s) beat the executive suite building' % len(self.toons))
+            self.awardFieldOfficeCheck('victory', self.toons)
             self.battle.resume(self.currentFloor, topFloor = 1)
         else:
+            if self.bldg.track == 'l':
+                self.awardFieldOfficeCheck('first_battle', self.toons)
             self.battle.resume(self.currentFloor, topFloor = 0)
         return None
 
@@ -890,11 +1073,19 @@ class DistributedCogdoInteriorAI(DistributedObjectAI.DistributedObjectAI):
             pass
         else:
             self.error('Bad number of empty seats: %s' % numOfEmptySeats)
-        for toon in self.toons:
-            if seats.count(toon) == 0:
-                self.__removeToon(toon)
+        carriedToons = []
+        for toonId in list(self.toons):
+            if seats.count(toonId) == 0:
+                toon = self.air.doId2do.get(toonId)
+                if toon and getattr(toon, 'isDisconnected', 0):
+                    carriedToons.append(toonId)
+                else:
+                    self.__removeToon(toonId)
 
         self.toonIds = copy.copy(seats)
+        for toonId in carriedToons:
+            if None in self.toonIds:
+                self.toonIds[self.toonIds.index(None)] = toonId
         self.toons = []
         for toonId in self.toonIds:
             if toonId != None:
@@ -904,6 +1095,12 @@ class DistributedCogdoInteriorAI(DistributedObjectAI.DistributedObjectAI):
         if not self._CogdoGameRepeat:
             if self.bldg.track in ('s', 'l') and self.currentFloor != 2:
                 self.currentFloor += 1
+        self.d_setCurrentFloor(self.currentFloor)
+        for toonId in self.toons:
+            toon = self.air.doId2do.get(toonId)
+            if toon and getattr(toon, 'isDisconnected', 0) and toon.currentInstanceInfo:
+                toon.currentInstanceInfo['resetPos'] = True
+                toon.updateResumeContext()
 
         if self.bldg.track == 'l' and self.currentFloor != 2:
             self.b_setState('BarrelRoomIntro')
@@ -919,6 +1116,10 @@ class DistributedCogdoInteriorAI(DistributedObjectAI.DistributedObjectAI):
     def enterReward(self):
         victors = self.toonIds[:]
         savedBy = []
+        for toonId in self.toons:
+            toon = self.air.doId2do.get(toonId)
+            if toon:
+                toon.clearInstanceInfo(self.doId)
         for v in victors:
             tuple = self.savedByMap.get(v)
             if tuple:
@@ -930,12 +1131,6 @@ class DistributedCogdoInteriorAI(DistributedObjectAI.DistributedObjectAI):
                 toon = self.air.doId2do.get(v)
                 if toon:
                     self.notify.info('Reward State: toonId:%d laff:%d/%d get ready for the victors to come outside' % (toon.doId, toon.hp, toon.maxHp))
-                    if self.bldg.track == 'l':
-                        emblemReward = self.getEmblemReward()
-                        toon.addEmblems(emblemReward)
-                    else:
-                        if not toon.attemptAddNPCFriend(self.SOSCard, numCalls = 1):
-                            self.notify.info('%s.unable to add NPCFriend %s to %s.' % (self.doId, self.SOSCard, v))
 
         self.bldg.fsm.request('waitForVictorsFromCogdo', [
             victors,
@@ -947,15 +1142,46 @@ class DistributedCogdoInteriorAI(DistributedObjectAI.DistributedObjectAI):
         return None
 
     def enterFailed(self):
-        victors = self.toonIds[:]
+        if self._game:
+            self._game.requestDelete()
+            self._game = None
+        victors = []
+        for v in self.toonIds:
+            toon = self.air.doId2do.get(v) if v else None
+            if toon:
+                self.ignore(toon.getGoneSadMessage())
+                toon.clearInstanceInfo(self.doId)
+                if toon.getHp() <= 0 or getattr(toon, 'isDisconnected', 0):
+                    victors.append(None)
+                else:
+                    victors.append(v)
+            else:
+                victors.append(None)
         savedBy = []
-        anyVictors = victors.count(None) < 4
+        anyVictors = any(victors)
         if anyVictors:
             self.bldg.fsm.request('waitForVictorsFromCogdo', [
                 victors,
                 savedBy])
+        else:
+            self._sadCleanupTask = taskMgr.doMethodLater(20, self._cleanupAfterLastToonWentSad, self.uniqueName('sadcleanup'))
 
     def exitFailed(self):
+        return None
+
+    def enterDefeat(self):
+        self.timer.stop()
+        if self._game:
+            self._game.requestDelete()
+            self._game = None
+        for toonId in self.toons:
+            toon = self.air.doId2do.get(toonId)
+            if toon:
+                toon.clearInstanceInfo(self.doId)
+                self.ignore(toon.getGoneSadMessage())
+        self._sadCleanupTask = taskMgr.doMethodLater(20, self._cleanupAfterLastToonWentSad, self.uniqueName('sadcleanup'))
+
+    def exitDefeat(self):
         return None
 
     def chooseSOSCard(self, difficulty):

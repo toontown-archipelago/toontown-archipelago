@@ -141,16 +141,16 @@ class OnlinePlayerManagerUD(DistributedObjectGlobalUD):
     # via astron updates.
     # If we don't do this, the CLIENTAGENT will boot someone for attempting to call an update on an object they
     # haven't "seen" yet.
-    def __declareAvatarExistence(self, avId, otherAvId):
-
-        # Declare our avatar to their friend.
+    def __declareAvatarExistence(self, avId, otherAvId, accountId=None):
+        # Declare their friend to our avatar (prefer account channel if provided so it works before puppet channel opens).
+        targetChannel = self.GetAccountConnectionChannel(accountId) if accountId is not None else self.GetPuppetConnectionChannel(avId)
         dg = PyDatagram()
-        dg.addServerHeader(self.GetPuppetConnectionChannel(avId), self.air.ourChannel, CLIENTAGENT_DECLARE_OBJECT)
+        dg.addServerHeader(targetChannel, self.air.ourChannel, CLIENTAGENT_DECLARE_OBJECT)
         dg.addUint32(otherAvId)
         dg.addUint16(self.air.dclassesByName['DistributedToonUD'].getNumber())
         self.air.send(dg)
 
-        # Declare their friend to our avatar.
+        # Declare our avatar to their friend.
         dg = PyDatagram()
         dg.addServerHeader(self.GetPuppetConnectionChannel(otherAvId), self.air.ourChannel, CLIENTAGENT_DECLARE_OBJECT)
         dg.addUint32(avId)
@@ -159,16 +159,16 @@ class OnlinePlayerManagerUD(DistributedObjectGlobalUD):
 
     # Similarly to declaring existence above, we also need to do the opposite when a toon logs out.
     def __undeclareAvatarExistence(self, avId, otherAvId, accountId):
-        # Undeclare to the friend.
+        # Undeclare the now-offline avId from the still-online friend.
         dg = PyDatagram()
-        dg.addServerHeader(self.GetPuppetConnectionChannel(avId), self.air.ourChannel, CLIENTAGENT_UNDECLARE_OBJECT)
-        dg.addUint32(otherAvId)
+        dg.addServerHeader(self.GetPuppetConnectionChannel(otherAvId), self.air.ourChannel, CLIENTAGENT_UNDECLARE_OBJECT)
+        dg.addUint32(avId)
         self.air.send(dg)
 
-        # Undeclare to the now-offline avId.
+        # Undeclare the still-online friend from the now-offline avId's account.
         dg = PyDatagram()
         dg.addServerHeader(self.GetAccountConnectionChannel(accountId), self.air.ourChannel, CLIENTAGENT_UNDECLARE_OBJECT)
-        dg.addUint32(avId)
+        dg.addUint32(otherAvId)
         self.air.send(dg)
 
     """
@@ -176,7 +176,7 @@ class OnlinePlayerManagerUD(DistributedObjectGlobalUD):
     """
 
     # Called from GameServicesManagerUD to inform us that a toon has just come online.
-    def comingOnline(self, avId, name, dnaString: bytes):
+    def comingOnline(self, avId, name, dnaString: bytes, accountId=None):
 
         # START AP CODE
         # Cache online toon then send an update to the client DOG
@@ -184,13 +184,22 @@ class OnlinePlayerManagerUD(DistributedObjectGlobalUD):
 
         # For every toon that is currently online, they need to be aware of the new toon.
         # Our toon also needs to be aware of them.
-        for otherAvId in self._onlineToonCache.keys():
+        for otherAvId in list(self._onlineToonCache.keys()):
+            if otherAvId == avId:
+                continue
             self.d_toonCameOnline(otherAvId, onlineToon)
-            self.__declareAvatarExistence(avId, otherAvId)
+            self.__declareAvatarExistence(avId, otherAvId, accountId=accountId)
 
         self.__cacheOnlineToon(onlineToon)
         # We also need to send the person who came online a current list of everyone else online.
-        self.d_setOnlineToons(avId)
+        self.d_setOnlineToons(avId, accountId=accountId)
+
+    def reconnecting(self, avId, accountId):
+        for otherAvId in list(self._onlineToonCache.keys()):
+            if otherAvId == avId:
+                continue
+            self.__declareAvatarExistence(avId, otherAvId, accountId=accountId)
+        self.d_setOnlineToons(avId, accountId=accountId)
 
     # Called from GameServicesManagerUD to inform us that a toon has just went offline.
     def goingOffline(self, avId, accountId):
@@ -200,7 +209,9 @@ class OnlinePlayerManagerUD(DistributedObjectGlobalUD):
         self.__decacheOfflineToon(avId)
 
         # Tell the other toons this toon went offline, also undeclare the existence for everyone.
-        for otherAvId in self._onlineToonCache.keys():
+        for otherAvId in list(self._onlineToonCache.keys()):
+            if otherAvId == avId:
+                continue
             self.d_toonWentOffline(otherAvId, avId)
             self.__undeclareAvatarExistence(avId, otherAvId, accountId)
 
@@ -252,10 +263,13 @@ class OnlinePlayerManagerUD(DistributedObjectGlobalUD):
 
     # Call to tell a specific client all the toons we have stored on our cache of online toons.
     # Used for initial login to sync data for them.
-    def d_setOnlineToons(self, avId: int):
+    def d_setOnlineToons(self, avId: int, accountId: int = None):
         onlineToons: List[OnlineToon] = [toon for toon in self._onlineToonCache.values()]
         onlineToonsStructs: List[List] = [toon.struct() for toon in onlineToons]
-        self.sendUpdateToAvatarId(avId, 'setOnlineToons', [onlineToonsStructs])
+        if accountId is not None:
+            self.sendUpdateToAccountId(accountId, 'setOnlineToons', [onlineToonsStructs])
+        else:
+            self.sendUpdateToAvatarId(avId, 'setOnlineToons', [onlineToonsStructs])
 
     # Call to tell a specific client some detailed info of some avId.
     # requesterAvId - The avId who requested the information.

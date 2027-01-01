@@ -119,6 +119,16 @@ class Rule(Enum):
     LevelTwelveCogs = auto()
     LevelThirteenCogs = auto()
     LevelFourteenCogs = auto()
+    LevelFifteenCogs = auto()
+
+    ### Field Office Access ###
+
+    CanTTCFieldOffice = auto()
+    CanDDFieldOffice  = auto()
+    CanDGFieldOffice  = auto()
+    CanMMLFieldOffice = auto()
+    CanTBFieldOffice  = auto()
+    CanDDLFieldOffice = auto()
 
     CanMaxTierOneSellbot = auto()
     CanMaxTierOneCashbot = auto()
@@ -177,9 +187,13 @@ class Rule(Enum):
 
     ### Laff Logic ###
 
+    Has10PercentMax = auto()
     Has20PercentMax = auto()
+    Has30PercentMax = auto()
     Has40PercentMax = auto()
+    Has50PercentMax = auto()
     Has60PercentMax = auto()
+    Has70PercentMax = auto()
     Has80PercentMax = auto()
 
     ### Activities ###

@@ -49,6 +49,7 @@ class CogdoFlyingGameIntro(CogdoGameMovie):
         suit.reparentTo(self.toonHead)
         for part in suit.getHeadParts():
             part.hide()
+        self.suit = suit
 
     def load(self):
         CogdoGameMovie.load(self)
@@ -100,17 +101,26 @@ class CogdoFlyingGameIntro(CogdoGameMovie):
 
     def unload(self):
         CogdoGameMovie.unload(self)
+        self._cogDialogueSfx.destroy()
         del self._cogDialogueSfx
+        self._toonDialogueSfx.destroy()
         del self._toonDialogueSfx
+        if hasattr(self, 'suit') and self.suit:
+            self.suit.delete()
+            del self.suit
+        self.toonHead.clearClipPlane()
+        self.cogHead.clearClipPlane()
+        self.clipPlane.removeNode()
+        del self.clipPlane
         self.toonHead.stopBlink()
         self.toonHead.stop()
-        self.toonHead.removeNode()
         self.toonHead.delete()
         del self.toonHead
         self.cogHead.stop()
-        self.cogHead.removeNode()
         self.cogHead.delete()
         del self.cogHead
+        del self.toonDNA
+        del self.cogDNA
         self._exit = None
         self._level = None
         return
@@ -143,3 +153,5 @@ class CogdoFlyingGameFinish(CogdoGameMovie):
 
     def unload(self):
         CogdoGameMovie.unload(self)
+        self._exit = None
+        self._players = None

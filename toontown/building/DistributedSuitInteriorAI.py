@@ -68,7 +68,26 @@ class DistributedSuitInteriorAI(DistributedObjectAI.DistributedObjectAI):
         self.fsm.enterInitialState()
         return
 
+    def announceGenerate(self):
+        DistributedObjectAI.DistributedObjectAI.announceGenerate(self)
+        for toonId in self.toons:
+            toon = self.air.doId2do.get(toonId)
+            if toon:
+                toon.setInstanceInfo({
+                    'type': 'suitInterior',
+                    'doId': self.doId,
+                    'hoodId': ZoneUtil.getHoodId(self.extZoneId),
+                    'zoneId': self.zoneId,
+                    'loader': 'suitInterior',
+                    'where': 'suitInterior',
+                    'extra': {'zoneId': self.zoneId},
+                })
+
     def delete(self):
+        for toonId in list(self.toons):
+            toon = self.air.doId2do.get(toonId)
+            if toon:
+                toon.clearInstanceInfo(self.doId if hasattr(self, 'doId') else None)
         self.ignoreAll()
         self.toons = []
         self.toonIds = []
@@ -101,6 +120,7 @@ class DistributedSuitInteriorAI(DistributedObjectAI.DistributedObjectAI):
         event = self.air.getAvatarExitEvent(toonId)
         self.avatarExitEvents.append(event)
         self.accept(event, self.__handleUnexpectedExit, extraArgs=[toonId])
+        self.accept('avatarDisconnected-%d' % toonId, self.__handleToonDisconnected)
         self.toons.append(toonId)
         self.responses[toonId] = 0
 
@@ -115,12 +135,32 @@ class DistributedSuitInteriorAI(DistributedObjectAI.DistributedObjectAI):
         if self.avatarExitEvents.count(event):
             self.avatarExitEvents.remove(event)
         self.ignore(event)
+        self.ignore('avatarDisconnected-%d' % toonId)
+        toon = self.air.doId2do.get(toonId)
+        if toon:
+            toon.clearInstanceInfo(self.doId if hasattr(self, 'doId') else None)
         return
+
+    def __handleToonDisconnected(self, toonId):
+        if toonId not in self.toons:
+            return
+        stateName = self.fsm.getCurrentState().getName()
+        if stateName in ('WaitForAllToonsInside', 'Elevator', 'ReservesJoining'):
+            if toonId in self.responses and self.responses[toonId] == 0:
+                self.responses[toonId] += 1
+                if self.__allToonsResponded():
+                    if stateName == 'WaitForAllToonsInside':
+                        self.fsm.request('Elevator')
+                    elif stateName == 'Elevator':
+                        self.b_setState('Battle')
+                    elif stateName == 'ReservesJoining':
+                        self.b_setState('Battle')
 
     def __resetResponses(self):
         self.responses = {}
-        for toon in self.toons:
-            self.responses[toon] = 0
+        for toonId in self.toons:
+            toon = self.air.doId2do.get(toonId)
+            self.responses[toonId] = 1 if (toon and getattr(toon, 'isDisconnected', 0)) else 0
 
         self.ignoreResponses = 0
 
@@ -143,6 +183,12 @@ class DistributedSuitInteriorAI(DistributedObjectAI.DistributedObjectAI):
 
     def getNumFloors(self):
         return self.numFloors
+
+    def getCurrentFloor(self):
+        return self.currentFloor
+
+    def d_setCurrentFloor(self, floor):
+        self.sendUpdate('setCurrentFloor', [floor])
 
     def d_setToons(self):
         self.sendUpdate('setToons', self.getToons())
@@ -193,6 +239,10 @@ class DistributedSuitInteriorAI(DistributedObjectAI.DistributedObjectAI):
             self.air.writeServerEvent('suspicious', avId, 'DistributedSuitInteriorAI.setAvatarJoined from toon not in %s.' % self.toons)
             self.notify.warning('setAvatarJoined() - av: %d not in list' % avId)
             return
+        if self.fsm.getCurrentState().getName() != 'WaitForAllToonsInside':
+            return
+        if avId not in self.responses or self.responses[avId] > 0:
+            return
         avatar = self.air.doId2do.get(avId)
         if avatar != None:
             self.savedByMap[avId] = (avatar.getName(), avatar.dna.makeNetString(), avatar.isGM())
@@ -237,6 +287,12 @@ class DistributedSuitInteriorAI(DistributedObjectAI.DistributedObjectAI):
 
     def enterWaitForAllToonsInside(self):
         self.__resetResponses()
+        for toonId in self.toons:
+            avatar = self.air.doId2do.get(toonId)
+            if avatar is not None and getattr(avatar, 'isDisconnected', 0):
+                self.savedByMap[toonId] = (avatar.getName(), avatar.dna.makeNetString(), avatar.isGM())
+        if self.toons and self.__allToonsResponded():
+            self.fsm.request('Elevator')
         return None
 
     def exitWaitForAllToonsInside(self):
@@ -329,7 +385,8 @@ class DistributedSuitInteriorAI(DistributedObjectAI.DistributedObjectAI):
             totalMaxHp += suit.maxHP
 
         for suit in deadSuits:
-            self.activeSuits.remove(suit)
+            if suit in self.activeSuits:
+                self.activeSuits.remove(suit)
 
         if len(self.reserveSuits) > 0 and len(self.activeSuits) < 4:
             self.joinedReserves = []
@@ -434,11 +491,19 @@ class DistributedSuitInteriorAI(DistributedObjectAI.DistributedObjectAI):
             pass
         else:
             self.error('Bad number of empty seats: %s' % numOfEmptySeats)
-        for toon in self.toons:
-            if seats.count(toon) == 0:
-                self.__removeToon(toon)
+        carriedToons = []
+        for toonId in list(self.toons):
+            if seats.count(toonId) == 0:
+                toon = self.air.doId2do.get(toonId)
+                if toon and getattr(toon, 'isDisconnected', 0):
+                    carriedToons.append(toonId)
+                else:
+                    self.__removeToon(toonId)
 
         self.toonIds = copy.copy(seats)
+        for toonId in carriedToons:
+            if None in self.toonIds:
+                self.toonIds[self.toonIds.index(None)] = toonId
         self.toons = []
         for toonId in self.toonIds:
             if toonId != None:
@@ -446,6 +511,12 @@ class DistributedSuitInteriorAI(DistributedObjectAI.DistributedObjectAI):
 
         self.d_setToons()
         self.currentFloor += 1
+        self.d_setCurrentFloor(self.currentFloor)
+        for toonId in carriedToons:
+            toon = self.air.doId2do.get(toonId)
+            if toon and toon.currentInstanceInfo:
+                toon.currentInstanceInfo['resetPos'] = True
+                toon.updateResumeContext()
         self.fsm.request('Elevator')
         return
 
@@ -458,6 +529,9 @@ class DistributedSuitInteriorAI(DistributedObjectAI.DistributedObjectAI):
         victors = self.toonIds[:]
         savedBy = []
         for v in victors:
+            toon = self.air.doId2do.get(v)
+            if toon:
+                toon.clearInstanceInfo(self.doId if hasattr(self, 'doId') else None)
 
             if v not in self.savedByMap:
                 continue

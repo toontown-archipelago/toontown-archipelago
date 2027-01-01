@@ -159,7 +159,13 @@ class Nametag2d(Nametag, MarginPopup):
         else:
             np = self.m_group.getAvatar()
 
-        if not np:
+        if not np or np.isEmpty():
+            return
+
+        if not NametagGlobals._camera or NametagGlobals._camera.isEmpty():
+            return
+
+        if not NametagGlobals._toon or NametagGlobals._toon.isEmpty():
             return
 
         relpos = np.getPos(NametagGlobals._camera) - NametagGlobals._toon.getPos(NametagGlobals._camera)

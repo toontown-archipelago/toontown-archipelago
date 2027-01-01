@@ -52,6 +52,8 @@ class CogdoMazeCameraManager:
         self._camTargetDistance = distance
 
     def disable(self):
+        if not hasattr(self, 'parent'):
+            return
         self.camera.wrtReparentTo(render)
         self.parent.removeNode()
         del self.parent

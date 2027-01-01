@@ -40,7 +40,7 @@ class DistributedBuildingAI(DistributedObjectAI.DistributedObjectAI):
          State.State('becomingToonFromCogdo', self.enterBecomingToonFromCogdo, self.exitBecomingToonFromCogdo, [
           'toon']),
          State.State('toon', self.enterToon, self.exitToon, [
-          'clearOutToonInterior', 'clearOutToonInteriorForCogdo']),
+          'clearOutToonInterior', 'clearOutToonInteriorForCogdo', 'cogdo']),
          State.State('clearOutToonInterior', self.enterClearOutToonInterior, self.exitClearOutToonInterior, [
           'becomingSuit']),
          State.State('becomingSuit', self.enterBecomingSuit, self.exitBecomingSuit, [
@@ -93,6 +93,10 @@ class DistributedBuildingAI(DistributedObjectAI.DistributedObjectAI):
         del self.fsm
 
     def getJsonData(self):
+        savedByJson = [
+            [item.decode('latin1') if isinstance(item, (bytes, bytearray)) else item for item in entry]
+            for entry in (self.savedBy or [])
+        ]
 
         jsonData = {
             'state': str(self.fsm.getCurrentState().getName()),
@@ -100,7 +104,7 @@ class DistributedBuildingAI(DistributedObjectAI.DistributedObjectAI):
             'track': str(self.track),
             'difficulty': int(self.difficulty),
             'numFloors': int(self.numFloors),
-            'savedBy': self.savedBy,   # List of lists [ ('toon 1', (toondnathing1, 2, 3), someattribute), (...) ]
+            'savedBy': savedByJson,   # List of lists [ ('toon 1', (toondnathing1, 2, 3), someattribute), (...) ]
             'becameSuitTime': float(self.becameSuitTime)
         }
 
@@ -136,6 +140,10 @@ class DistributedBuildingAI(DistributedObjectAI.DistributedObjectAI):
         if not self.isToonBlock():
             return
         self.updateSavedBy(None)
+        if difficulty is None:
+            difficulty = SuitBuildingGlobals.getCogdoDifficultyForZone(self.zoneId)
+        else:
+            difficulty = max(0, min(difficulty, len(SuitBuildingGlobals.CogdoBuildingInfo) - 1))
         numFloors = self.FieldOfficeNumFloors + (1 if suitTrack == 'l' else 0)
         self.track = suitTrack
         self.difficulty = difficulty
@@ -143,6 +151,29 @@ class DistributedBuildingAI(DistributedObjectAI.DistributedObjectAI):
         self.becameSuitTime = time.time()
         self.fsm.request('clearOutToonInteriorForCogdo')
         return
+
+    def forceCogdoTakeOver(self, suitTrack, difficulty=None):
+        if self.fsm.getCurrentState().getName() != 'toon':
+            return
+        self.updateSavedBy(None)
+        if difficulty is None:
+            difficulty = SuitBuildingGlobals.getCogdoDifficultyForZone(self.zoneId)
+        else:
+            difficulty = max(0, min(difficulty, len(SuitBuildingGlobals.CogdoBuildingInfo) - 1))
+        self.track = suitTrack
+        self.difficulty = difficulty
+        self.numFloors = self.FieldOfficeNumFloors + (1 if suitTrack == 'l' else 0)
+        self.becameSuitTime = time.time()
+        self.fsm.request('cogdo')
+        if hasattr(self, 'interior'):
+            self.interior.requestDelete()
+            del self.interior
+            self.door.requestDelete()
+            del self.door
+            self.insideDoor.requestDelete()
+            del self.insideDoor
+            self.knockKnock.requestDelete()
+            del self.knockKnock
 
     def toonTakeOver(self):
         isCogdo = 'cogdo' in self.fsm.getCurrentState().getName().lower()
@@ -380,7 +411,7 @@ class DistributedBuildingAI(DistributedObjectAI.DistributedObjectAI):
                     toon = self.getToon(t)
                     self.air.writeServerEvent('buildingDefeated', t, '%s|%s|%s|%s' % (self.track, self.numFloors, self.zoneId, victorList))
                 if toon != None:
-                    self.air.questManager.toonKilledCogdo(toon, self.difficulty, self.numFloors, self.zoneId, activeToons)
+                    self.air.questManager.toonKilledCogdo(toon, self.difficulty, self.numFloors, self.zoneId, activeToons, self.track)
 
         for i in range(0, 4):
             victor = victorList[i]

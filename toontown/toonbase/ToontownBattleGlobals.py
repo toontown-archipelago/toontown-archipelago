@@ -450,6 +450,23 @@ def getInteriorCreditMultiplier(numFloors):
     return 2 + numFloors
 
 
+def getCogdoEquivalentFloors(hoodId):
+    from toontown.hood import ZoneUtil
+    hoodId = ZoneUtil.getCanonicalHoodId(hoodId)
+    return {
+        ToontownGlobals.ToontownCentral: 3,
+        ToontownGlobals.DonaldsDock: 3,
+        ToontownGlobals.DaisyGardens: 4,
+        ToontownGlobals.MinniesMelodyland: 4,
+        ToontownGlobals.TheBrrrgh: 5,
+        ToontownGlobals.DonaldsDreamland: 6,
+    }.get(hoodId, 3)
+
+
+def getCogdoCreditMultiplier(hoodId):
+    return getInteriorCreditMultiplier(getCogdoEquivalentFloors(hoodId))
+
+
 def getFactoryCreditMultiplier(factoryId):
 
     if factoryId == ToontownGlobals.SellbotFactoryIntS:

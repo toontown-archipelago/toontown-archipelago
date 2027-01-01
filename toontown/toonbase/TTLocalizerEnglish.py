@@ -348,6 +348,14 @@ QuestsFacilityQuestDescI = 'some Cog Facilities'
 QuestsFacilityQuestProgressString = '%(progress)s of %(num)s defeated'
 QuestsFacilityQuestString = 'Defeat %s'
 
+QuestsCogdoQuestHeadline = 'DEFEAT'
+QuestsCogdoQuestSCString = 'I need to defeat %(objective)s%(location)s.'
+QuestsCogdoQuestDesc = 'a %(type)sField Office'
+QuestsCogdoQuestDescC = '%(count)s %(type)sField Offices'
+QuestsCogdoQuestDescI = 'some %(type)sField Offices'
+QuestsCogdoQuestProgressString = '%(progress)s of %(num)s defeated'
+QuestsCogdoQuestString = 'Defeat %s'
+
 QuestsRescueQuestProgress = '%(progress)s of %(numToons)s rescued'
 QuestsRescueQuestHeadline = 'RESCUE'
 QuestsRescueQuestSCStringS = 'I need to rescue a Toon%(toonLoc)s.'
@@ -5413,9 +5421,9 @@ RaceGameBackThreeSpaces = ' back 3 spaces'
 RaceGameOthersForwardThree = ' all others forward \n3 spaces'
 RaceGameOthersBackThree = 'all others back \n3 spaces'
 RaceGameInstantWinner = 'Instant Winner!'
-RaceGameJellybeans2 = '200 jellybeans'
-RaceGameJellybeans4 = '400 jellybeans'
-RaceGameJellybeans10 = '1000 jellybeans!'
+RaceGameJellybeans2 = '10 jellybeans'
+RaceGameJellybeans4 = '20 jellybeans'
+RaceGameJellybeans10 = '50 jellybeans!'
 RingGameTitle = 'Ring Game'
 RingGameInstructionsSinglePlayer = 'Try to swim through as many of the %s rings as you can.  Use the arrow keys to swim.'
 RingGameInstructionsMultiPlayer = 'Try to swim through the %s rings.  Other players will try for the other colored rings.  Use the arrow keys to swim.'
@@ -9882,11 +9890,11 @@ CogdoMazeGameWaitingForToons = 'Waiting for other Toons...'
 CogdoMazeGameTimeOut = 'Oh no, time ran out! You lost your jokes.'
 CogdoMazeGameTimeAlert = 'Hurry up! 60 seconds to go!'
 CogdoMazeGameBossGuiTitle = 'BIG COGS:'
-CogdoMazeFindHint = 'Find a Water Cooler'
-CogdoMazeThrowHint = "Press 'Ctrl' to throw your water balloon"
-CogdoMazeSquashHint = 'Falling objects pop your balloon'
-CogdoMazeBossHint = 'Big Cogs take TWO hits to defeat'
-CogdoMazeMinionHint = 'Smaller Cogs drop jokes'
+CogdoMazeFindHint = 'Find a Water Cooler!'
+CogdoMazeThrowHint = "Press your jump key to throw your water balloon."
+CogdoMazeSquashHint = 'Falling objects pop your balloon!'
+CogdoMazeBossHint = 'Big Cogs take TWO hits to defeat!'
+CogdoMazeMinionHint = 'Smaller Cogs drop jokes.'
 CogdoFlyingGameTitle = 'Legal Eagle Offices'
 CogdoFlyingGameInstructions = "Fly through the Legal Eagles' lair. Watch out for obstacles and cogs along the way, and don't forget to refuel your helicopter!"
 CogdoFlyingIntroMovieDialogue = (("You won't ruffle our feathers, Toons! We're destroying barrels of your Laff, and you cannot stop us!", "A flock of Toons! We're crushing barrels of your Laff in our %s, and there's nothing you can do about it!" % CogdoStomperName, "You can't egg us on, Toons! We're powering our offices with your Laff, and you're powerless to stop us!"), ('This is the Toon Resistance! A little bird told me you can use propellers to fly around, grab Barrel Destruction Memos, and keep Laff from being destroyed! Good luck, Toons!', 'Attention Toons! Wing it with a propeller and collect Barrel Destruction Memos to keep our Laff from being stomped! Toon Resistance out!', 'Toon Resistance here! Cause a flap by finding propellers, flying to the Barrel Destruction Memos, and keeping our Laff from being smashed! Have fun!'), ("Squawk! I'm a Silver Sprocket Award winner, I don't need this!", 'Do your best, Toons! You will find us to be quite talon-ted!', "We'll teach you to obey the pecking order, Toons!"))
@@ -9895,7 +9903,7 @@ CogdoFlyingGameFuelLabel = 'Fuel'
 CogdoFlyingGameLegalEagleTargeting = 'A Legal Eagle has noticed you!'
 CogdoFlyingGameLegalEagleAttacking = 'Incoming Eagle!'
 CogdoFlyingGamePickUpAPropeller = 'You need a propeller to fly!'
-CogdoFlyingGamePressCtrlToFly = "Press 'Ctrl' to fly up!"
+CogdoFlyingGamePressCtrlToFly = "Press your jump key to fly up!"
 CogdoFlyingGameYouAreInvincible = 'Red Tape protects you!'
 CogdoFlyingGameTimeIsRunningOut = 'Time is running out!'
 CogdoFlyingGameMinimapIntro = 'This meter shows your progress!\nX marks the finish line.'
@@ -9907,8 +9915,8 @@ CogdoFlyingGameTakingMemos = 'The legal eagles took all your memos!'
 CogdoElevatorRewardLaff = 'Great job, Toons!\nYou get a Toon-Up from the jokes you saved!'
 CogdoExecutiveSuiteTitle = 'Executive Suite'
 CogdoExecutiveSuiteIntroMessage = "Oh no, they've got the shop keeper!\nDefeat the Cogs and free the captive."
-CogdoExecutiveSuiteToonThankYou = 'Thanks for the rescue!\nIf you need help in a fight, use this SOS card to call my friend %s.'
-CogdoExecutiveSuiteToonThankYouLawbot = 'Thanks for the rescue!\nThe Lawbots have left behind some sprocket awards that you can use to buy new things in your cattlelog!'
+CogdoExecutiveSuiteToonThankYou = 'Thanks for the rescue!\nThose Movers and Shakers had me trapped in here!'
+CogdoExecutiveSuiteToonThankYouLawbot = 'Thanks for the rescue!\nThose Legal Eagles had me trapped in here!'
 CogdoExecutiveSuiteToonBye = 'Bye!'
 SillySurgeTerms = {1: 'Amusing Ascent!',
  2: 'Silly Surge!',
@@ -9984,6 +9992,7 @@ OptionNames = {
     'discord-rich-presence': 'Discord Rich Presence',
     "archipelago-textsize": "Archipelago Log Text Size",
     'boss-alerts': "Cog Boss Attack Alerts",
+    'confirm-exit': "Confirm Before Closing",
     "archipelago-log-bg": "Archipelago Log Background",
     "color-blind-mode": "Colorblind Mode",
     "want-legacy-models": "Toggle TTO Species Models*",
@@ -10075,3 +10084,4 @@ OptionDisabled = "Disabled"
 OptionRefresh = "Refresh"
 WinConditionMet = 'Congratulations, you have completed your goal! You may now talk to Flippy to redeem your reward!'
 RefreshDialogMsg = "Refreshing audio devices..."
+ConfirmExitPrompt = 'Are you sure you want to exit Toontown: Archipelago?'

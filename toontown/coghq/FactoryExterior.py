@@ -42,7 +42,7 @@ class FactoryExterior(BattlePlace.BattlePlace):
          State.State('battle', self.enterBattle, self.exitBattle, ['walk', 'teleportOut', 'died']),
          State.State('DFA', self.enterDFA, self.exitDFA, ['DFAReject', 'teleportOut', 'tunnelOut']),
          State.State('DFAReject', self.enterDFAReject, self.exitDFAReject, ['walk']),
-         State.State('teleportIn', self.enterTeleportIn, self.exitTeleportIn, ['walk']),
+         State.State('teleportIn', self.enterTeleportIn, self.exitTeleportIn, ['walk', 'WaitForBattle', 'battle']),
          State.State('teleportOut', self.enterTeleportOut, self.exitTeleportOut, ['teleportIn', 'final', 'WaitForBattle']),
          State.State('doorIn', self.enterDoorIn, self.exitDoorIn, ['walk']),
          State.State('doorOut', self.enterDoorOut, self.exitDoorOut, ['walk']),
@@ -97,7 +97,10 @@ class FactoryExterior(BattlePlace.BattlePlace):
         BattlePlace.BattlePlace.enterTunnelOut(self, requestStatus)
 
     def enterTeleportIn(self, requestStatus):
-        base.localAvatar.setPosHpr(-34, -350, 0, -28, 0, 0)
+        if 'resumePosHpr' in requestStatus and requestStatus['resumePosHpr']:
+            base.localAvatar.setPosHpr(*requestStatus['resumePosHpr'])
+        else:
+            base.localAvatar.setPosHpr(-34, -350, 0, -28, 0, 0)
         BattlePlace.BattlePlace.enterTeleportIn(self, requestStatus)
 
     def enterTeleportOut(self, requestStatus):

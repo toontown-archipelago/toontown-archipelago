@@ -72,7 +72,7 @@ class ToontownAIRepository(ToontownInternalRepository):
         ToontownInternalRepository.__init__(self, baseChannel, serverId, dcSuffix='AI')
         self.districtName = districtName
         self.doLiveUpdates = self.config.GetBool('want-live-updates', True)
-        # self.wantCogdominiums = self.config.GetBool('want-cogdominiums', True)
+        self.wantCogdominiums = self.config.GetBool('want-cogdominiums', True)
         self.wantEmblems = self.config.GetBool('want-emblems', True)
         self.useAllMinigames = self.config.GetBool('want-all-minigames', True)
         self.districtId = None
@@ -138,6 +138,17 @@ class ToontownAIRepository(ToontownInternalRepository):
         self.district = ToontownDistrictAI(self)
         self.district.setName(self.districtName)
         self.district.generateWithRequiredAndId(self.districtId, self.getGameDoId(), OTP_ZONE_ID_MANAGEMENT)
+
+        # Notify the GameServicesManager UD if this district AI disconnects/crashes.
+        gsmDclass = self.dclassesByName['TTGameServicesManager']
+        districtDownDg = gsmDclass.aiFormatUpdate(
+            'handleDistrictDown',
+            OTP_DO_ID_TOONTOWN_GAME_SERVICES_MANAGER,
+            OTP_DO_ID_TOONTOWN_GAME_SERVICES_MANAGER,
+            self.ourChannel,
+            [self.districtId],
+        )
+        self.addPostRemove(districtDownDg)
 
         # Claim ownership of that district...
         self.notify.info('Claiming ownership of district (%d)...' % self.districtId)
@@ -412,6 +423,7 @@ class ToontownAIRepository(ToontownInternalRepository):
         self.notify.info('Assigning initial Cog buildings and Field Offices...')
         for suitPlanner in self.suitPlanners.values():
             suitPlanner.assignInitialSuitBuildings()
+            suitPlanner.forceMissingCogdos(immediate=True)
 
     def incrementPopulation(self):
         self.districtStats.b_setAvatarCount(self.districtStats.getAvatarCount() + 1)

@@ -155,6 +155,10 @@ class DistributedMint(DistributedObject.DistributedObject):
             else:
                 room.getGeom().unstash()
 
+    def unstashAllRooms(self):
+        for room in self.allRooms:
+            room.getGeom().unstash()
+
     def setBossConfronted(self, avId):
         if avId == base.localAvatar.doId:
             return

@@ -44,7 +44,7 @@ class CogdoMazeLocalPlayer(CogdoMazePlayer):
          'squashed': False,
          'boss': False,
          'minion': False}
-        self.accept('control', self.controlKeyPressed)
+        self.accept(base.controls.JUMP, self.controlKeyPressed)
 
     def destroy(self):
         self.toon.showName()
@@ -58,6 +58,8 @@ class CogdoMazeLocalPlayer(CogdoMazePlayer):
         self.orthoWalk.stop()
         self.orthoWalk.destroy()
         del self.orthoWalk
+        if hasattr(self, 'cameraMgr') and self.cameraMgr:
+            self.cameraMgr.disable()
         CogdoMazePlayer.destroy(self)
 
     def __initCollisions(self):
@@ -132,9 +134,9 @@ class CogdoMazeLocalPlayer(CogdoMazePlayer):
     def enterDone(self):
         CogdoMazePlayer.enterDone(self)
         self._guiMgr.hideQuestArrow()
-        self.ignore('control')
+        self.ignore(base.controls.JUMP)
         self._guiMgr.setMessage('')
-        if self.exited == False:
+        if self.exited == False and self.toon.hp > 0:
             self.lostMemos()
 
     def exitDone(self):

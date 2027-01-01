@@ -1193,6 +1193,71 @@ class FacilityQuest(LocationBasedQuest):
         return self.isLocationMatch(location)
 
 
+class CogdoQuest(LocationBasedQuest):
+    trackCodes = ['l', 's']
+    trackNames = [TTLocalizer.Lawbot, TTLocalizer.Sellbot]
+
+    def __init__(self, id, quest):
+        LocationBasedQuest.__init__(self, id, quest)
+        self.checkNumFacilities(self.quest[1])
+        self.checkBuildingTrack(self.quest[2])
+
+    def getNumQuestItems(self):
+        return self.getNumCogdos()
+
+    def getNumCogdos(self):
+        return self.quest[1]
+
+    def getCogdoTrack(self):
+        return self.quest[2]
+
+    def getCompletionStatus(self, av, questDesc, npc = None):
+        questId, fromNpcId, toNpcId, rewardId, toonProgress = questDesc
+        questComplete = toonProgress >= self.getNumCogdos()
+        return getCompleteStatusWithNpc(questComplete, toNpcId, npc)
+
+    def getProgressString(self, avatar, questDesc):
+        if self.getCompletionStatus(avatar, questDesc) == COMPLETE:
+            return CompleteString
+        elif self.getNumCogdos() == 1:
+            return ''
+        else:
+            return TTLocalizer.QuestsCogdoQuestProgressString % {'progress': questDesc[4],
+             'num': self.getNumCogdos()}
+
+    def getObjectiveStrings(self):
+        count = self.getNumCogdos()
+        track = self.getCogdoTrack()
+        typeStr = '' if track == Any else self.trackNames[self.trackCodes.index(track)] + ' '
+        if count == 1:
+            text = TTLocalizer.QuestsCogdoQuestDesc % {'type': typeStr}
+        else:
+            text = TTLocalizer.QuestsCogdoQuestDescC % {'count': count, 'type': typeStr}
+        return (text,)
+
+    def getString(self):
+        return TTLocalizer.QuestsCogdoQuestString % self.getObjectiveStrings()[0]
+
+    def getSCStrings(self, toNpcId, progress):
+        if progress >= self.getNumCogdos():
+            return getFinishToonTaskSCStrings(toNpcId)
+        count = self.getNumCogdos()
+        track = self.getCogdoTrack()
+        typeStr = '' if track == Any else self.trackNames[self.trackCodes.index(track)] + ' '
+        if count == 1:
+            objective = TTLocalizer.QuestsCogdoQuestDesc % {'type': typeStr}
+        else:
+            objective = TTLocalizer.QuestsCogdoQuestDescI % {'type': typeStr}
+        location = self.getLocationName()
+        return TTLocalizer.QuestsCogdoQuestSCString % {'objective': objective, 'location': location}
+
+    def getHeadlineString(self):
+        return TTLocalizer.QuestsCogdoQuestHeadline
+
+    def doesCogdoCount(self, avId, location, track, avList):
+        return self.isLocationMatch(location) and (self.getCogdoTrack() == Any or self.getCogdoTrack() == track)
+
+
 class FactoryQuest(LocationBasedQuest):
     factoryTypeNames = {FT_FullSuit: TTLocalizer.Cog,
      FT_Leg: TTLocalizer.FactoryTypeLeg,
@@ -2604,8 +2669,8 @@ __AP_QUEST_DICT: Dict[int, APQuestDefinition] = {
     19104: APQuestDefinition((CogTrackQuest, Anywhere, 6, 'm'), 5058),
     19105: APQuestDefinition((CogTrackQuest, Anywhere, 6, 's'), 5058),
 
-    # Location Check #12 (TB) Defeat a 5 story building
-    19110: APQuestDefinition((BuildingQuest, Anywhere, 1, Any, 5), 5059),
+    # Location Check #12 (TB) Defeat a Field Office in The Brrrgh
+    19110: APQuestDefinition((CogdoQuest, ToontownGlobals.TheBrrrgh, 1, Any), 5059),
 
     ### DDL AP TASKS
 

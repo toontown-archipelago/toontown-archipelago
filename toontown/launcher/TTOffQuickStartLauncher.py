@@ -4,10 +4,12 @@ from panda3d.core import VirtualFileSystem, ConfigVariableList, Filename
 
 
 if __debug__:
-    from panda3d.core import loadPrcFile
+    import panda3d
+    from panda3d.core import loadPrcFile, getPluginPath
     loadPrcFile('config/common.prc')
     loadPrcFile('config/development.prc')
     loadPrcFile('config/production.prc')
+    getPluginPath().appendDirectory(Filename.fromOsSpecific(os.path.dirname(panda3d.__file__)))
 else:
     import sys
     sys.path = ['']

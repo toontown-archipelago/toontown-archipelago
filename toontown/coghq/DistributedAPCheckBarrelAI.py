@@ -134,3 +134,9 @@ class DistributedAPCheckBarrelAI(DistributedBarrelBaseAI.DistributedBarrelBaseAI
         ap_check_id: int = util.ap_location_name_to_id(self.getAPLocationMapping())
         if av:
             av.addCheckedLocation(ap_check_id)
+        for otherAvId in getattr(self.level, 'avIdList', []):
+            if otherAvId == avId:
+                continue
+            otherAv = self.air.doId2do.get(otherAvId)
+            if otherAv and getattr(otherAv, 'isDisconnected', 0):
+                otherAv.queueReconnectChecks([ap_check_id])

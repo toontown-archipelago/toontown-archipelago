@@ -22,8 +22,15 @@ class CogdoFlyingProgressGui(DirectFrame):
         return
 
     def destroy(self):
+        for marker in self._toonMarkers.values():
+            marker.removeNode()
+        self._toonMarkers.clear()
         self._laffMeterModel.removeNode()
         del self._laffMeterModel
+        self._model.removeNode()
+        del self._model
+        self._level = None
+        self._parent = None
         DirectFrame.destroy(self)
 
     def _initModel(self):
@@ -57,9 +64,9 @@ class CogdoFlyingProgressGui(DirectFrame):
         return
 
     def _getToonMarker(self, toon):
-        marker = self._laffMeterModel.find('**/' + toon.style.getType() + 'head')
+        marker = self._laffMeterModel.find('**/laffMeter_' + toon.style.getType())
         if marker.isEmpty():
-            marker = self._laffMeterModel.find('**/bunnyhead')
+            marker = self._laffMeterModel.find('**/laffMeter_rabbit')
         return marker
 
     def update(self):
@@ -143,7 +150,7 @@ class CogdoFlyingFuelGui(DirectFrame):
         self.setBlades(len(self.blades))
 
     def setBlades(self, fuelState):
-        if fuelState not in Globals.Gameplay.FuelStates:
+        if fuelState not in tuple(Globals.Gameplay.FuelStates):
             return
         numBlades = fuelState - 1
         if len(self.activeBlades) != numBlades:
@@ -188,8 +195,10 @@ class CogdoFlyingFuelGui(DirectFrame):
         self.healthBar.setSz(self.fuel)
 
     def destroy(self):
-        self.bladeNumberLabel.removeNode()
+        self.bladeNumberLabel.destroy()
         self.bladeNumberLabel = None
+        self._spinIval.clearToInitial()
+        del self._spinIval
         self._healthIval.clearToInitial()
         del self._healthIval
         self.healthBar = None
@@ -199,7 +208,7 @@ class CogdoFlyingFuelGui(DirectFrame):
         self.propellerHead = None
         del self.blades[:]
         del self.activeBlades[:]
-        self.gui.detachNode()
+        self.gui.removeNode()
         self.gui = None
         DirectFrame.destroy(self)
         return

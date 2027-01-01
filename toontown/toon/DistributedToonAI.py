@@ -1,9 +1,11 @@
+import json
 import math
 import os
 import uuid
 from typing import List, Tuple, Union, Any
 
 from otp.ai.AIBaseGlobal import *
+from otp.distributed.OtpDoGlobals import OTP_DO_ID_TOONTOWN_GAME_SERVICES_MANAGER
 from otp.otpbase import OTPGlobals
 from . import ToonDNA
 from toontown.suit import SuitDNA
@@ -44,6 +46,7 @@ from toontown.toonbase import ToontownAccessAI
 from toontown.catalog import CatalogAccessoryItem
 from . import ModuleListAI
 
+from toontown.archipelago.apclient.ap_client_enums import APClientEnums
 from toontown.archipelago.apclient.archipelago_session import ArchipelagoSession
 from ..archipelago.apclient.distributed_toon_apmessage_queue import DistributedToonAPMessageQueue
 from ..archipelago.apclient.distributed_toon_reward_queue import DistributedToonRewardQueue
@@ -92,6 +95,14 @@ class DistributedToonAI(DistributedPlayerAI.DistributedPlayerAI, DistributedSmoo
         if simbase.wantPets:
             PetLookerAI.PetLookerAI.__init__(self)
         self.air = air
+        self.isDisconnected = 0
+        self.graceTimedOut = 0
+        self.resumeContext = ''
+        self.savedPosHpr = None
+        self.currentInstanceInfo = None
+        self.lastClearedInstanceZone = None
+        self.pendingReconnectChecks = []
+        self.reconnectArchipelagoOnRejoin = False
         self.dna = ToonDNA.ToonDNA()
         self.inventory = None
         self.fishCollection = None
@@ -251,6 +262,7 @@ class DistributedToonAI(DistributedPlayerAI.DistributedPlayerAI, DistributedSmoo
         self.locationsToSend = []
 
         self.archipelago_session: ArchipelagoSession = None
+        self.debug_ap_logs = False
         self.apRewardQueue: DistributedToonRewardQueue = DistributedToonRewardQueue(self)
         self.apMessageQueue: DistributedToonAPMessageQueue = DistributedToonAPMessageQueue(self)
         self.deathReason: DeathReason = DeathReason.UNKNOWN
@@ -273,6 +285,16 @@ class DistributedToonAI(DistributedPlayerAI.DistributedPlayerAI, DistributedSmoo
             if self.WantOldGMNameBan:
                 self._checkOldGMName()
             messenger.send('avatarEntered', [self])
+            gsmDclass = self.air.dclassesByName.get('TTGameServicesManager')
+            if gsmDclass is not None:
+                dg = gsmDclass.aiFormatUpdate(
+                    'setAvatarDistrict',
+                    OTP_DO_ID_TOONTOWN_GAME_SERVICES_MANAGER,
+                    OTP_DO_ID_TOONTOWN_GAME_SERVICES_MANAGER,
+                    self.air.ourChannel,
+                    [self.doId, self.air.districtId],
+                )
+                self.air.send(dg)
 
             # Set a default for slot data to override astron's empty byte tuple thing?
             # If we don't do this, self.slotData will be: (b'',)
@@ -376,6 +398,11 @@ class DistributedToonAI(DistributedPlayerAI.DistributedPlayerAI, DistributedSmoo
         if self.locationTaskName:
             taskMgr.remove(self.locationTaskName)
             self.locationTaskName = None
+        if self.pendingReconnectChecks:
+            for checkId in self.pendingReconnectChecks:
+                if not self.hasCheckedLocation(checkId) and checkId not in self.locationsToSend:
+                    self.locationsToSend.append(checkId)
+            self.pendingReconnectChecks = []
         if self.locationsToSend:
             self.sendCheckedLocations(self.locationsToSend)
         taskName = self.uniqueName('cheesy-expires')
@@ -388,7 +415,9 @@ class DistributedToonAI(DistributedPlayerAI.DistributedPlayerAI, DistributedSmoo
         taskMgr.remove(taskName)
         taskName = 'next-bothDelivery-%s' % self.doId
         taskMgr.remove(taskName)
+        taskMgr.remove(self.uniqueName('flush-reconnect-checks'))
         self.stopToonUp()
+        self.stopDeathlinkDrain()
         del self.dna
         if self.inventory:
             self.inventory.unload()
@@ -771,6 +800,8 @@ class DistributedToonAI(DistributedPlayerAI.DistributedPlayerAI, DistributedSmoo
     def b_setBattleId(self, battleId):
         self.setBattleId(battleId)
         self.d_setBattleId(battleId)
+        if self.isDisconnected:
+            self.updateResumeContext()
 
     def d_setBattleId(self, battleId):
         if self.battleId >= 0:
@@ -1213,6 +1244,8 @@ class DistributedToonAI(DistributedPlayerAI.DistributedPlayerAI, DistributedSmoo
         self.sendUpdate('catalogGenAccessories', [self.doId])
 
     def takeDamage(self, hpLost, quietly=0, sendTotal=1):
+        if self.isDisconnected and not self.hpOwnedByBattle:
+            return
         if not self.immortalMode:
             if not quietly:
                 self.sendUpdate('takeDamage', [hpLost])
@@ -1883,6 +1916,9 @@ class DistributedToonAI(DistributedPlayerAI.DistributedPlayerAI, DistributedSmoo
     def playSound(self, sound):
         self.sendUpdate('playSound', [sound])
 
+    def sayRandomYaps(self):
+        self.sendUpdate('sayRandomYaps', [])
+
     def enableAPJump(self):
         self.sendUpdate('enableAPJump', [])
 
@@ -2520,6 +2556,12 @@ class DistributedToonAI(DistributedPlayerAI.DistributedPlayerAI, DistributedSmoo
         # Setting isLocalChange to false here prevents the refill from giving a positive ringlink
         self.addMoney(moneyPulled, isLocalChange=False)
 
+    def addBankInterest(self, percent):
+        currentBank = self.getBankMoney()
+        interestEarned = math.ceil(currentBank * (percent / 100))
+        newBank = min((currentBank + interestEarned), self.getMaxBankMoney())
+        self.b_setBankMoney(newBank)
+
     def b_setMoney(self, money):
         if bboard.get('autoRich-%s' % self.doId, False):
             money = self.getMaxMoney()
@@ -2638,6 +2680,12 @@ class DistributedToonAI(DistributedPlayerAI.DistributedPlayerAI, DistributedSmoo
     def stopToonUp(self):
         taskMgr.remove(self.uniqueName('safeZoneToonUp'))
         self.ignore(self.air.getAvatarExitEvent(self.getDoId()))
+
+    def getDeathlinkDrainTaskName(self):
+        return self.uniqueName('deathlink-drainTick')
+
+    def stopDeathlinkDrain(self):
+        taskMgr.remove(self.getDeathlinkDrainTaskName())
 
     def startToonUp(self, healFrequency):
         self.stopToonUp()
@@ -4842,7 +4890,7 @@ class DistributedToonAI(DistributedPlayerAI.DistributedPlayerAI, DistributedSmoo
         self.b_setMaxMoney(1000)
         self.b_setMoney(100)
         self.b_setBankMoney(0)
-        self.b_setMaxBankMoney(1000)
+        self.b_setMaxBankMoney(2500)
 
         # Activities
         self.b_setTickets(0)
@@ -5157,3 +5205,193 @@ class DistributedToonAI(DistributedPlayerAI.DistributedPlayerAI, DistributedSmoo
         self.b_setHat(hat, hatTex, 0)
         self.b_setGlasses(glasses, glassesTex, 0)
         self.d_setSystemMessage(0, "Updated your Accessories!")
+
+    def getDisconnectedState(self):
+        return self.isDisconnected
+
+    def d_setDisconnectedState(self, disconnected):
+        self.sendUpdate('setDisconnectedState', [disconnected])
+
+    def b_setDisconnectedState(self, disconnected):
+        self.setDisconnectedState(disconnected)
+        self.d_setDisconnectedState(disconnected)
+
+    def setDisconnectedState(self, disconnected):
+        disconnected = 1 if disconnected else 0
+        if disconnected == self.isDisconnected:
+            return
+        self.isDisconnected = disconnected
+        if disconnected:
+            taskMgr.remove(self.uniqueName('flush-reconnect-checks'))
+            self.stopDeathlinkDrain()
+            pos = self.getPos()
+            hpr = self.getHpr()
+            self.savedPosHpr = [pos.getX(), pos.getY(), pos.getZ(), hpr.getX(), hpr.getY(), hpr.getZ()]
+            self.b_setAnimState('Sleep', 1)
+            self.updateResumeContext()
+            if self.isPlayerControlled() and self.archipelago_session and self.archipelago_session.client.state != APClientEnums.DISCONNECTED:
+                self.reconnectArchipelagoOnRejoin = True
+                self.archipelago_session.handle_disconnect()
+                if self.air.archipelagoManager:
+                    self.air.archipelagoManager.updateToonInfo(self.doId, -1, 999)
+            else:
+                self.reconnectArchipelagoOnRejoin = False
+            messenger.send('avatarDisconnected-%d' % self.doId, [self.doId])
+        else:
+            self.graceTimedOut = 0
+            self.b_setResumeContext('')
+            self._announceArrival()
+            messenger.send('avatarReconnected-%d' % self.doId, [self.doId])
+            self.b_setAnimState('neutral', 1)
+            if self.reconnectArchipelagoOnRejoin and self.archipelago_session:
+                self.reconnectArchipelagoOnRejoin = False
+                lastSlot = self.getSlotName()
+                lastAddress = self.getArchipelagoIP()
+                if lastSlot and lastAddress and lastAddress != "archipelago.gg:":
+                    self.d_sendArchipelagoMessage(f"Trying to reconnect to {lastAddress} with slot name {lastSlot}...")
+                    self.archipelago_session.handle_slot(lastSlot)
+                    self.archipelago_session.handle_connect(lastAddress)
+            if self.pendingReconnectChecks:
+                taskMgr.remove(self.uniqueName('flush-reconnect-checks'))
+                taskMgr.doMethodLater(2.0, self.flushReconnectChecks, self.uniqueName('flush-reconnect-checks'))
+
+    def queueReconnectChecks(self, checkIds):
+        for checkId in checkIds:
+            if checkId is not None and checkId not in self.pendingReconnectChecks:
+                self.pendingReconnectChecks.append(checkId)
+
+    def flushReconnectChecks(self, task=None):
+        if self.pendingReconnectChecks:
+            checks = list(self.pendingReconnectChecks)
+            self.pendingReconnectChecks = []
+            self.addCheckedLocations(checks)
+        return Task.done
+
+    def setGraceTimedOut(self, flag):
+        self.graceTimedOut = 1 if flag else 0
+
+    def getResumeContext(self):
+        return self.resumeContext
+
+    def setResumeContext(self, context):
+        self.resumeContext = context
+
+    def d_setResumeContext(self, context):
+        self.sendUpdate('setResumeContext', [context])
+
+    def b_setResumeContext(self, context):
+        self.setResumeContext(context)
+        self.d_setResumeContext(context)
+
+    def setInstanceInfo(self, info):
+        self.currentInstanceInfo = info
+        self.lastClearedInstanceZone = None
+        if self.isDisconnected:
+            self.updateResumeContext()
+
+    def clearInstanceInfo(self, instanceDoId=None):
+        if instanceDoId is not None and self.currentInstanceInfo:
+            if self.currentInstanceInfo.get('doId') != instanceDoId:
+                return
+        if self.currentInstanceInfo:
+            self.lastClearedInstanceZone = self.currentInstanceInfo.get('zoneId')
+        self.currentInstanceInfo = None
+        if self.isDisconnected:
+            self.b_setResumeContext('')
+
+    def _validPosHpr(self, posHpr):
+        if not posHpr or len(posHpr) != 6:
+            return False
+        return all(isinstance(v, (int, float)) and math.isfinite(v) for v in posHpr)
+
+    def _validBattleId(self):
+        battleId = self.getBattleId()
+        if battleId and battleId not in self.air.doId2do:
+            return 0
+        return battleId
+
+    def updateResumeContext(self):
+        if self.hp <= 0:
+            self.b_setResumeContext('')
+            return
+        if self.currentInstanceInfo:
+            instDoId = self.currentInstanceInfo.get('doId')
+            instZoneId = self.currentInstanceInfo.get('zoneId', 0)
+            instHoodId = self.currentInstanceInfo.get('hoodId', 0)
+            instLoader = self.currentInstanceInfo.get('loader')
+            instWhere = self.currentInstanceInfo.get('where')
+            if (
+                (instDoId and instDoId not in self.air.doId2do)
+                or not instHoodId
+                or not instZoneId
+                or instZoneId in (OTPGlobals.QuietZone, OTPGlobals.UberZone)
+                or not instLoader
+                or not instWhere
+            ):
+                self.notify.warning('Clearing stale currentInstanceInfo for av %s: %s' % (self.doId, self.currentInstanceInfo))
+                self.clearInstanceInfo()
+            else:
+                ctx = {
+                    'shardId': self.air.districtId,
+                    'hoodId': instHoodId,
+                    'zoneId': instZoneId,
+                    'loader': instLoader,
+                    'where': instWhere,
+                    'extra': self.currentInstanceInfo.get('extra', {}),
+                    'battleId': self._validBattleId(),
+                }
+                if self._validPosHpr(self.savedPosHpr) and not self.currentInstanceInfo.get('resetPos', False):
+                    ctx['posHpr'] = self.savedPosHpr
+                self.b_setResumeContext(json.dumps(ctx))
+                return
+        if 100 <= self.zoneId < ToontownGlobals.DynamicZonesBegin and self.zoneId not in (OTPGlobals.QuietZone, OTPGlobals.UberZone):
+            try:
+                hoodId = ZoneUtil.getHoodId(self.zoneId)
+                loaderName = ZoneUtil.getLoaderName(self.zoneId)
+                whereName = ZoneUtil.getToonWhereName(self.zoneId)
+            except Exception as e:
+                self.notify.warning('Invalid zone %s in updateResumeContext for av %s: %s' % (self.zoneId, self.doId, e))
+                self.b_setResumeContext('')
+                return
+            if not hoodId or not loaderName or not whereName:
+                self.b_setResumeContext('')
+                return
+            if whereName == 'toonInterior' and self.zoneId == self.lastClearedInstanceZone:
+                self.b_setResumeContext('')
+                return
+            ctx = {
+                'shardId': self.air.districtId,
+                'hoodId': hoodId,
+                'zoneId': self.zoneId,
+                'loader': loaderName,
+                'where': whereName,
+                'extra': {},
+                'battleId': self._validBattleId(),
+            }
+            if whereName != 'playground' and self._validPosHpr(self.savedPosHpr):
+                ctx['posHpr'] = self.savedPosHpr
+            self.b_setResumeContext(json.dumps(ctx))
+            return
+        self.b_setResumeContext('')
+
+    def requestSameInstanceTeleport(self, targetAvId):
+        if self.battleId or self.isDisconnected:
+            self.sendUpdate('sameInstanceTeleportResponse', [targetAvId, 0, ''])
+            return
+        targetAv = self.air.doId2do.get(targetAvId)
+        if not isinstance(targetAv, DistributedToonAI) or targetAv is self:
+            self.sendUpdate('sameInstanceTeleportResponse', [targetAvId, 0, ''])
+            return
+        sameInstance = False
+        if self.currentInstanceInfo and targetAv.currentInstanceInfo:
+            if self.currentInstanceInfo.get('doId') == targetAv.currentInstanceInfo.get('doId') and self.currentInstanceInfo.get('zoneId') == targetAv.currentInstanceInfo.get('zoneId'):
+                sameInstance = True
+        elif self.zoneId == targetAv.zoneId and self.zoneId >= ToontownGlobals.DynamicZonesBegin:
+            sameInstance = True
+        if not sameInstance:
+            self.sendUpdate('sameInstanceTeleportResponse', [targetAvId, 0, ''])
+            return
+        pos = targetAv.getPos()
+        hpr = targetAv.getHpr()
+        payload = json.dumps({'posHpr': [pos.getX(), pos.getY(), pos.getZ(), hpr.getX(), hpr.getY(), hpr.getZ()]})
+        self.sendUpdate('sameInstanceTeleportResponse', [targetAvId, 1, payload])

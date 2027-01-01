@@ -37,6 +37,7 @@ class DistributedFactory(DistributedLevel.DistributedLevel, FactoryBase.FactoryB
     def generate(self):
         self.notify.debug('generate')
         DistributedLevel.DistributedLevel.generate(self)
+        bboard.post('factory', self)
         self.factoryViews = FactoryCameraViews.FactoryCameraViews(self)
         base.localAvatar.chatMgr.chatInputSpeedChat.addFactoryMenu()
         if __dev__:
@@ -44,6 +45,7 @@ class DistributedFactory(DistributedLevel.DistributedLevel, FactoryBase.FactoryB
         self.accept('SOSPanelEnter', self.handleSOSPanel)
 
     def delete(self):
+        bboard.removeIfEqual('factory', self)
         DistributedLevel.DistributedLevel.delete(self)
         base.localAvatar.chatMgr.chatInputSpeedChat.removeFactoryMenu()
         self.factoryViews.delete()

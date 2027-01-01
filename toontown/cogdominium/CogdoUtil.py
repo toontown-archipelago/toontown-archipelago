@@ -73,9 +73,10 @@ class CogdoGameMovie:
         self._dialogueLabel.reparentTo(hidden)
 
     def unload(self):
-        if self._ival is not None and self._ival.isPlaying():
-            self.finish()
-        self._ival = None
+        self._stopUpdateTask()
+        if self._ival is not None:
+            self._ival.clearToInitial()
+            self._ival = None
         self._dialogueLabel.removeNode()
         del self._dialogueLabel
         return
@@ -88,6 +89,7 @@ class CogdoGameMovie:
         self._ival.start(elapsedTime)
 
     def _startUpdateTask(self):
+        self._stopUpdateTask()
         self._task = taskMgr.add(self._updateTask, 'CogdoGameMovie_updateTask', 45)
 
     def _stopUpdateTask(self):

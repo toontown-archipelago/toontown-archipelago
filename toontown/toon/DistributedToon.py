@@ -61,6 +61,8 @@ from toontown.distributed import DelayDelete
 from otp.otpbase import OTPLocalizer
 from toontown.toontowngui import TeleportGUI
 from direct.showbase.InputStateGlobal import inputState
+from otp.otpbase.OTPLocalizer import CustomSCStrings
+import json
 import random
 import copy
 
@@ -94,6 +96,8 @@ class DistributedToon(DistributedPlayer.DistributedPlayer, Toon.Toon, Distribute
         Toon.Toon.__init__(self)
         DistributedSmoothNode.DistributedSmoothNode.__init__(self, cr)
         self.bFake = bFake
+        self.isDisconnected = 0
+        self.pendingResumeContext = None
         self.kart = None
         self._isGM = False
         self._gmType = None
@@ -232,12 +236,14 @@ class DistributedToon(DistributedPlayer.DistributedPlayer, Toon.Toon, Distribute
         self.rewardTier = 0
         self.alreadyNotified = False
         self.seed = random.randint(1, 2**32)  # Seed to use for various rng elements
+        self.wantedYaps = 0
         self.fishCollection = FishCollection.FishCollection()
         # empty collection
         self.setFishCollection([], [], [])
         return
 
     def disable(self):
+        taskMgr.remove(self.uniqueName('randomYap'))
         for soundSequence in self.soundSequenceList:
             soundSequence.finish()
 
@@ -1242,6 +1248,24 @@ class DistributedToon(DistributedPlayer.DistributedPlayer, Toon.Toon, Distribute
         if base.apSounds:
             soundEffect = base.loader.loadSfx(sound)
             base.playSfx(soundEffect)
+
+    def sayRandomYaps(self):
+        if getattr(base, 'localAvatar', None) == self:
+            taskMgr.remove(self.uniqueName('randomYap'))
+            yapAmount = random.randint(1,3)
+            self.wantedYaps += yapAmount
+            self.sayYap()
+
+    def sayYap(self, task=None):
+        if getattr(base, 'localAvatar', None) == self:
+            yapKey = random.choice(list(CustomSCStrings.keys()))
+            base.talkAssistant.sendOpenTalk(CustomSCStrings[yapKey])
+            self.wantedYaps -= 1
+            if self.wantedYaps > 0:
+                randYapTime = random.randint(3, 5)
+                taskMgr.doMethodLater(randYapTime, self.sayYap, self.uniqueName('randomYap'))
+        if task is not None:
+            return task.done
 
     def enableAPJump(self):
         if base.localAvatar == self:
@@ -3066,3 +3090,66 @@ class DistributedToon(DistributedPlayer.DistributedPlayer, Toon.Toon, Distribute
     # Note: This information is meaningless if self.usingColorProfile() is False.
     def getCurrentColorProfile(self) -> ColorProfile:
         return self.nametag.getColorProfile()
+
+    def setDisconnectedState(self, disconnected):
+        newState = 1 if disconnected else 0
+        if getattr(self, 'isDisconnected', 0) and not newState:
+            self._lastReconnectTime = globalClock.getRealTime()
+        self.isDisconnected = newState
+
+    def setResumeContext(self, context):
+        if context:
+            try:
+                self.pendingResumeContext = json.loads(context)
+            except Exception:
+                self.pendingResumeContext = None
+        else:
+            self.pendingResumeContext = None
+
+    def d_requestSameInstanceTeleport(self, targetAvId):
+        self.sendUpdate('requestSameInstanceTeleport', [targetAvId])
+
+    def sameInstanceTeleportResponse(self, targetAvId, available, payload):
+        messenger.send('sameInstanceTeleportResponse', [targetAvId, available])
+        if not available or not payload:
+            return
+        try:
+            data = json.loads(payload)
+            posHpr = data.get('posHpr')
+            if not posHpr or len(posHpr) != 6:
+                return
+        except Exception:
+            return
+        place = base.cr.playGame.getPlace() if getattr(base.cr, 'playGame', None) else None
+        wasWalk = place is not None and hasattr(place, 'fsm') and place.fsm.getCurrentState().getName() == 'walk'
+        usedStopped = False
+        if wasWalk:
+            if place.fsm.hasStateNamed('stopped'):
+                place.fsm.request('stopped')
+                usedStopped = True
+            else:
+                self.disableAvatarControls()
+        self.setTeleporting(True)
+
+        def onTeleportInDone():
+            self.setTeleporting(False)
+            if usedStopped and place is not None and hasattr(place, 'fsm') and place.fsm.getCurrentState().getName() == 'stopped':
+                place.fsm.request('walk')
+            elif wasWalk and not usedStopped:
+                self.enableAvatarControls()
+
+        def onTeleportOutDone():
+            if place is not None and hasattr(place, '_onResumeTeleportIn'):
+                place._onResumeTeleportIn()
+            self.setPosHpr(*posHpr)
+            self.startPosHprBroadcast()
+            self.d_broadcastPositionNow()
+            avatar = base.cr.doId2do.get(targetAvId)
+            if avatar is not None:
+                avatar.forceToTruePosition()
+                self.gotoNode(avatar)
+                self.b_teleportGreeting(targetAvId)
+            base.transitions.irisIn()
+            self.b_setAnimState('TeleportIn', 1, callback=onTeleportInDone)
+
+        self.b_setAnimState('TeleportOut', 1, callback=onTeleportOutDone)

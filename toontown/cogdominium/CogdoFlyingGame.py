@@ -82,7 +82,8 @@ class CogdoFlyingGame(DirectObject):
 
         del self.players[:]
         self.toonId2Player.clear()
-        del self.localPlayer
+        if hasattr(self, 'localPlayer'):
+            del self.localPlayer
         for eagle in self.legalEagles:
             eagle.destroy()
 
@@ -177,7 +178,9 @@ class CogdoFlyingGame(DirectObject):
 
         self.guiMgr.onstage()
         if not Globals.Dev.InfiniteTimeLimit:
-            self.guiMgr.startTimer(Globals.Gameplay.SecondsUntilGameOver, self._handleTimerExpired, keepHidden=False)
+            elapsed = max(0.0, globalClock.getRealTime() - self.distGame.getStartTime())
+            remaining = max(1.0, Globals.Gameplay.SecondsUntilGameOver - elapsed)
+            self.guiMgr.startTimer(remaining, self._handleTimerExpired, keepHidden=False)
 
     def exit(self):
         self.ignore(CogdoFlyingObstacle.EnterEventName)
@@ -194,6 +197,7 @@ class CogdoFlyingGame(DirectObject):
         self.ignore(CogdoFlyingLegalEagle.RequestAddTargetAgainEventName)
         self.ignore(CogdoFlyingLegalEagle.RequestRemoveTargetEventName)
         self.ignore(CogdoFlyingLocalPlayer.PlayWaitingMusicEventName)
+        self.ignore(CogdoFlyingGuiManager.StartRunningOutOfTimeMusicEventName)
         if __debug__ and base.config.GetBool('schellgames-dev', True):
             self.ignore('end')
             self.ignore('home')
@@ -225,18 +229,23 @@ class CogdoFlyingGame(DirectObject):
             player.unload()
 
     def setToonSad(self, toonId):
+        if toonId not in self.toonId2Player:
+            return
         player = self.toonId2Player[toonId]
         self.forceClearLegalEagleInterestInToon(toonId)
-        if player == self.localPlayer:
-            player.goSad()
-            self.exit()
-        else:
-            player.exit()
+        player.exit()
+        if hasattr(self, 'localPlayer') and player == self.localPlayer:
+            player.toon.unstash()
+            player.toon.show()
+            base.transitions.noTransitions()
+        player.toon.setAnimState('Sad')
 
     def setToonDisconnect(self, toonId):
+        if toonId not in self.toonId2Player:
+            return
         player = self.toonId2Player[toonId]
         self.forceClearLegalEagleInterestInToon(toonId)
-        if player == self.localPlayer:
+        if hasattr(self, 'localPlayer') and player == self.localPlayer:
             self.exit()
         else:
             player.exit()
@@ -299,7 +308,7 @@ class CogdoFlyingGame(DirectObject):
                 gatherable.pickUp(player.toon, elapsedTime)
                 player.handleEnterGatherable(gatherable, elapsedTime)
                 if gatherable.type in [Globals.Level.GatherableTypes.InvulPowerup]:
-                    if player.toon.isLocal():
+                    if player.toon.isLocal() and self.localPlayer.state not in ['WaitingForWin', 'Win']:
                         self.audioMgr.playMusic('invul')
         else:
             self.notify.warning('Trying to pickup gatherable nonetype:%s' % pickupNum)
@@ -311,11 +320,13 @@ class CogdoFlyingGame(DirectObject):
             player = self.toonId2Player[toonId]
             if player.isBuffActive(pickupType):
                 if pickupType in [Globals.Level.GatherableTypes.InvulPowerup]:
-                    if self.guiMgr.isTimeRunningOut():
-                        self.audioMgr.playMusic('timeRunningOut')
-                    else:
-                        self.audioMgr.playMusic('normal')
-                    player.handleDebuffPowerup(pickupType, elapsedTime)
+                    if player.toon.isLocal() and self.localPlayer.state not in ['WaitingForWin', 'Win', 'Inactive']:
+                        if self.guiMgr.isTimeRunningOut():
+                            self.audioMgr.playMusic('timeRunningOut')
+                        else:
+                            self.audioMgr.playMusic('normal')
+                    if player.state != 'Inactive':
+                        player.handleDebuffPowerup(pickupType, elapsedTime)
 
     def handleLocalToonEnterLegalEagle(self, eagle, collEntry):
         if not self.localPlayer.isEnemyHitting() and not self.localPlayer.isInvulnerable():
@@ -349,10 +360,11 @@ class CogdoFlyingGame(DirectObject):
         taskMgr.remove(CogdoFlyingGame.UpdateTaskName)
 
     def handleTimeRunningOut(self):
-        if self.localPlayer.state not in ['WaitingForWin']:
+        if self.localPlayer.state not in ['WaitingForWin', 'Win', 'Inactive']:
             self.audioMgr.playMusic('timeRunningOut')
-        self.guiMgr.presentTimerGui()
-        self.guiMgr.setTemporaryMessage(TTLocalizer.CogdoFlyingGameTimeIsRunningOut)
+        if self.localPlayer.state != 'Inactive':
+            self.guiMgr.presentTimerGui()
+            self.guiMgr.setTemporaryMessage(TTLocalizer.CogdoFlyingGameTimeIsRunningOut)
 
     def handlePlayWaitingMusic(self):
         self.audioMgr.playMusic('waiting')
@@ -465,8 +477,9 @@ class CogdoFlyingGame(DirectObject):
         dt = globalClock.getDt()
         self.localPlayer.update(dt)
         self.level.update(dt)
-        for eagle in self.legalEagles:
-            eagle.update(dt, self.localPlayer)
+        if self.localPlayer.state != 'Inactive':
+            for eagle in self.legalEagles:
+                eagle.update(dt, self.localPlayer)
 
         self.guiMgr.update()
         return Task.cont

@@ -135,7 +135,10 @@ class DistributedStageRoomAI(DistributedLevelAI.DistributedLevelAI, StageRoomBas
         for toon in activeVictors:
             ap_check_id = get_facility_id(self.stageId)
             if ap_check_id >= 0:
-                toon.addCheckedLocation(ap_check_id)
+                if getattr(toon, 'isDisconnected', 0):
+                    toon.queueReconnectChecks([ap_check_id])
+                else:
+                    toon.addCheckedLocation(ap_check_id)
             simbase.air.questManager.toonDefeatedStage(toon, self.stageId, activeVictors)
 
         return

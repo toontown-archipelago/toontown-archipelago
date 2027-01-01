@@ -48,6 +48,7 @@ class CogdoExecutiveSuiteIntro(CogdoGameMovie):
         suit.reparentTo(self.toonHead)
         for part in suit.getHeadParts():
             part.hide()
+        self.suit = suit
 
     def load(self):
         self.notify.debug('load()')
@@ -130,10 +131,17 @@ class CogdoExecutiveSuiteIntro(CogdoGameMovie):
         del self.bg
         self.chatBubble.removeNode()
         del self.chatBubble
+        if hasattr(self, 'suit') and self.suit:
+            self.suit.delete()
+            del self.suit
+        self.toonHead.clearClipPlane()
+        self.clipPlane.removeNode()
+        del self.clipPlane
+        self._toonDialogueSfx = None
         self.toonHead.stopBlink()
         self.toonHead.stop()
-        self.toonHead.removeNode()
         self.toonHead.delete()
         del self.toonHead
+        del self.toonDNA
         CogdoGameMovie.unload(self)
         return

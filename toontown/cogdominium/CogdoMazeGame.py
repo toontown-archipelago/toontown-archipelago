@@ -87,7 +87,8 @@ class CogdoMazeGame(DirectObject):
             self.guiMgr.mazeMapGui.addWaterCooler(*tpos)
             self._collNode2waterCooler[waterCooler.collNode] = waterCooler
 
-        self.pickups = []
+        self.pickups = {}
+        self._nextPickupSerial = 0
         self.gagModel = CogdoUtil.loadMazeModel('waterBalloon')
         self._movie = CogdoMazeGameIntro(self.maze, self._exit, self.distGame.randomNumGen)
         self._movie.load()
@@ -145,9 +146,14 @@ class CogdoMazeGame(DirectObject):
 
         del self.players
         del self.toonId2Player
-        del self.localPlayer
-        for pickup in self.pickups:
+        if hasattr(self, 'localPlayer'):
+            del self.localPlayer
+        if hasattr(self, '_movie') and self._movie:
+            self._movie.unload()
+            del self._movie
+        for pickup in self.pickups.values():
             pickup.destroy()
+        self.pickups.clear()
 
         self._destroyAudio()
         del self.distGame
@@ -178,6 +184,9 @@ class CogdoMazeGame(DirectObject):
             player.request('Ready')
 
     def startFinish(self):
+        if hasattr(self, '_movie') and self._movie:
+            self._movie.unload()
+            del self._movie
         self._movie = CogdoMazeGameFinish(self.localPlayer, self._exit)
         self._movie.load()
         self._movie.play()
@@ -250,7 +259,8 @@ class CogdoMazeGame(DirectObject):
             taskMgr.remove(timeoutTask)
 
         self.finished = True
-        self.localPlayer.handleGameExit()
+        if getattr(self, 'localPlayer', None):
+            self.localPlayer.handleGameExit()
         for player in self.players:
             player.request('Done')
 
@@ -296,7 +306,7 @@ class CogdoMazeGame(DirectObject):
         self.__updateGags()
         if Globals.QuakeSfxEnabled:
             self.__updateQuakeSound()
-        for pickup in self.pickups:
+        for pickup in self.pickups.values():
             pickup.update(dt)
 
         MazeSuit.thinkSuits(self.suits, self.distGame.getStartTime())
@@ -321,14 +331,16 @@ class CogdoMazeGame(DirectObject):
         shake = self.localPlayer.getCameraShake()
         if shake < 1.0:
             shake = 1.0
-        volume = 3.0 * shake / Globals.CameraShakeMax
-        if volume > 3.0:
-            volume = 3.0
+        volume = 1.5 * shake / Globals.CameraShakeMax
+        if volume > 1.5:
+            volume = 1.5
         if self._quakeSfx1.getAudioSound().status() != self._quakeSfx1.getAudioSound().PLAYING:
             self._quakeSfx1.loop(volume=volume)
         else:
             self._quakeSfx1.getAudioSound().setVolume(volume)
         volume = shake * shake / Globals.CameraShakeMax
+        if volume > 1.5:
+            volume = 1.5
         if not self.hackTemp and self._quakeSfx2.getAudioSound().status() != self._quakeSfx2.getAudioSound().PLAYING:
             taskMgr.doMethodLater(1.5, self._quakeSfx2.loop, 'loopSecondQuakeSound', extraArgs=[])
             self.hackTemp = True
@@ -445,6 +457,8 @@ class CogdoMazeGame(DirectObject):
         player.equipGag()
 
     def handleLocalToonMeetsWaterCooler(self, collEntry):
+        if self.localPlayer.state != 'Normal':
+            return
         if self.localPlayer.equippedGag != None:
             return
         if self.lastBalloonTimestamp and globalClock.getFrameTime() - self.lastBalloonTimestamp < Globals.BalloonDelay:
@@ -520,21 +534,30 @@ class CogdoMazeGame(DirectObject):
         self.localPlayer.handleToonEntersDoor(toonId, self._exit)
         player.request('Done')
 
+    def setNextPickupSerial(self, nextSerial):
+        self._nextPickupSerial = max(self._nextPickupSerial, nextSerial)
+
     def generatePickup(self, x, y):
-        pickup = CogdoMemo(len(self.pickups), pitch=-90)
-        self.pickups.append(pickup)
+        serialNum = self._nextPickupSerial
+        self._nextPickupSerial += 1
+        pickup = CogdoMemo(serialNum, pitch=-90)
+        self.pickups[serialNum] = pickup
         pickup.reparentTo(self.maze.maze)
         pickup.setPos(x, y, 1)
         pickup.enable()
 
     def handleLocalToonMeetsPickup(self, pickup):
+        if self.localPlayer.state != 'Normal':
+            return
         pickup.disable()
         self.distGame.d_sendRequestPickUp(pickup.serialNum)
 
     def pickUp(self, toonId, pickupNum, elapsedTime = 0.0):
         self.notify.debugCall()
-        player = self.toonId2Player[toonId]
-        pickup = self.pickups[pickupNum]
+        player = self.toonId2Player.get(toonId)
+        pickup = self.pickups.get(pickupNum)
+        if player is None or pickup is None:
+            return
         if not pickup.wasPickedUp():
             pickup.pickUp(player.toon, elapsedTime)
             self.localPlayer.handlePickUp(toonId)
@@ -554,6 +577,8 @@ class CogdoMazeGame(DirectObject):
         self.guiMgr.mazeMapGui.addToon(player.toon, x, y)
 
     def handleLocalToonEntersDoor(self, door):
+        if self.localPlayer.state != 'Normal':
+            return
         localToonId = self.localPlayer.toon.doId
         if self._exit.isOpen():
             self.distGame.d_sendRequestAction(Globals.GameActions.EnterDoor, 0)
@@ -566,15 +591,18 @@ class CogdoMazeGame(DirectObject):
                 self.distGame.d_sendRequestAction(Globals.GameActions.RevealDoor, 0)
 
     def handleToonWentSad(self, toonId):
-        if toonId == self.localPlayer.toon.doId:
-            for player in self.players:
-                player.removeGag()
-
-        elif toonId in list(self.toonId2Player.keys()):
-            player = self.toonId2Player[toonId]
+        if not hasattr(self, 'localPlayer'):
+            return
+        player = self.toonId2Player.get(toonId)
+        if player:
             player.removeGag()
+            if player.state in ('Normal', 'Hit'):
+                player.request('Done')
+            player.toon.setAnimState('Sad')
 
     def handleToonDisconnected(self, toonId):
+        if not hasattr(self, 'localPlayer'):
+            return
         if toonId == self.localPlayer.toon.doId:
             pass
         elif toonId in list(self.toonId2Player.keys()):

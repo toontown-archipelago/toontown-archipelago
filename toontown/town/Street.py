@@ -135,6 +135,8 @@ class Street(BattlePlace.BattlePlace):
             lightsOn.start()
         self.accept('doorDoneEvent', self.handleDoorDoneEvent)
         self.accept('DistributedDoor_doorTrigger', self.handleDoorTrigger)
+        if requestStatus['zoneId'] not in self.loader.nodeDict and self.loader.nodeDict:
+            requestStatus['zoneId'] = min(self.loader.nodeDict.keys())
         self.enterZone(requestStatus['zoneId'])
         self.tunnelOriginList = base.cr.hoodMgr.addLinkTunnelHooks(self, self.loader.nodeList, self.zoneId)
         self.fsm.request(requestStatus['how'], [requestStatus])
@@ -228,36 +230,66 @@ class Street(BattlePlace.BattlePlace):
         self.enterZone(requestStatus['zoneId'])
         BattlePlace.BattlePlace.enterTunnelIn(self, requestStatus)
 
+    def _findPlaygroundTunnelAndZone(self):
+        safeZoneId = ZoneUtil.getSafeZoneId(self.loader.branchZone)
+        suffix = '_%d' % safeZoneId
+        targetOrigin = None
+        for origin in self.tunnelOriginList:
+            if origin.getName().endswith(suffix):
+                targetOrigin = origin
+                break
+        if targetOrigin is None and self.tunnelOriginList:
+            targetOrigin = self.tunnelOriginList[0]
+        targetZone = None
+        if targetOrigin is not None:
+            for groupNode in self.loader.nodeList:
+                if not groupNode.find('**/linktunnel_*%s*' % suffix).isEmpty():
+                    targetZone = self.loader.nodeToZone.get(groupNode)
+                    break
+            if targetZone is None:
+                for groupNode in self.loader.nodeList:
+                    if not groupNode.find('**/linktunnel*').isEmpty():
+                        targetZone = self.loader.nodeToZone.get(groupNode)
+                        break
+        return (targetOrigin, targetZone)
+
     def enterTeleportIn(self, requestStatus):
         teleportDebug(requestStatus, 'Street.enterTeleportIn(%s)' % (requestStatus,))
         zoneId = requestStatus['zoneId']
         self._ttfToken = self.addSetZoneCompleteCallback(Functor(self._teleportToFriend, requestStatus))
-        self.enterZone(zoneId)
+        if requestStatus.get('avId', -1) == -1 and 'resumePosHpr' not in requestStatus and 'battleId' not in requestStatus:
+            tunnelOrigin, tunnelZone = self._findPlaygroundTunnelAndZone()
+            if tunnelZone is not None:
+                zoneId = tunnelZone
+                requestStatus['zoneId'] = zoneId
+            self.enterZone(zoneId)
+            if tunnelOrigin is not None:
+                base.localAvatar.setPosHpr(tunnelOrigin, 0, 12, 0, 0, 0, 0)
+        else:
+            self.enterZone(zoneId)
         BattlePlace.BattlePlace.enterTeleportIn(self, requestStatus)
 
     def _teleportToFriend(self, requestStatus):
         avId = requestStatus['avId']
         hoodId = requestStatus['hoodId']
-        zoneId = requestStatus['zoneId']
-        if avId != -1:
-            if avId not in base.cr.doId2do:
-                teleportDebug(requestStatus, "couldn't find friend %s" % avId)
-                handle = base.cr.identifyFriend(avId)
-                if handle is not None:
-                    # Try to find the best possible place to spawn in the friend's zone
-                    requestStatus['where'] = 'street'
-                    self.fsm.request('teleportIn', [requestStatus])
-                else:
-                    # if the friend is still not found, teleport to the playground
-                    requestStatus = {'how': 'teleportIn',
-                    'hoodId': hoodId,
-                    'zoneId': hoodId,
-                    'shardId': None,
-                    'loader': 'safeZoneLoader',
-                    'where': 'playground',
-                    'avId': avId}
-                    self.fsm.request('final')
-                    self.__teleportOutDone(requestStatus)
+        if avId != -1 and avId not in base.cr.doId2do:
+            teleportDebug(requestStatus, "couldn't find friend %s" % avId)
+            handle = base.cr.identifyFriend(avId)
+            if handle is not None:
+                # Try to find the best possible place to spawn in the friend's zone
+                requestStatus['where'] = 'street'
+                return
+            requestStatus = {
+                'how': 'teleportIn',
+                'hoodId': hoodId,
+                'zoneId': hoodId,
+                'shardId': None,
+                'loader': 'safeZoneLoader',
+                'where': 'playground',
+                'avId': -1,
+            }
+            self.fsm.request('final')
+            self.__teleportOutDone(requestStatus)
         return
 
     def exitTeleportIn(self):

@@ -1,5 +1,6 @@
 import random
 from direct.distributed.ClockDelta import globalClockDelta
+from toontown.archipelago.definitions.death_reason import DeathReason
 from .DistCogdoGameAI import DistCogdoGameAI
 from . import CogdoFlyingGameGlobals as Globals
 
@@ -13,6 +14,7 @@ class DistCogdoFlyingGameAI(DistCogdoGameAI):
         DistCogdoGameAI.__init__(self, air, id)
         self.toonsOnEndPlatform = []
         self.toonsInWinState = []
+        self.toonsExpectedInWinState = []
         self.eagleId2targetIds = {}
         self.pickups = []
         self.memoCount = 0
@@ -42,16 +44,24 @@ class DistCogdoFlyingGameAI(DistCogdoGameAI):
         DistCogdoGameAI.delete(self)
 
     def areAllToonsOnPlatform(self):
-        if self.getNumPlayers() == 0:
+        toonIds = self.getConnectedActiveToonIds()
+        if not toonIds:
             return False
 
-        return self.getNumPlayers() == len(self.toonsOnEndPlatform)
+        return all(toonId in self.toonsOnEndPlatform for toonId in toonIds)
 
     def areAllToonsInWinState(self):
-        if self.getNumPlayers() == 0:
+        toonIds = self.getConnectedActiveToonIds()
+        if self.broadcastedGotoWinState:
+            activeConnected = set(toonIds)
+            expected = [toonId for toonId in self.toonsExpectedInWinState if toonId in activeConnected]
+            if not expected:
+                return bool(self.getActiveToonIds())
+            return all(toonId in self.toonsInWinState for toonId in expected)
+        if not toonIds:
             return False
 
-        return self.getNumPlayers() == len(self.toonsInWinState)
+        return all(toonId in self.toonsInWinState for toonId in toonIds)
 
     def getCurrentNetworkTime(self):
         return globalClockDelta.localToNetworkTime(globalClock.getRealTime())
@@ -86,12 +96,18 @@ class DistCogdoFlyingGameAI(DistCogdoGameAI):
         return 0
 
     def updateGotoWinState(self):
+        if not self._gameState:
+            return
         if not (self.broadcastedGotoWinState) and self.areAllToonsOnPlatform():
             self.forceDebuffAll()
             self.broadcastedGotoWinState = True
+            self.toonsExpectedInWinState = list(self.toonsOnEndPlatform)
+            self._interior.awardFieldOfficeCheck('flying')
             self.d_broadcastDoAction(Globals.AI.GameActions.GotoWinState)
 
     def updateGameFinished(self):
+        if not self._gameState:
+            return
         if not (self.broadcastedGameFinished) and self.areAllToonsInWinState():
             self.broadcastedGameFinished = True
             self._handleGameFinished()
@@ -144,15 +160,16 @@ class DistCogdoFlyingGameAI(DistCogdoGameAI):
             self.memoCount = 0
         elif action == Globals.AI.GameActions.Died:
             self.toonDied(av)
-            self.sendUpdate('toonDied', [
-                senderId,
-                self.getCurrentNetworkTime()])
+            if self.isGenerated() and not self.isDeleted() and self._gameState:
+                self.sendUpdate('toonDied', [
+                    senderId,
+                    self.getCurrentNetworkTime()])
         elif action == Globals.AI.GameActions.Spawn:
             self.sendUpdate('toonSpawn', [
                 senderId,
                 self.getCurrentNetworkTime()])
         elif action == Globals.AI.GameActions.SetBlades:
-            if data in Globals.Gameplay.FuelStates:
+            if data in tuple(Globals.Gameplay.FuelStates):
                 self.sendUpdate('toonSetBlades', [
                     senderId,
                     data])
@@ -169,7 +186,7 @@ class DistCogdoFlyingGameAI(DistCogdoGameAI):
         if not self._validateSenderId(senderId) or not self._isPlayingGame(senderId):
             return False
 
-        if pickupType not in Globals.Level.GatherableTypes:
+        if pickupType not in tuple(Globals.Level.GatherableTypes):
             self._reportSuspiciousEvent(senderId, 'Client %s has requested an illegal pickup type: %s.' % (senderId, pickupType))
             return False
 
@@ -177,8 +194,9 @@ class DistCogdoFlyingGameAI(DistCogdoGameAI):
             if pickupNum not in self.pickups:
                 self.pickups.append(pickupNum)
                 self.memoCount += 1
+                if self.memoCount >= 20:
+                    self._interior.awardFieldOfficeCheck('memos_20')
                 self.d_broadcastPickup(senderId, pickupNum, self.getCurrentNetworkTime())
-
         else:
             self.d_broadcastPickup(senderId, pickupNum, self.getCurrentNetworkTime())
             if pickupType == Globals.Level.GatherableTypes.LaffPowerup:
@@ -189,6 +207,7 @@ class DistCogdoFlyingGameAI(DistCogdoGameAI):
     def damageToon(self, av, damageDict):
         safezoneId = self.getSafezoneId()
         if safezoneId in damageDict:
+            av.setDeathReason(DeathReason.FO_FLYING)
             av.takeDamage(damageDict[safezoneId], quietly = 0)
         else:
             self.notify.warning('Safezone Id: %s is not in flying game damage dictionary' % safezoneId)
@@ -230,7 +249,7 @@ class DistCogdoFlyingGameAI(DistCogdoGameAI):
             Globals.Level.GatherableTypes.InvulPowerup])
 
     def forceDebuffAll(self):
-        tasks = taskMgr.getTasksMatching(DistCogdoFlyingGameAI.InvulBuffRemoveTaskName % '*')
+        tasks = taskMgr.getTasksMatching(self.uniqueName(DistCogdoFlyingGameAI.InvulBuffRemoveTaskName % '*'))
         for task in tasks:
             taskMgr.remove(task.getName())
 
@@ -249,17 +268,19 @@ class DistCogdoFlyingGameAI(DistCogdoGameAI):
         if eagleId not in self.eagleId2targetIds:
             self.eagleId2targetIds[eagleId] = [
                 toonId]
-            if not taskMgr.hasTaskNamed(DistCogdoFlyingGameAI.EagleExitCooldownTaskName % eagleId):
+            if not taskMgr.hasTaskNamed(self.uniqueName(DistCogdoFlyingGameAI.EagleExitCooldownTaskName % eagleId)):
                 taskMgr.doMethodLater(self.getLegalEagleAttackRoundTime(), self.d_broadcastEagleExitCooldown, self.uniqueName(DistCogdoFlyingGameAI.EagleExitCooldownTaskName % eagleId), extraArgs = [
                     eagleId])
 
             self.d_broadcastToonSetAsEagleTarget(toonId, eagleId, networkTime)
-        else:
+        elif toonId not in self.eagleId2targetIds[eagleId]:
             self.eagleId2targetIds[eagleId].append(toonId)
 
     def b_toonClearAsEagleTarget(self, toonId, eagleId, networkTime):
         if eagleId in self.eagleId2targetIds:
             toonIds = self.eagleId2targetIds[eagleId]
+            if toonId not in toonIds:
+                return
             toonIds.remove(toonId)
             self.d_broadcastToonClearAsEagleTarget(toonId, eagleId, networkTime)
             if len(toonIds) == 0:
@@ -291,30 +312,53 @@ class DistCogdoFlyingGameAI(DistCogdoGameAI):
             networkTime])
 
     def enterGame(self):
-        DistCogdoGameAI.enterGame(self)
+        if not DistCogdoGameAI.enterGame(self):
+            return
         self._gameState = True
 
     def handleGameTimerExpired(self):
         self._handleGameFinished()
 
+    def _clearToonFromEagles(self, toonId):
+        for eagleId, toonIds in list(self.eagleId2targetIds.items()):
+            if toonId in toonIds:
+                self.b_toonClearAsEagleTarget(toonId, eagleId, self.getCurrentNetworkTime())
+
     def handleToonDisconnected(self, toonId):
         DistCogdoGameAI.handleToonDisconnected(self, toonId)
+        self._clearToonFromEagles(toonId)
         if toonId in self.toonsOnEndPlatform:
             self.toonsOnEndPlatform.remove(toonId)
 
         if toonId in self.toonsInWinState:
             self.toonsInWinState.remove(toonId)
 
+        if toonId in self.toonsExpectedInWinState:
+            self.toonsExpectedInWinState.remove(toonId)
+
+        self.updateGotoWinState()
+        self.updateGameFinished()
+
+    def handleToonTemporarilyDisconnected(self, toonId):
+        self._clearToonFromEagles(toonId)
+        if toonId in self.toonsOnEndPlatform:
+            self.toonsOnEndPlatform.remove(toonId)
+        if toonId in self.toonsExpectedInWinState:
+            self.toonsExpectedInWinState.remove(toonId)
         self.updateGotoWinState()
         self.updateGameFinished()
 
     def handleToonWentSad(self, toonId):
         DistCogdoGameAI.handleToonWentSad(self, toonId)
+        self._clearToonFromEagles(toonId)
         if toonId in self.toonsOnEndPlatform:
             self.toonsOnEndPlatform.remove(toonId)
 
         if toonId in self.toonsInWinState:
             self.toonsInWinState.remove(toonId)
+
+        if toonId in self.toonsExpectedInWinState:
+            self.toonsExpectedInWinState.remove(toonId)
 
         self.updateGotoWinState()
         self.updateGameFinished()
@@ -326,8 +370,8 @@ class DistCogdoFlyingGameAI(DistCogdoGameAI):
             taskMgr.remove(self._gameTimerExpiredTask)
             del self._gameTimerExpiredTask
 
-        taskMgr.removeTasksMatching(DistCogdoFlyingGameAI.InvulBuffRemoveTaskName % '*')
-        taskMgr.removeTasksMatching(DistCogdoFlyingGameAI.EagleExitCooldownTaskName % '*')
+        taskMgr.removeTasksMatching(self.uniqueName(DistCogdoFlyingGameAI.InvulBuffRemoveTaskName % '*'))
+        taskMgr.removeTasksMatching(self.uniqueName(DistCogdoFlyingGameAI.EagleExitCooldownTaskName % '*'))
         for toonId in self.toonId2buffList:
             del self.toonId2buffList[toonId][:]
 
@@ -336,6 +380,7 @@ class DistCogdoFlyingGameAI(DistCogdoGameAI):
         del self.pickups[:]
         del self.toonsOnEndPlatform[:]
         del self.toonsInWinState[:]
+        del self.toonsExpectedInWinState[:]
 
     def enterFinish(self):
         DistCogdoGameAI.enterFinish(self)
