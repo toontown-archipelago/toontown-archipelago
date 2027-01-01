@@ -336,7 +336,7 @@ class LocationPage(ShtikerPage.ShtikerPage):
             if not hard_logic_check:
                 self.logicalLocations += 1
 
-        self.locationsPossible = {**priorityMissingLocations, **missingLocations, **taskMissingLocations, **doodleMissingLocations, **cattlelogMissingLocations, **flowerMissingLocations, **treeMissingLocations}
+        self.locationsPossible = {**priorityMissingLocations, **missingLocations, **flowerMissingLocations, **treeMissingLocations, **cattlelogMissingLocations, **taskMissingLocations, **doodleMissingLocations}
 
     def get_disabled_location_types(self) -> set[locations.ToontownLocationType]:
         """
