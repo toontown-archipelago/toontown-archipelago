@@ -15,7 +15,7 @@ class CogdoFlyingLevelQuadrant:
         self._model.reparentTo(self._root)
         self._root.reparentTo(parent)
         self._visible = True
-        self.platforms = {}
+        self.platforms = []
         self.gatherables = []
         self.obstacles = []
         self._playing = False
@@ -59,17 +59,18 @@ class CogdoFlyingLevelQuadrant:
         self._model.flattenMedium()
 
     def _initPlatforms(self, parent):
-        for platform in list(self.platforms.values()):
+        for platform in self.platforms:
             platform.destroy()
+        self.platforms.clear()
         platformModels = self._model.findAllMatches('**/%s' % Globals.Level.PlatformName)
         for platformModel in platformModels:
             platform = CogdoFlyingPlatform(platformModel, parent=parent)
-            name = platform.getName()
-            self.platforms[name] = platform
+            self.platforms.append(platform)
 
     def _destroyPlatforms(self):
-        for platform in list(self.platforms.values()):
+        for platform in self.platforms:
             platform.destroy()
+        self.platforms.clear()
 
         del self.platforms
 

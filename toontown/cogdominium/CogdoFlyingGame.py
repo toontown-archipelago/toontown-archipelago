@@ -178,7 +178,9 @@ class CogdoFlyingGame(DirectObject):
 
         self.guiMgr.onstage()
         if not Globals.Dev.InfiniteTimeLimit:
-            self.guiMgr.startTimer(Globals.Gameplay.SecondsUntilGameOver, self._handleTimerExpired, keepHidden=False)
+            elapsed = max(0.0, globalClock.getRealTime() - self.distGame.getStartTime())
+            remaining = max(1.0, Globals.Gameplay.SecondsUntilGameOver - elapsed)
+            self.guiMgr.startTimer(remaining, self._handleTimerExpired, keepHidden=False)
 
     def exit(self):
         self.ignore(CogdoFlyingObstacle.EnterEventName)
@@ -243,7 +245,7 @@ class CogdoFlyingGame(DirectObject):
             return
         player = self.toonId2Player[toonId]
         self.forceClearLegalEagleInterestInToon(toonId)
-        if player == self.localPlayer:
+        if hasattr(self, 'localPlayer') and player == self.localPlayer:
             self.exit()
         else:
             player.exit()
@@ -318,12 +320,13 @@ class CogdoFlyingGame(DirectObject):
             player = self.toonId2Player[toonId]
             if player.isBuffActive(pickupType):
                 if pickupType in [Globals.Level.GatherableTypes.InvulPowerup]:
-                    if player.toon.isLocal() and self.localPlayer.state not in ['WaitingForWin', 'Win']:
+                    if player.toon.isLocal() and self.localPlayer.state not in ['WaitingForWin', 'Win', 'Inactive']:
                         if self.guiMgr.isTimeRunningOut():
                             self.audioMgr.playMusic('timeRunningOut')
                         else:
                             self.audioMgr.playMusic('normal')
-                    player.handleDebuffPowerup(pickupType, elapsedTime)
+                    if player.state != 'Inactive':
+                        player.handleDebuffPowerup(pickupType, elapsedTime)
 
     def handleLocalToonEnterLegalEagle(self, eagle, collEntry):
         if not self.localPlayer.isEnemyHitting() and not self.localPlayer.isInvulnerable():
@@ -357,10 +360,11 @@ class CogdoFlyingGame(DirectObject):
         taskMgr.remove(CogdoFlyingGame.UpdateTaskName)
 
     def handleTimeRunningOut(self):
-        if self.localPlayer.state not in ['WaitingForWin']:
+        if self.localPlayer.state not in ['WaitingForWin', 'Win', 'Inactive']:
             self.audioMgr.playMusic('timeRunningOut')
-        self.guiMgr.presentTimerGui()
-        self.guiMgr.setTemporaryMessage(TTLocalizer.CogdoFlyingGameTimeIsRunningOut)
+        if self.localPlayer.state != 'Inactive':
+            self.guiMgr.presentTimerGui()
+            self.guiMgr.setTemporaryMessage(TTLocalizer.CogdoFlyingGameTimeIsRunningOut)
 
     def handlePlayWaitingMusic(self):
         self.audioMgr.playMusic('waiting')

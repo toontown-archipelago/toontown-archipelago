@@ -249,7 +249,7 @@ class DistCogdoFlyingGameAI(DistCogdoGameAI):
             Globals.Level.GatherableTypes.InvulPowerup])
 
     def forceDebuffAll(self):
-        tasks = taskMgr.getTasksMatching(DistCogdoFlyingGameAI.InvulBuffRemoveTaskName % '*')
+        tasks = taskMgr.getTasksMatching(self.uniqueName(DistCogdoFlyingGameAI.InvulBuffRemoveTaskName % '*'))
         for task in tasks:
             taskMgr.remove(task.getName())
 
@@ -268,17 +268,19 @@ class DistCogdoFlyingGameAI(DistCogdoGameAI):
         if eagleId not in self.eagleId2targetIds:
             self.eagleId2targetIds[eagleId] = [
                 toonId]
-            if not taskMgr.hasTaskNamed(DistCogdoFlyingGameAI.EagleExitCooldownTaskName % eagleId):
+            if not taskMgr.hasTaskNamed(self.uniqueName(DistCogdoFlyingGameAI.EagleExitCooldownTaskName % eagleId)):
                 taskMgr.doMethodLater(self.getLegalEagleAttackRoundTime(), self.d_broadcastEagleExitCooldown, self.uniqueName(DistCogdoFlyingGameAI.EagleExitCooldownTaskName % eagleId), extraArgs = [
                     eagleId])
 
             self.d_broadcastToonSetAsEagleTarget(toonId, eagleId, networkTime)
-        else:
+        elif toonId not in self.eagleId2targetIds[eagleId]:
             self.eagleId2targetIds[eagleId].append(toonId)
 
     def b_toonClearAsEagleTarget(self, toonId, eagleId, networkTime):
         if eagleId in self.eagleId2targetIds:
             toonIds = self.eagleId2targetIds[eagleId]
+            if toonId not in toonIds:
+                return
             toonIds.remove(toonId)
             self.d_broadcastToonClearAsEagleTarget(toonId, eagleId, networkTime)
             if len(toonIds) == 0:
@@ -310,7 +312,8 @@ class DistCogdoFlyingGameAI(DistCogdoGameAI):
             networkTime])
 
     def enterGame(self):
-        DistCogdoGameAI.enterGame(self)
+        if not DistCogdoGameAI.enterGame(self):
+            return
         self._gameState = True
 
     def handleGameTimerExpired(self):
@@ -338,6 +341,8 @@ class DistCogdoFlyingGameAI(DistCogdoGameAI):
 
     def handleToonTemporarilyDisconnected(self, toonId):
         self._clearToonFromEagles(toonId)
+        if toonId in self.toonsOnEndPlatform:
+            self.toonsOnEndPlatform.remove(toonId)
         if toonId in self.toonsExpectedInWinState:
             self.toonsExpectedInWinState.remove(toonId)
         self.updateGotoWinState()
@@ -365,8 +370,8 @@ class DistCogdoFlyingGameAI(DistCogdoGameAI):
             taskMgr.remove(self._gameTimerExpiredTask)
             del self._gameTimerExpiredTask
 
-        taskMgr.removeTasksMatching(DistCogdoFlyingGameAI.InvulBuffRemoveTaskName % '*')
-        taskMgr.removeTasksMatching(DistCogdoFlyingGameAI.EagleExitCooldownTaskName % '*')
+        taskMgr.removeTasksMatching(self.uniqueName(DistCogdoFlyingGameAI.InvulBuffRemoveTaskName % '*'))
+        taskMgr.removeTasksMatching(self.uniqueName(DistCogdoFlyingGameAI.EagleExitCooldownTaskName % '*'))
         for toonId in self.toonId2buffList:
             del self.toonId2buffList[toonId][:]
 

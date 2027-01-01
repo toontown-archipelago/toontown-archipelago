@@ -542,9 +542,9 @@ class DistributedSuitPlannerAI(DistributedObjectAI.DistributedObjectAI, SuitPlan
     def newSuitShouldAttemptTakeover(self):
         if not self.SUITS_ENTER_BUILDINGS:
             return 0
-        numNeeded = self.countNumNeededBuildings()
+        numNeeded = max(0, self.countNumNeededBuildings())
         if getattr(simbase.air, 'wantCogdominiums', False):
-            numNeeded += max(0, self.countNumNeededCogdos() - self.numAttemptingCogdoTakeover)
+            numNeeded += max(0, self.countNumNeededCogdos())
         if self.numAttemptingTakeover >= numNeeded:
             self.pendingBuildingTracks = []
             return 0

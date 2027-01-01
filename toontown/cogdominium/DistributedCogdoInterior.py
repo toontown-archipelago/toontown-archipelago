@@ -207,7 +207,7 @@ class DistributedCogdoInterior(DistributedObject.DistributedObject):
         if self.cr.playGame.getPlace():
             self.cr.playGame.getPlace().currentFloor = self.currentFloor
             self.cr.playGame.getPlace().numFloors = 2
-        mult = ToontownBattleGlobals.getInteriorCreditMultiplier(self.currentFloor)
+        mult = ToontownBattleGlobals.getCogdoCreditMultiplier(self.extZoneId)
         base.localAvatar.inventory.setBattleCreditMultiplier(mult)
 
     def setSOSNpcId(self, npcId):
@@ -819,7 +819,7 @@ class DistributedCogdoInterior(DistributedObject.DistributedObject):
         self._showExitElevator()
         self.setElevatorLights(self.elevatorModelOut)
         self._setAvPosFDC = FrameDelayedCall('setAvPos', self._setAvPosToExit)
-        if self._wantBarrelRoom:
+        if self._wantBarrelRoom and getattr(self, 'barrelRoom', None) is not None and self.barrelRoom.isLoaded():
             self.barrelRoom.showBattleAreaLight(True)
         base.contentPackMusicManager.playMusic(self.waitMusic, looping=1, volume=0.8, interrupt=True)
         self.__closeInElevator()
@@ -836,6 +836,7 @@ class DistributedCogdoInterior(DistributedObject.DistributedObject):
         self._setAvPosFDC.destroy()
 
     def enterReward(self, ts = 0):
+        self._ensureFloorLoaded()
         if self.isBossFloor(self.currentFloor):
             self.penthouseOutroTrack = self.__outroPenthouse()
             self.penthouseOutroTrack.start(ts)
@@ -894,7 +895,7 @@ class DistributedCogdoInterior(DistributedObject.DistributedObject):
         return None
 
     def exitCogdoBuilding(self):
-        if base.localAvatar.hp < 0:
+        if base.localAvatar.hp <= 0:
             return
         base.localAvatar.b_setParent(ToontownGlobals.SPHidden)
         request = {'loader': ZoneUtil.getBranchLoaderName(self.extZoneId),

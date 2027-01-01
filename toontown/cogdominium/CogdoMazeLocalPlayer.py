@@ -58,6 +58,8 @@ class CogdoMazeLocalPlayer(CogdoMazePlayer):
         self.orthoWalk.stop()
         self.orthoWalk.destroy()
         del self.orthoWalk
+        if hasattr(self, 'cameraMgr') and self.cameraMgr:
+            self.cameraMgr.disable()
         CogdoMazePlayer.destroy(self)
 
     def __initCollisions(self):
