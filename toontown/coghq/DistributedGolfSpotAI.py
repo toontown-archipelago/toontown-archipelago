@@ -12,6 +12,7 @@ class DistributedGolfSpotAI(DistributedObjectAI.DistributedObjectAI, FSM.FSM):
         self.allowControl = True
 
     def delete(self):
+        self.ignoreAll()
         DistributedObjectAI.DistributedObjectAI.delete(self)
 
     def getBossCogId(self):

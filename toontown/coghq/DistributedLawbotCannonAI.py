@@ -77,18 +77,25 @@ class DistributedLawbotCannonAI(DistributedObjectAI.DistributedObjectAI):
 
     def requestLeave(self):
         avId = self.air.getAvatarIdFromSender()
-        if self.avId != 0:
+        if self.avId != 0 and avId == self.avId:
             self.__doExit()
         else:
-            self.air.writeServerEvent('suspicious', avId, 'DistributedCannonAI.requestLeave cannon not occupied')
-            self.notify.warning('requestLeave() - cannon not occupied')
+            self.air.writeServerEvent('suspicious', avId, 'DistributedCannonAI.requestLeave cannon not occupied by sender')
+            self.notify.warning('requestLeave() - cannon not occupied by sender')
 
     def setCannonPosition(self, zRot, angle):
         avId = self.air.getAvatarIdFromSender()
+        if avId != self.avId:
+            self.air.writeServerEvent('suspicious', avId, 'DistributedCannonAI.setCannonPosition from non-occupant')
+            return
         self.notify.debug('setCannonPosition: ' + str(avId) + ': zRot=' + str(zRot) + ', angle=' + str(angle))
         self.sendUpdate('updateCannonPosition', [avId, zRot, angle])
 
     def setLanded(self):
+        avId = self.air.getAvatarIdFromSender()
+        if avId != self.avId:
+            self.air.writeServerEvent('suspicious', avId, 'DistributedCannonAI.setLanded from non-occupant')
+            return
         self.ignore(self.air.getAvatarExitEvent(self.avId))
         self.ignore('avatarDisconnected-%d' % self.avId)
         if self.canEnterCannon():
@@ -101,6 +108,9 @@ class DistributedLawbotCannonAI(DistributedObjectAI.DistributedObjectAI):
             self.notify.debug('ignoring setCannonList since boss in state %s' % self.boss.state)
             return
         avId = self.air.getAvatarIdFromSender()
+        if avId != self.avId:
+            self.air.writeServerEvent('suspicious', avId, 'DistributedCannonAI.setCannonLit from non-occupant')
+            return
         if self.boss.getCannonBallsLeft(avId) == 0:
             self.notify.debug('ignoring setCannonList since no balls left for %s' % avId)
             return

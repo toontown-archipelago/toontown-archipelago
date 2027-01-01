@@ -437,6 +437,10 @@ class DistributedSellbotBossAI(DistributedBossCogAI.DistributedBossCogAI, FSM.FS
         return
 
     def __doneVictory(self, avIds):
+        eligibleIds = {
+            toonId for toonId in self.involvedToons
+            if (toon := self.air.doId2do.get(toonId)) and self.isEligibleForVictoryCredit(toon)
+        }
         self.d_setBattleExperience()
         self.b_setState('Reward')
         BattleExperienceAI.assignRewards(self.involvedToons, self.toonSkillPtsGained, self.suitsKilled, ToontownGlobals.dept2cogHQ(self.dept), self.helpfulToons)
@@ -444,7 +448,7 @@ class DistributedSellbotBossAI(DistributedBossCogAI.DistributedBossCogAI, FSM.FS
             toon = self.air.doId2do.get(toonId)
             if toon:
                 toon.clearInstanceInfo(self.doId)
-                if not self.isEligibleForVictoryCredit(toon):
+                if toonId not in eligibleIds:
                     continue
                 victoryChecks = [ap_location_name_to_id(location) for location in [
                     locations.ToontownLocationName.SELLBOT_PROOF_1.value,

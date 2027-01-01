@@ -37,6 +37,7 @@ class DistributedBanquetTableAI(DistributedObjectAI.DistributedObjectAI, FSM.FSM
         self.avId = 0
 
     def delete(self):
+        self.ignoreAll()
         DistributedObjectAI.DistributedObjectAI.delete(self)
 
     def getBossCogId(self):

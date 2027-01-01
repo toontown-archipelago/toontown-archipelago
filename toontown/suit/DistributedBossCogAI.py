@@ -76,6 +76,10 @@ class DistributedBossCogAI(DistributedAvatarAI.DistributedAvatarAI):
                 })
 
     def delete(self):
+        for avId in self.looseToons + self.involvedToons:
+            toon = self.air.doId2do.get(avId)
+            if toon:
+                toon.clearInstanceInfo(self.doId if hasattr(self, 'doId') else None)
         self.cleanupComboTrackers()
         self.ignoreAll()
         if self in AllBossCogs:
@@ -162,8 +166,12 @@ class DistributedBossCogAI(DistributedAvatarAI.DistributedAvatarAI):
         for avId in avIds:
             self._clearBarrierForAv(context, avId)
 
+    def onToonDisconnected(self, avId):
+        pass
+
     def __handleToonDisconnected(self, avId):
         self._clearBarrierForAv(self.barrier, avId)
+        self.onToonDisconnected(avId)
 
     def __handleToonReconnected(self, avId):
         if self.getState() == 'BattleThree' and hasattr(self, 'setPieType'):
@@ -457,6 +465,10 @@ class DistributedBossCogAI(DistributedAvatarAI.DistributedAvatarAI):
         self.sendUpdate('teamWiped')
 
     def enterDefeat(self):
+        for avId in self.looseToons + self.involvedToons:
+            toon = self.air.doId2do.get(avId)
+            if toon:
+                toon.clearInstanceInfo(self.doId if hasattr(self, 'doId') else None)
         self.kickToons()
         taskMgr.doMethodLater(20.0, self.__doneDefeat, self.uniqueName('doneDefeat'))
 

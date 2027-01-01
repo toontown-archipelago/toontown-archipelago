@@ -295,7 +295,7 @@ class DistributedBossbotBossAI(DistributedBossCogAI.DistributedBossCogAI, FSM.FS
     def requestGetFood(self, beltIndex, foodIndex, foodNum):
         grantRequest = False
         avId = self.air.getAvatarIdFromSender()
-        if self.state != 'BattleTwo':
+        if self.state != 'BattleTwo' or avId not in self.involvedToons:
             grantRequest = False
         elif (beltIndex, foodNum) not in self.toonFoodStatus.values():
             if avId not in self.toonFoodStatus:
@@ -304,28 +304,28 @@ class DistributedBossbotBossAI(DistributedBossCogAI.DistributedBossCogAI, FSM.FS
                 grantRequest = True
         if grantRequest:
             self.toonFoodStatus[avId] = (beltIndex, foodNum)
-            self.acceptOnce('avatarDisconnected-%d' % avId, self._handleFoodToonDisconnected)
             self.sendUpdate('toonGotFood', [avId,
              beltIndex,
              foodIndex,
              foodNum])
         return
 
-    def _handleFoodToonDisconnected(self, avId):
+    def onToonDisconnected(self, avId):
         if avId in self.toonFoodStatus:
             self.toonFoodStatus[avId] = None
 
     def requestServeFood(self, tableIndex, chairIndex):
         grantRequest = False
         avId = self.air.getAvatarIdFromSender()
-        if self.state != 'BattleTwo':
+        if self.state != 'BattleTwo' or avId not in self.involvedToons:
             grantRequest = False
-        elif tableIndex < len(self.tables):
+        elif 0 <= tableIndex < len(self.tables):
             table = self.tables[tableIndex]
-            dinerStatus = table.getDinerStatus(chairIndex)
-            if dinerStatus in (table.HUNGRY, table.ANGRY):
-                if self.toonFoodStatus[avId]:
-                    grantRequest = True
+            if 0 <= chairIndex < table.numDiners:
+                dinerStatus = table.getDinerStatus(chairIndex)
+                if dinerStatus in (table.HUNGRY, table.ANGRY):
+                    if self.toonFoodStatus.get(avId):
+                        grantRequest = True
         if grantRequest:
             self.toonFoodStatus[avId] = None
             table.foodServed(chairIndex)
@@ -646,6 +646,10 @@ class DistributedBossbotBossAI(DistributedBossCogAI.DistributedBossCogAI, FSM.FS
         return
 
     def __doneVictory(self, avIds):
+        eligibleIds = {
+            toonId for toonId in self.involvedToons
+            if (toon := self.air.doId2do.get(toonId)) and self.isEligibleForVictoryCredit(toon)
+        }
         self.d_setBattleExperience()
         self.b_setState('Reward')
         BattleExperienceAI.assignRewards(self.involvedToons, self.toonSkillPtsGained, self.suitsKilled, ToontownGlobals.dept2cogHQ(self.dept), self.helpfulToons)
@@ -653,7 +657,7 @@ class DistributedBossbotBossAI(DistributedBossCogAI.DistributedBossCogAI, FSM.FS
             toon = self.air.doId2do.get(toonId)
             if toon:
                 toon.clearInstanceInfo(self.doId)
-                if not self.isEligibleForVictoryCredit(toon):
+                if toonId not in eligibleIds:
                     continue
                 victoryChecks = [ap_location_name_to_id(location) for location in [
                     locations.ToontownLocationName.BOSSBOT_PROOF_1.value,
